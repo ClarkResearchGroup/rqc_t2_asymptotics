@@ -135,7 +135,7 @@ carries no closed form, and shares no code with `cross_pair_law` -- so the
 check of that file's combinatorics rather than a restatement of it.
 
 --------------------------------------------------------------------------
-COORDINATES, said at every use (`PATTERN.md` 0.6 item 3)
+COORDINATES, said at every use
 --------------------------------------------------------------------------
   * `orbit_multiplicity(n,h)[O] = C(h,j) C(n-h,i)`: how many LABELS are in the
     orbit.  `sum_O m(O) = 2^n`, asserted by `assert_orbit_partition`.
@@ -150,15 +150,14 @@ COORDINATES, said at every use (`PATTERN.md` 0.6 item 3)
     below is a sum over orbits and is in mass coordinates throughout.
   * `Pi[(0,0)] = 0`.  `(0,0)` is the all-ones label, the absorbing identity
     Pauli, and it is the OTHER closed class (`A7`).  Its Haar reference is
-    `delta_b`, NOT the support measure (`PATTERN.md` 0.6 item 5); a reference
+    `delta_b`, NOT the support measure; a reference
     that returns `1/(q^{2n}-1)` there is wrong by exactly `1.0`.
   * `h = 0` -- i.e. `b` IS the all-ones label -- is therefore not a state of
     this chain but a separate, exact, trivial case: `K^T(b,b) = 1 = pi_b(b)`,
     so `d = 0` and `TVD = 0`.  It is INCLUDED in every max below and asserted
-    to contribute `0` rather than excluded (`PATTERN.md` 0.6 item 5 is explicit
-    that excluding it is the wrong repair).
+    to contribute `0` rather than excluded (excluding it is the wrong repair).
 
-DIRECTION (`PATTERN.md` 0.6 item 1).  `layer_matrix` is a ROW kernel,
+DIRECTION.  `layer_matrix` is a ROW kernel,
 `P_{t+1} = P_t M`.  `tvd_curve` propagates rows.  `diagonal_curve` propagates
 the deviation in the FUNCTION direction, `u_{t+1} = M u_t`, which is legitimate
 only by reversibility -- asserted, not assumed, by `assert_detailed_balance`.
@@ -183,7 +182,7 @@ OUT = HERE/'reference'/'stab_chain.json'
 CODE_VERSION = 1
 GENERATED_BY = 'families/perfect_matching/stab_chain.py'
 
-#: THE CORRUPTION KNOB.  `PATTERN.md` 0.8 item 4 / `CONVENTIONS.md`: a gate
+#: THE CORRUPTION KNOB.  A gate
 #: that has never been seen to fail has not been shown to be a gate.  Set only
 #: by `stage_corrupt` and by `tests/test_pm_stab_chain.py`; production code
 #: never touches it, and `curves` refuses to run with it set unless the caller
@@ -200,8 +199,8 @@ GENERATED_BY = 'families/perfect_matching/stab_chain.py'
 #:      in the readout rather than in the kernel.
 #:   `allones_support_measure` -- `Pi[(0,0)] = 1/(q^{2n}-1)` instead of `0`,
 #:      i.e. the mixed all-ones label given the support measure rather than
-#:      `delta_b` (`PATTERN.md` 0.6 item 5).
-#:   `transpose` -- the applier propagates columns (`PATTERN.md` 0.6 item 1).
+#:      `delta_b`.
+#:   `transpose` -- the applier propagates columns.
 _CORRUPT = None
 
 CORRUPTIONS = ('uniform_partner', 'swap_edge_weights', 'density_reference',
@@ -256,8 +255,8 @@ def orbit_reference(n, h, q):
     `(0,0)`.
 
     `(0,0)` is the other closed class (`A7`) and its Haar row is `delta`, not
-    the support measure -- returning `1/(q^{2n}-1)` there is `PATTERN.md` 0.6
-    item 5's error, wrong by exactly `1.0`.
+    the support measure -- returning `1/(q^{2n}-1)` there is an
+    error, wrong by exactly `1.0`.
 
     Exact big-integer numerator and denominator with one correctly-rounded
     division, plus a separate exact `log10`, for the same reason
@@ -412,7 +411,7 @@ class census_memo:
 
         n = 32/48/64: 0.008 / 0.070 / 0.351 GiB, IDENTICAL to the per-h memo.
 
-    `docs/optimizations.md` recorded this trick as REJECTED at "11x faster, 1.5 GB
+    This trick was once rejected at "11x faster, 1.5 GB
     at n=64".  The 1.5 GB is the memo with **no** eviction -- the union over
     all `h`, 1.87 GiB measured -- and the union is never needed at once.  The
     peak is `max_h` (per-`h` set), and that is what both routes pay.
@@ -571,7 +570,7 @@ def dense_reference(n, q, depths):
     (`shared.kernels`' moment tensor and projectors) and nothing built on it:
     no orbit, no lumping, no closed-form reference beyond `haar_row`, which is
     the same closed form `rows.py` already gates against the layer's fixed
-    point.  `PATTERN.md` 0.1 is the rule this implements.
+    point.  This is the independent-reference rule.
 
     COORDINATES.  Both returned numbers are PER-LABEL quantities of one query
     row `b`: the first is `K^T(b,b)/pi(b) - 1` with `pi(b)` the per-label
@@ -617,7 +616,7 @@ def gate_dense(n, q, depths=(1, 2, 4, 8, 12)):
     divides it by `pi(b) ~ (q^2-1)^h/(q^{2n}-1)`, which is `4.9e-2` at
     `n=8, q=3, h=7` and far smaller elsewhere.  The dense route propagates
     `R_b` directly and carries `~eps_mach` ABSOLUTE on `K^T(b,b)`
-    (`PATTERN.md` 0.6 item 6: it is the non-deviation gauge, deliberately, and
+    (it is the non-deviation gauge, deliberately, and
     it dies near depth 35), so a *relative* comparison of `d` divides that
     absolute error by `pi(b)` too.  Measured: `q=3, n=8, h=7, T=12` disagrees
     by `1.3e-8` RELATIVE and by `1.6e-17` on `K^T(b,b)` -- i.e. it agrees to
@@ -662,7 +661,7 @@ def gate_dense(n, q, depths=(1, 2, 4, 8, 12)):
             # is reporting the dense route's round-off and nothing else.
             live_d, live_t = abs(rd)*pib > LIVE, rt > LIVE
             if h == 0:
-                # PATTERN 0.6 item 5: the all-ones row is INCLUDED and
+                # The all-ones row is INCLUDED and
                 # asserted to contribute 0, not excluded.
                 # The chain's side is EXACTLY 0 by construction; the dense
                 # side is a computed ratio and carries round-off (`-2.2e-16`
@@ -731,8 +730,7 @@ def curves(n, h, q, smax, base='recursive', transpose=False, M=None):
     orbits, equal to `sum_a (K^T(b,a) - pi(a))^+` over labels by (L5).
 
     `h = 0` is the all-ones label and returns exact zeros: its Haar row is
-    `delta_b`, so `K^T(b,b)/pi_b(b) - 1 = 0` and its TVD is `0`
-    (`PATTERN.md` 0.6 item 5).  Included, not excluded.
+    `delta_b`, so `K^T(b,b)/pi_b(b) - 1 = 0` and its TVD is `0`.  Included, not excluded.
 
     Absolute gauge, no rescaling: this is the gate-range routine and it must
     stay comparable entry for entry with the dense route.  `diagonal_curve`
@@ -774,7 +772,7 @@ def diagonal_curve(n, h, q, smax, base='recursive', rescale=1e-100,
     * `u` is rescaled whenever it gets small, with the decades carried in the
       log, or the curve underflows and returns a spurious crossing.
 
-    One addition: `u -= Pi . u` every step (`PATTERN.md` 0.6 item 6).  It is an
+    One addition: `u -= Pi . u` every step.  It is an
     exact no-op in exact arithmetic and is not one in floating point -- the
     injected stationary component is the one mode that never decays.
 
@@ -815,7 +813,7 @@ def tvd_curve(n, h, q, smax, base='recursive', transpose=False):
     """ `(y, y_abs, floored_from)` for the `l1` ROW readout, absolute gauge.
 
     `y = sum_O (P - Pi)^+` in MASS coordinates -- the positive-part form, so
-    nothing cancels in the accumulation (`PATTERN.md` section C Phase 1).
+    nothing cancels in the accumulation.
     `y_abs = sum_O |P - Pi|` is returned beside it because the FLOOR is read
     off that one: the positive-part curve inherits `sum P - 1` and keeps
     drifting after it floors.  Same convention as
@@ -854,7 +852,7 @@ def tvd_log_curve(n, h, q, smax, base='recursive', rescale=1e-100, M=None):
     that is the ABSOLUTE gauge and it floors -- measured `2.4e-12` at
     `n = 4096` -- which is fine at the depths that route is read at and is not
     fine here, where the point is to reach `T ~ 1.5 n`.  So this one carries
-    `w = P - Pi` from the start (`PATTERN.md` 0.6 item 6: the one subtraction
+    `w = P - Pi` from the start (the one subtraction
     against the reference happens once, exactly, in the initial condition),
     reprojects `w -= (sum w) Pi` every step -- the additive gauge's exact
     invariant `w . 1 = 0`, which is NOT conditional on `A6` -- and rescales
@@ -910,7 +908,7 @@ def strong_notions(n, q, smax, hs=None, base='recursive', share=True):
     Returns `(rel, add, argh_rel, argh_add, ties_rel, ties_add)`, each an array
     over `T = 1..smax`; the tie counts are over VALUES OF `h`, not over labels
     -- multiply by `C(n, n-h)` for the label count.  An argmax without a tie
-    count beside it is not a result (`PATTERN.md` 2.1).
+    count beside it is not a result.
     """
     hs = list(range(n + 1)) if hs is None else list(hs)
     # `share`: one census memo across the whole ASCENDING `h` sweep, retired
@@ -939,7 +937,7 @@ def strong_notions(n, q, smax, hs=None, base='recursive', share=True):
     # survives saturation.  At shallow depth many `h` have `TVD = 1` to 16
     # digits (`n = 48`, `T = 1`: EIGHT of them, and the bare `argmax` returns
     # `h = 3`), so "h=1 is THE argmax" is false there for a round-off reason
-    # and "h=1 is AN argmax" is true at every cell measured.  `PATTERN.md` 2.1:
+    # and "h=1 is AN argmax" is true at every cell measured.  So
     # report the tie count and do not read an argmax out of a saturated max.
     k1 = hs.index(1) if 1 in hs else None
     at_r = D[k1] >= D.max(axis=0)*(1 - 1e-12) if k1 is not None else None
@@ -1218,7 +1216,7 @@ def stage_argmax(sizes=ARGMAX_SIZES, q=2, smax=40, stage='argmax'):
 
 
 #: The deep all-`h` sweep.  Smaller in `n` than `ARGMAX_SIZES` and deeper in
-#: `T`, because `PATTERN.md` 2.2 records the dominant-label claim failing at
+#: `T`, because the dominant-label claim has been seen to fail at
 #: the LATE end in the calibration family, and this family reads
 #: `relative_strong` at `T = 191..1545` against a claim previously verified at
 #: `T <= 12`.
@@ -1289,7 +1287,7 @@ def stage_deep(sizes=DEEP_ARGMAX_SIZES, q=2, hmax=None):
         ata = B[0] >= B.max(axis=0) - 1e-12
         # The TIE SET, not the bare argmax: at shallow depth many `h` have
         # `TVD = 1` to 16 digits and `argmax` then reports index order as a
-        # result (`PATTERN.md` 2.1).  `sat` is the deepest depth at which the
+        # result.  `sat` is the deepest depth at which the
         # additive max is still a tie; above it the argmax is meaningful.
         nta = (B >= B.max(axis=0) - 1e-12).sum(axis=0)
         sat = int(np.max(np.flatnonzero(nta > 1)) + 1) if (nta > 1).any() else 0
@@ -1334,9 +1332,9 @@ def stage_deep(sizes=DEEP_ARGMAX_SIZES, q=2, hmax=None):
                 f'h = 1 stops attaining the max at n={n}: relative first '
                 f'fails at T={1 + np.flatnonzero(~atr)[:3]}, additive at '
                 f'T={1 + np.flatnonzero(~ata)[:3]}, window T=1..{smax}. '
-                f'PATTERN.md 2.2 records exactly this -- the dominant-label '
-                f'claim failing at the LATE end -- so this is the branch it '
-                f'warns about, not a numerical accident.')
+                f'The dominant-label '
+                f'claim can fail at the LATE end, so this is a real '
+                f'failure mode, not a numerical accident.')
     cap.check(tok)
     write(out, 'deep')
 
@@ -1496,11 +1494,10 @@ def stage_margin(sizes=MARGIN_SIZES, q=2, hmax=HMAX, depths=None,
 
 def stage_corrupt(n=8, q=2, depths=(1, 2, 4, 8, 12)):
     """ Feed the gate five deliberate corruptions and record what each one
-    moves -- `PATTERN.md` 0.8 item 4, `CONVENTIONS.md` "a gate never shown to
-    fail".
+    moves (a gate never shown to fail proves nothing).
 
     **The blind cells are the point, not the firing ones.**  A corruption that
-    moves the TVD and leaves the diagonal at `0.0` is `PATTERN.md` 0.6 item 1's
+    moves the TVD and leaves the diagonal at `0.0` is the
     diagonal blindness measured on this route, and a corruption that moves
     nothing at all is a statement about which quantities this chain's readouts
     can see -- both belong in the record.

@@ -3,7 +3,7 @@
 """
 The eigenvalue ladder at the single-zero mixed label of graphs/hypercube
 (Q_m, n = 2^m, edge_averaged: 1 layer = 1 gate, q = 2), and the curve shape it
-implies for the strong rows (PATTERN 15: the top of the visible spectrum is
+implies for the strong rows (the top of the visible spectrum is
 becoming a continuum).
 
 WHAT IS COMPUTED (every number carries its route)
@@ -1124,7 +1124,7 @@ def check_ckpt(z, fp):
     `fp`.  A checkpoint without a fingerprint is refused too: delete it and
     rerun the curve stage without --resume. """
     if 'fp' not in z.files:
-        raise ValueError('checkpoint has no chain fingerprint (written before F-hc-53): cannot be '
+        raise ValueError('checkpoint has no chain fingerprint (written by an older version): cannot be '
                          'tied to the current parts; delete it and rerun without --resume')
     saved = json.loads(str(z['fp']))
     if saved != fp:

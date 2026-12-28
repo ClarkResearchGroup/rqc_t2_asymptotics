@@ -27,7 +27,7 @@ neighbouring clique -- `2k-1` at the two end cliques, `3k-1` in the interior.
 LAYER RULE is `edge_averaged`, same convention as `path`/`cycle`/`complete`/
 `star`/`hypercube`/`prism`/`lps`/`cayley`/`random_regular`: one layer draws a
 single edge uniformly from `|E|` and applies one Haar two-site gate to it.
-ONE LAYER IS ONE GATE (`PATTERN.md` section 0.7): `s` and `T` coincide.
+ONE LAYER IS ONE GATE: `s` and `T` coincide.
 
 `n` VS `(m, k)`.  Per `README.md`'s project-wide convention every function
 here takes `n` (the qubit count), resolving an `(m, k)` pair from it via a
@@ -51,8 +51,7 @@ each clique -- `m*(k-1)` generators, closing to the full `(k!)^m`-element
 group.  Per `theory/convergence_reductions.tex` lem:equivariance item 3, the
 one-layer kernel commutes with this symmetry, so the row from a query label
 `b` invariant under `Stab_{S_k^m}(b)` lumps onto that stabiliser's label
-orbits.  For the two label families this project's additive_strong reach uses
-(`PATTERN.md` item 10):
+orbits.  For the two label families this project's additive_strong reach uses:
 
   - `b = 0` (all-zeros): `Stab(b) = S_k^m` itself, and its orbits are exactly
     the per-clique WEIGHT VECTORS `(w_0, ..., w_{m-1})`, `0 <= w_c <= k` --
@@ -202,7 +201,7 @@ def sk_generators(n, m=None, k=None):
 
 def routes():
     """ Named routes producing a number for this family, with the `(m, k)`
-    instances each is valid on -- `CONVENTIONS.md` section 3. """
+    instances each is valid on. """
     instances = [(2, 2), (3, 3), (4, 4), (5, 5), (6, 6), (7, 7),
                  (2, 4), (4, 2), (3, 5), (5, 3), (2, 8), (8, 2)]
     return {

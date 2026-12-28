@@ -502,7 +502,7 @@ def test_pinned_guard_fires_on_the_underflow_floor_and_not_on_a_deep_tail():
     in 20 000 constructed rows.  It is now called on the `'closed_form'` branch
     against `UNDERFLOW_FLOOR`, a constant no mask shares, and both halves are
     pinned here: it must fire on a max sitting on the double range and it must
-    NOT fire on a max merely deep in the tail, which `PATTERN.md` 0.3 says is
+    NOT fire on a max merely deep in the tail, which is
     the expected place for it.
     """
     deep = np.array([[1.0, 1e-3, 1e-100]])

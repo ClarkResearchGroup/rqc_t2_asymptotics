@@ -140,8 +140,8 @@ def measured_clique_path():
     """ `graphs/clique_path`'s measured `additive_strong` gates/site, from
     `lumped.py`'s `run_battery` (`b=0` and single-zero-end labels only, same
     max-over-label-candidates convention `figures/rank_r_addstrong_cayley.py`
-    uses -- the interior-clique 'single-zero mid' rows are never the argmax,
-    per `working_notes.md`'s argmax check).  Multiple `(m,k)` instances can
+    uses -- the interior-clique 'single-zero mid' rows are never the argmax).
+    Multiple `(m,k)` instances can
     share one `n` (e.g. `(2,4)`/`(4,2)` both `n=8`); keyed by `n` like every
     other `measured_*` here, taking the MAX across `(m,k)` at a shared `n`
     (same convention `measured_prism`/`measured_cycle` use across sectors). """

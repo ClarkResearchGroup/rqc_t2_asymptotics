@@ -1,6 +1,6 @@
 # Depth along the path eps = e^{-y h}
 
-Root probe, complete binary tree of height h (n = 2^{h+1} - 1), time t in
+Root probe (error from the query label that is non-identity only at the root), complete binary tree of height h (n = 2^{h+1} - 1), time t in
 gates/(n-1). Labels: **D** derived, **E** exact, **MC** Monte Carlo of the
 true support chain, **M** model, **H** heuristic. Code: `diag_path.py`,
 `cover_mc.py`, `count_tv.py`, `count_tv2.py`, `duality_check.py`.
@@ -19,7 +19,7 @@ It holds while θ* < μ: y < 3.8 (q=4), y < 4.3 (q=3). At q=2 the window
 tail rate is below μ for w >= 5, so there is no edge at finite y. c(y) is
 converged in window size w: to 5 digits at q=4 by w=5; at q=2 the w=6
 values are 0.014-0.026% below the w -> infinity limit (w <= 10,
-`exploration/cw_*.py`). Bath depth D matters at q=2 only (`cw_depth.py`): c is
+`cw_*.py`). Bath depth D matters at q=2 only (`cw_depth.py`): c is
 not monotone in D (6.507, 6.421, 6.453 at D=1,2,3, y=0.25), and an
 additive extrapolation gives c(0.25) = 6.47 ± 0.01 and c(0.5) = 7.31 ±
 0.01, i.e. 0.5-1.4% below D=1. At q=4, D moves c by <= 0.05%. So the q=2
@@ -130,7 +130,7 @@ and the climb is shared by all of them:
 
 Code: `leaf_theory.py`, `leaf_mc.py`, `leaf_analyze.py`.
 
-## 7. Log corrections (MC, root, h <= 13, `exploration/logcorr_*.py`)
+## 7. Log corrections (MC, root, h <= 13)
 
 - **Cover time.** Fixing c = c(y) and fitting t = c h − b ln h + a over
   h = 5-13 gives b = 1.3-1.55x the Bahadur-Rao value 1/(2θ*) (q=2,
@@ -145,7 +145,7 @@ Code: `leaf_theory.py`, `leaf_mc.py`, `leaf_analyze.py`.
   with β below the crude heuristic (~2). At q=4 t_TV is not smooth in h,
   likely from the lower-bound statistic, so the test is inconclusive.
 
-## 8. Status
+## 8. Summary
 
     T/(n-1) = c(y) log2 n - O(ln log n),   eps = n^{-y/ln2},
 

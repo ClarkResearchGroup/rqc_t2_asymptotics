@@ -2,19 +2,16 @@
 # -*- coding: utf-8 -*-
 """
 `additive_weak`, `additive_strong` and (by `prop:meas`, at `k = 2` only) the two
-`measurable_*` notions for `graphs/path`.  `PATTERN.md` section C.
+`measurable_*` notions for `graphs/path`.
 
-THE DELIVERABLE IS `eps_a = 2 max_b TVD`, NOT THE TVD.  That factor of `2` is
-the diamond-norm distance and it sat wrong in another family's folder for weeks.
-Every row this file writes carries `unit` and `eps_unit` fields naming which
-normalisation it is in, because `PATTERN.md` section 0.7 records the two symbols
-`Err = max_b TVD` and `eps_a = 2 max_b TVD` being used interchangeably in one
-document, and a prefactor that doubles reads as a modelling error and is not one.
+The deliverable is `eps_a = 2 max_b TVD` (the diamond-norm distance), not
+`Err = max_b TVD`.  Every row this file writes carries `unit` and `eps_unit`
+fields naming which normalisation it is in.
 
-`measurable_* = additive_*` HERE AND ONLY AT `k = 2`.  The proof turns on the
+`measurable_* = additive_*` here and only at `k = 2`.  The proof turns on the
 tester memory carrying `k - 1 = 1` copy of the output leg, whose per-site
 commutant is `span{I}`; at `k >= 3` it is `span{I, S}` and the two notions part.
-Applied in exactly one place, `_measurable_from_additive`, so there is one line
+The substitution is applied in exactly one place, `_measurable_from_additive`.
 to change when a third moment arrives.
 
 THE POSITIVE PART, NOT HALF THE `l1`.  `TVD = sum_a (R_b - pi_b)^+`.  Written
@@ -23,36 +20,30 @@ same number in exact arithmetic and not in floating point once the row and the
 reference agree to `1e-12`, which they do here by depth ~25.
 
 THE GAUGE.  As in `phase1.py`: carry the deviation `w_b = R_b - pi_b`, so the
-one subtraction against the reference happens ONCE, exactly, in the initial
-condition.  `w_{t+1} = w_t K` is the ROW direction and uses the audited applier
-unchanged; reaching for the ratio gauge would need a transposed applier, which
-is section 0.6 item 1's error and is measured at exactly `0.00e+00` on every
-diagonal readout of this family.  Reproject `w . 1 = 0` every step: without it
-the stationary component injected at `O(eps_mach)` is multiplied by `lambda = 1`
-forever and the curve flattens onto a clean constant that PASSES the plateau
-test.
+one subtraction against the reference happens once, exactly, in the initial
+condition.  `w_{t+1} = w_t K` is the row direction and uses the shared applier
+unchanged; the ratio gauge would need a transposed applier.  Reproject
+`w . 1 = 0` every step: without it the stationary component injected at
+`O(eps_mach)` is multiplied by `lambda = 1` forever and the curve flattens onto
+a clean constant that passes the plateau test.
 
 THE RANK-1 CLOSED FORM, WHICH IS WHY THIS FILE IS `[D]` AND NOT `[F]`.  Under
-`A6` + `A7`, `<pi, u_1> = 0`, so (section C)
+`A6` + `A7`, `<pi, u_1> = 0`, so
 
     eps_a(T)  =  lambda_1^T * max_b |u_1(b)| * E_pi|u_1|
 
 with no `erf` and no fitted constant.  Both factors are functionals of `u_1`,
 which `eigenvector.py` computes and asserts.  The `erf` closure is then not an
-independent route but THIS formula with `E_pi|u_1|` frozen at its Gaussian value
-`sqrt(2/pi)`, so it is an ABLATION with a measurable cost -- `stage_ablation`
-measures it in layers, which is the deliverable's currency, and finds it GROWING
-with `n` on this family.  A growing cost is a structural defect, not a constant
-that can be fitted (section 2.3).
+independent route but this formula with `E_pi|u_1|` frozen at its Gaussian value
+`sqrt(2/pi)`, so it is an ablation with a measurable cost: `stage_ablation`
+measures it in layers, and finds it growing with `n` on this family.  A growing
+cost is a structural defect, not a constant that can be fitted.
 
-WHAT IS NOT COMPUTED HERE, NAMED RATHER THAN PROXIED.  Section C 2.3b asks for
-`C/A` beside every number.  `C = sum_{i>r} |u_i(b)| ||u_i||_{L1(pi)}` needs
-EVERY eigenvector above the cut, which sections 0.3 and 2.5 forbid, and
-`PATTERN.md` marks the step "Pending -- the theory does not resolve this yet".
-So: `A` is reported, the rank and its `D(1)` are reported, and `C/A` is recorded
-as `not_computable_by_a_licensed_route` with the pointer.  No cheap `L2` proxy
-is substituted; that is the exact substitution section 0.3 says cannot certify
-an amplitude.
+NOT COMPUTED HERE.  The ratio `C/A` of the truncation remainder to the amplitude,
+with `C = sum_{i>r} |u_i(b)| ||u_i||_{L1(pi)}`, needs every eigenvector above the
+rank cut.  `A`, the rank and its `D(1)` are reported, and `C/A` is recorded as
+`not_computable_by_a_licensed_route`.  No `L2` proxy is substituted, because an
+`L2` bound cannot certify an amplitude.
 """
 
 import json
@@ -81,8 +72,8 @@ EPS_TARGETS = (1e-1, 1e-2, 1e-3)
 FLOOR_MARGIN = 100.0
 
 #: The additive argmax's tie tolerance, relative.  Reported with its UNIT in
-#: every row -- see the module docstring of `eigenvector.py` and `PATTERN.md`
-#: section C 2.1: "tie count" names at least three different integers on this
+#: every row -- see the module docstring of `eigenvector.py`: "tie count" names
+#: at least three different integers across this repository
 #: grid and they differ by a class multiplicity.
 TIE_TOL = 1e-12
 
@@ -164,7 +155,7 @@ def curve(n, q, sector='same', max_depth=4000, stop_at=1e-3):
 
 
 def floor_and_plateau(n, q, depths, eps, lam):
-    """ `PATTERN.md` section 0.6 item 6: BOTH guards, always.  A too-clean
+    """ BOTH guards, always.  A too-clean
     plateau is a symptom, not a reassurance. """
     floor = N.row_functional_floor(n)
     usable = eps > FLOOR_MARGIN*floor
@@ -276,7 +267,7 @@ def _stable_from(depths, argmax):
 
 
 def stage_rank(ns=NS, qs=QS, verbose=True):
-    """ `PATTERN.md` 2.4 for this readout.  Three tests, in order.
+    """ The rank step for this readout.  Three tests, in order.
 
     Test 1 (local rate) is measured on the exact curve, so it sees the
     amplitudes; tests 2 and 3 come from `eigenvector` and `spectrum`.  Where
@@ -372,9 +363,9 @@ def stage_ablation(ns=(4, 5, 6, 7, 8, 9, 10, 11, 12), qs=QS, verbose=True):
                 layers_cost_erf=_cost(A_exact, A_erf),
                 layers_cost_erf_closure_alone=_cost(A_l1, A_erf),
                 plateau_relative_drift_last20=drift,
-                C_over_A='not_computable_by_a_licensed_route -- PATTERN.md '
-                         'section C 2.3b is marked Pending: C needs every '
-                         'eigenvector above the cut, which 0.3/2.5 forbid. '
+                C_over_A='not_computable_by_a_licensed_route -- C needs every '
+                         'eigenvector above the cut, which no allowed route '
+                         'provides. '
                          'No proxy substituted.',
                 status='[D] for the l1 form given u_1; [V] for the numbers'))
             if verbose:
@@ -397,7 +388,7 @@ def stage_teeth(verbose=True):
     * the missing factor of `2` -- the error that sat in `perfect_matching` for
       weeks -- must move a reported number by exactly `2`, and it does not
       change the argmax or the decay rate, which is why nothing else catches it;
-    * a TRANSPOSED applier must break the `chi^2` bridge, which section C names
+    * a TRANSPOSED applier must break the `chi^2` bridge, which is named
       as the whole list of things the bridge catches.
     """
     out = {}
@@ -408,7 +399,7 @@ def stage_teeth(verbose=True):
     out['missing_factor_2_changes_argmax'] = False
     out['missing_factor_2_changes_local_rate'] = False
     # transposed applier: propagate columns instead of rows.  TWO readouts,
-    # because section 0.6 item 1's claim is about the DIAGONAL OF THE KERNEL and
+    # because the transposed-applier claim is about the DIAGONAL OF THE KERNEL and
     # nothing else -- reported separately so the two are not conflated.
     Nl = 1 << n
     par = np.bitwise_count(np.arange(Nl, dtype=np.int64)) & 1

@@ -43,5 +43,5 @@ Both derive the leading (`j = 1`) one-domain-wall mode on the open chain:
 - `m01_08_alpha_simplification_collisions.nb`: its amplitude for the collision
   probability (anticoncentration).
 
-The sum over all modes is in
-[open_boundary/wall_band_notes.md](open_boundary/wall_band_notes.md).
+The sum over all modes is derived in
+[open_boundary/theory.tex](open_boundary/theory.tex).

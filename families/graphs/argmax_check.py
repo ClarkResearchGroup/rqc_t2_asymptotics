@@ -33,7 +33,7 @@ correct interpolation for `N` columns at once is a marginal refinement on a
 question this script only needs to answer to a factor, not a digit, and every
 comparison below is a ratio.
 
-Method B (eigen readout, PATTERN 14): solve `shared.solvers.eigen_model` ONCE
+Method B (eigen readout): solve `shared.solvers.eigen_model` ONCE
 (basis `W`, eigenvalues `lam` -- both independent of the query label), then get
 every label's coefficient `c_r(b)` on eigenvector `r` in closed form instead of
 resolving per label.  Derivation: `eigen_model` builds, for one query `b`,

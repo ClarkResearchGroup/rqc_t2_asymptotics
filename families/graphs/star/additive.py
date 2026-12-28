@@ -1,18 +1,17 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-`additive_weak` and `measurable_weak` for `graphs/star` -- `PATTERN.md` section C,
-worked with the 2.5b eigenvector rather than by fitting the depth curve.
+`additive_weak` and `measurable_weak` for `graphs/star`, from the closed-form
+dominant eigenvector rather than by fitting the depth curve.
 
-THE FORM, AND WHY IT IS DERIVED AND NOT FITTED.  `PATTERN.md` C's rank-`r`
+THE FORM (derived, not fitted).  The rank-`r`
 estimate for an `l1` readout is
 
     eps_a(T) = 2 lam_1^T max_b || ( sum_{i<=r} u_i(b) u_i )^+ ||_{L1(pi)} ,
 
 which at `r = 1` is `2 lam_1^T |u_1(b)| E_pi[(u_1)^+]`.  BOTH factors come out
 of `theory.tex`'s closed-form dominant eigenvector -- the boxed `G`/`H` form
-under "Dominant eigenspace" -- and NOTHING is read off a
-depth curve:
+under "Dominant eigenspace" -- and nothing is read off a depth curve:
 
   * `|u_1(b*)| -> sqrt(c_lead n)`, `c_lead = (1/s)((q-1)/q)^{2/q^2}` -- the same
     constant that `relative_weak` uses, evaluated at the same label;
@@ -28,7 +27,7 @@ Hence, same-sign sector, at the leader label:
 
 and `measurable_weak` is the same number by the `k = 2` identity.
 
-**The `erf` closure of `PATTERN.md` C is a SECOND route to the same constant,
+**The `erf` closure is a SECOND route to the same constant,
 and its agreeing is the CLT statement, not a coincidence.**  That closure gives
 `eps_a = 2 erf( sqrt(A/2) lam^T / 2 ) -> sqrt(2A/pi) lam^T` with `A = u_1(b)^2`;
 the rank-1 `l1` truncation gives `2 |u_1(b)| E_pi[(u_1)^+] lam^T`.  They agree iff
@@ -39,11 +38,11 @@ so the closure is *checked here*, not *used here*.
 
 WHAT IS NOT DERIVED: the `O(1)` term of `A(n)`, the `O(n^-2)` shift in the gap,
 and the `O(1/n)` correction to `E_pi[(u_1)^+]`.  Stage F is the ablation that
-attributes the residual to those three separately (`PATTERN.md` 2.8: ablate
-before you fit).  Nothing in this file fits a constant.
+attributes the residual to those three separately (ablate before fitting).
+Nothing in this file fits a constant.
 
 ROUTE AND ITS LEGALITY.  The exact curves here run on the `2n`-state lumped
-chain of `theory_working_notes.tex`'s lumped kernel ("The lumped kernel: the
+chain of `derivations.tex`'s lumped kernel ("The lumped kernel: the
 `2n`-state chain"), restricted to the label's own parity block
 (`A7`).  That chain carries the WHOLE row exactly only when `b` is
 leaf-symmetric -- `h = 0` or `h = n-1` -- since only then is `R_b` constant on
@@ -115,8 +114,8 @@ def leader_curve(n, q, Tmax, cb, w=None, wrong_pi=False, chi2=False):
     `1/pi(b) - 1 ~ 10^(0.6 n)` and its SQUARE overflows float64 from `n ~ 256`,
     while the `l1` functional itself does not -- so the second reduction is
     computed only where it is asked for, and its own reach is HALF the route's.
-    That halving is `PATTERN.md` C's warning about the bridge, arriving as an
-    overflow rather than as a bound.
+    So the chi-square bound on the `l1` functional runs out as an overflow
+    before it runs out as a bound.
     """
     w = n - 1 if w is None else w
     par = (cb + w) % 2
@@ -215,7 +214,7 @@ def stage_A_gate(ns=(6, 8), q=2):
 
 
 def stage_B_label(qs=(2, 3, 4), nmax=24):
-    """ `PATTERN.md` C 2.1-2.2: the additive argmax is its OWN claim.  All `2n`
+    """ The additive argmax is its own claim, separate from the relative one.  All `2n`
     rows, exactly, at each of the three `eps`, with the runner-up's ratio to the
     leader beside the tie count -- the tie count at `1e-9` cannot see a `0.94`
     runner-up and this notion's two candidates sit that close. """
@@ -249,7 +248,7 @@ def stage_B_label(qs=(2, 3, 4), nmax=24):
 
 
 def stage_C_bridge(qs=(2, 3), ns=(16, 32, 64, 128)):
-    """ `PATTERN.md` C Phase 1b: assert `eps_a(T) <= sqrt(chi2(T))` and record
+    """ Assert `eps_a(T) <= sqrt(chi2(T))` and record
     the slack.  `chi2(T)` is the same propagation's second reduction, and by
     reversibility it is the diagonal ratio at depth `2T` -- checked here too,
     which is a real test of `A6` on this route. """
@@ -309,7 +308,7 @@ def stage_D_amplitude(qs=(2, 3, 4, 5), ns=(16, 32, 64, 128, 256, 448)):
 
 
 def stage_F_ablate(qs=(2, 3, 4, 5), ns=(16, 32, 64, 128, 256)):
-    """ `PATTERN.md` 2.8: one approximation at a time, in the order they are
+    """ One approximation at a time, in the order they are
     made, each reported as the LAYERS it moves the depth-to-reach by.
 
       L0  exact `eps_a(T)`, max over the two candidates
@@ -356,7 +355,7 @@ def stage_G_teeth(n=64, q=2, eps=1e-2):
     """ Four deliberate corruptions, each with the margin it moves the answer
     by.  A check that has never been shown to fail is not a check.
 
-    (a) the factor `2` in `eps_a = 2 max_b TVD` dropped (`PATTERN.md` C Phase 1);
+    (a) the factor `2` in `eps_a = 2 max_b TVD` dropped;
     (b) `E[(u_1)^+] -> 1/2` instead of `1/sqrt(2 pi)` -- the plausible wrong
         closure, since `u_1` is antisymmetric about its node and `1/2` is what
         "half the mass is positive" would give if the WEIGHT were not there;
@@ -397,8 +396,8 @@ def stage_G_teeth(n=64, q=2, eps=1e-2):
 
 
 def stage_H_conditioning(q=2, ns=(16, 24, 32, 40, 48, 64), cb=0):
-    """ `PATTERN.md` C 2.3b asks for `C/A`, and says the theory does not yet
-    license a route to `C`.  On THIS family the stabiliser makes `C` finite work
+    """ `C/A`, the next-order term relative to the amplitude.  There is no general
+    route to `C`.  On THIS family the stabiliser makes `C` finite work
     -- every mode outside the trivial `S_{n-1}` isotypic has exactly zero
     amplitude at a leaf-symmetric label, so the sum over `i > 1` runs over the
     `n`-state block and not over `2^n`.  What stops it is not the sum size but

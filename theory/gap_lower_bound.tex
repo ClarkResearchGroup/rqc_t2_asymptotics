@@ -68,7 +68,7 @@ which are not proved (\S\ref{sec:glamp});
 \item the splitting of the even/odd pair is one functional of the biased voter,
 bounded from below on every regular graph (\S\ref{sec:glsweep}).
 \end{enumerate}
-The hypercube instance is in \texttt{families/graphs/hypercube/theory\_working\_notes.tex},
+The hypercube instance is in \texttt{families/graphs/hypercube/derivations.tex},
 \texttt{sec:hclower}, \texttt{sec:hcperron} and \texttt{sec:hctunnel}.
 
 \section{The Walsh form}
@@ -139,8 +139,7 @@ same kernel as \texttt{prop:sectorsim} of \texttt{convergence\_reductions.tex};
 what is new here is only the use of positivity.
 
 \textbf{[VERIFIED]} Dense $K$ from \texttt{shared.kernels.edge\_kernel} against
-$W_{\mathcal T}$ from \eqref{eq:glW} (\texttt{--stage walsh}), so the two sides do
-not share a line: 21 cases at $q=2,3$ ($K_n$, $C_n$, $P_n$, star, $Q_2$, $Q_3$,
+$W_{\mathcal T}$ from \eqref{eq:glW} (\texttt{--stage walsh}), so the two sides share no code: 21 cases at $q=2,3$ ($K_n$, $C_n$, $P_n$, star, $Q_2$, $Q_3$,
 Petersen, binary tree): spectra agree to $1.7\times10^{-14}$. Product layers
 (brickwork period on $C_6$, uniform perfect matching on $K_4,K_6$, $q=2,3$) agree to
 $10^{-9}$. $Q_4$ by ARPACK on all 65534 states: $\rho=0.9384799196$, the class top.
@@ -193,8 +192,7 @@ in the even class, of largest modulus among non-unit eigenvalues.
 \item \textbf{Nothing about the top of the odd class.} $f$ is forced even because
 $y$ is forced complement-symmetric, and an antisymmetric vector has no sign
 structure. The odd top need not be $\mathrm{Aut}$-invariant; on $Q_2$ it is not
-(hypercube notes,
-\textbf{[IMPORTED]}).
+(\texttt{hypercube/derivations.tex}, \textbf{[IMPORTED]}).
 \item \textbf{Not simplicity, and not strictness.} $W_{\mathcal T}$ is usually
 reducible: on a bipartite graph a bipartition class has no incoming move. On a
 2-connected graph, all singletons and co-singletons lie in one final class: grow
@@ -723,7 +721,7 @@ $4$). The recursion holds at every step.
 Hamming graphs by direction removal satisfy the hypothesis; their leak is not
 computed. On the cube, Thm.~\ref{thm:gliso} beats the recursion seeded at $m=4,5$ at every $m$;
 seeded from a certified row the recursion beats $J$ from $m=8$, and the cluster certificate beats
-both (\texttt{sec:hclower}). On $K_n$ it is superseded by Prop.~\ref{prop:gleq}. It is recorded because it needs only spectral input at the smaller
+both (\texttt{sec:hclower}). On $K_n$ it is superseded by Prop.~\ref{prop:gleq}. It is included because it needs only spectral input at the smaller
 size, not an isoperimetric profile.
 
 \section{The Pauli-product basis}
@@ -740,7 +738,7 @@ $(\frac1{\sqrt5},\frac1{\sqrt5},\sqrt{\frac35})$.
 $(Kg/g)(S)=1-\frac1{|E|}[b(S)\alpha-i(S)\beta]$, $\alpha=\frac{3-\sqrt3a}{5}$,
 $\beta=\frac{2\sqrt3/a-2}{5}$. With an edge-isoperimetric inequality, this bounds the
 Perron root of $K$ on low-weight regions.
-\item[(c)] \textbf{This basis cannot finish the proof.} On $S\ne\emptyset$ the Perron
+\item[(c)] \textbf{Positivity in this basis does not by itself bound $\lambda_1$.} On $S\ne\emptyset$ the Perron
 vector is $3^{|S|/2}$, i.e.\ $Z$, the Haar mode at eigenvalue 1, and $\lambda_1$ is
 \emph{not} its Perron root. So a weight-truncated Dirichlet top is \emph{not} a lower
 bound on $\lambda_1$: the truncation approaches 1 from the Haar mode as the region
@@ -754,8 +752,7 @@ $\nu(\mathbf 1[a_i=a_j]\phi_i\phi_j)$. \hfill$\square$
 \smallskip\noindent
 \textbf{[VERIFIED]} (\texttt{--stage phi}, $Q_3$) (a) minimum entry $-5\times10^{-16}$.
 (b) to $4\times10^{-9}$. (c) the truncations $|S|\le1..5$ give $R=1.2,0.956,0.880,0.822,
-0.747$ against the exact $0.789$, so the last one has crossed. Thus the
-expected statement ``Dirichlet tops are rigorous lower bounds on $\lambda_1$'' is
+0.747$ against the exact $0.789$, so the last one has crossed. Thus the natural statement ``Dirichlet tops are rigorous lower bounds on $\lambda_1$'' is
 \textbf{false} in this basis and true in the Walsh basis, where
 triangularity has already removed the Haar mode (Prop.~\ref{prop:glcw}(c)). That is
 the whole difference between the two bases. The $\phi_S$ and $Z_A$ are
@@ -799,7 +796,7 @@ vertex-transitive graphs,\\
 
 (i) A positive certificate for the top of a non-zero momentum block
 (the hypercube ladder): $W_{\mathcal T}$ has no sign structure there, so the spacing
-conjecture stays \textbf{[GUARD]}.
+conjecture of \texttt{sec:hcladder} stays \textbf{[GUARD]}.
 (ii) The top of the odd class, where it is not the even top's partner.
 (iii) Bounds for matching and brickwork layers beyond Thm.~\ref{thm:glperron}.
 (iv) Lower-order terms of Thm.~\ref{thm:glsharp} at fixed degree; the bound is
@@ -810,9 +807,9 @@ vertex-transitive graphs, tested from both sides on six spectra and one-sidedly 
 false in general.
 
 \emph{Finite size on the hypercube.} The limit is $R=\frac65-\frac{12}{25\log_2n}+\dots$; $R_5=1.0586$ exact and
-$R_{10}\le1.14313$ ($\phi$-Ritz, hypercube notes).
+$R_{10}\le1.14313$ ($\phi$-Ritz, \texttt{hypercube/derivations.tex}).
 
-\emph{Conditional quantities.} The hypercube notes' $n=32$ pair quantities, in \S``Amplitudes at
+\emph{Conditional quantities.} The $n=32$ pair quantities of \texttt{hypercube/derivations.tex}, in \S``Amplitudes at
 the label'' and \S``Curve shapes'' ($\delta_Q(32)$, $b_Q(32)$ and the rows marked conditional), use the odd
 member, whose class top is pinned only to $8\times10^{-8}$ in $\lambda$. Thm.~\ref{thm:glperron} says nothing
 about it.
@@ -820,9 +817,9 @@ about it.
 \section{Amplitudes at the all-zero label: the Perron vector as a law}
 \label{sec:glamp}
 
-Numbers: \texttt{families/graphs/hypercube/amplitude\_perron.py}
-. Cube instance, the $1/m$ coefficients and the row
-statuses: \texttt{sec:hcperron} of the family notes.
+Numbers: \texttt{families/graphs/hypercube/amplitude\_perron.py}.
+Cube instance, the $1/m$ coefficients and the status of each table row: \texttt{sec:hcperron} of
+\texttt{hypercube/derivations.tex}.
 
 \paragraph{Assumptions.} Lemma~\ref{lem:glwalsh} (Haar edge; fails for fixed gate sets), single-edge
 layers with $\mu$ uniform, \textbf{A6} (each $K_e$ is a conditional expectation), \textbf{A7},
@@ -867,7 +864,7 @@ $f=\sum y_AZ_A+2c$, and $\mathbb E_\pi f=0$ fixes the constant. \hfill$\square$
 \]
 So $\max_a|f|\le3f(\vec0)(1+o(1))$ at $q=2$. It is \textbf{false} that positivity makes $\vec0$ the argmax of $|f|$: on $Q_2$ at $q=2,3$, and
 on $K_6$ at $q=2$ (not at $q=3$), it is not (\texttt{--stage walsh}), and $\vec 0$ ties the all-ones label at
-leading order on $K_n$ (\texttt{complete/working\_notes.md}, item~4) and on $Q_m$ (\texttt{sec:hcperron}), with
+leading order on $K_n$ (from the closed form in \texttt{graphs/complete/theory.tex}, \texttt{sec:eigenspace}) and on $Q_m$ (\texttt{sec:hcperron}), with
 opposite sign. Positivity bounds $f(a)$ from above by $f(\vec0)$; the negative side is a separate question.
 \end{proposition}
 
@@ -957,7 +954,8 @@ $|\mathbb E_\pi|f|/\|f\|-\rho'\mathbb E_\pi|W||\le\sqrt{E}$, and $|a|$ under $\p
 \textbf{What is notable.} (iv) needs no CLT for $f$. The correlation with $|a|$ tends to 1, so $f$ is $L^2$-close to a sum of independent bits.
 An $L^2$ overlap cannot certify a pointwise value, and \eqref{eq:glampid}'s $N$ is not an $L^2$ quantity: it
 is a linear functional of the positive law $p$, and that is what the Perron structure buys. On $K_n$ the formula also returns the constant
-$\kappa_q=2/(q^2-1)$ of \texttt{complete/working\_notes.md}, item~7, with no input from it: only $|S|=2$ survives at order $1/n$, $\Psi(S)=\mathbb E_p[q^{-|A|}\binom{|A|}2]/\binom n2$, and
+$\kappa_q=2/(q^2-1)$ of \texttt{graphs/complete/theory.tex} (\texttt{sec:eigenspace}), with no input from
+it: only $|S|=2$ survives at order $1/n$, $\Psi(S)=\mathbb E_p[q^{-|A|}\binom{|A|}2]/\binom n2$, and
 $E=\frac{2/(q^2-1)}{n}(1+o(1))=\kappa_q/n$ \textbf{[DERIVED, formal in the remainder]}. So $\kappa_q$ is the pair excess.
 
 \begin{remark}[scope]\label{rem:glampscope}
@@ -1041,7 +1039,7 @@ So the row's relative error is at most $\frac{q+1}{q-1}(1+O(q^{1-n}))\,\mathrm{d
 \emph{Proof.} From the proof of Prop.~\ref{prop:glsuper}, $F_T=\sum_{\mathcal T}y^{(T)}_B(Z_B-m_B)$ on the even class, with $y^{(T)}=\alpha\mathbf 1^TW_{\mathcal T}^T\ge0$. Then argue as for Prop.~\ref{prop:glsigned}: $Z_B(a)\le1=Z_B(\vec0)$ and $Z_B(a)\ge-1$. On $\mathcal T$, $m_B\le m_{\rm singleton}$. \hfill$\square$
 
 \smallskip\noindent
-\textbf{[VERIFIED]} Aut-lumped even chains, every $T$ down to $F_T(\vec0)=10^{-11}$: $\max_aF_T/F_T(\vec0)=1$ exactly, and $\max_T(-\min_aF_T)/F_T(\vec0)=2.07,0.61,0.50$ at $n=4,8,16$ (an independently reproduced check). It fixes the row $\vec0$, so it does not give (ARG) below.
+\textbf{[VERIFIED]} Aut-lumped even chains, every $T$ down to $F_T(\vec0)=10^{-11}$: $\max_aF_T/F_T(\vec0)=1$ exactly, and $\max_T(-\min_aF_T)/F_T(\vec0)=2.07,0.61,0.50$ at $n=4,8,16$ (reproduced independently). It fixes the row $\vec0$, so it does not give (ARG) below.
 
 \begin{corollary}[strong relative]\label{cor:glstrongrel}
 \textbf{[DERIVED, $q=2$]} Under the hypotheses of Thm.~\ref{thm:glamp}, with \textbf{A1$''$}, \textbf{A4}, \textbf{A6}. For polynomial depth, $b$ the single-zero mixed label,
@@ -1053,7 +1051,7 @@ So the strong-relative depth satisfies $\frac{1}{\ln(1/\lambda_1)}[n\ln4-\ln n+O
 lower modes beyond $|\lambda_j|\le\lambda_1$.
 \end{corollary}
 
-\emph{Proof.} Lower: \texttt{prop:hcsim} of the hypercube notes (its proof uses only \texttt{prop:sectorsim} and A6, and vertex transitivity for the covariance form), summed over the even top and
+\emph{Proof.} Lower: \texttt{prop:hcsim} of \texttt{hypercube/derivations.tex} (its proof uses only \texttt{prop:sectorsim} and A6, and vertex transitivity for the covariance form), summed over the even top and
 the odd window of Prop.~\ref{prop:glmirror}: each block contributes $\frac12\cdot\frac{4^n}{9}\cdot\frac{16}{n^2}\operatorname{Var}(|a|)\,(1-o(1))$, and $\lambda_j^T=\lambda_1^T(1-o(1))$ on the window at polynomial $T$. All $c_j\ge0$ (\textbf{A6}). Upper: the pair max is
 a diagonal (\texttt{lem:gramcollapse}, \textbf{A1$''$}), $\mathrm{diag}_x(T)=\sum_jc_j(x)\lambda_j^T\le\lambda_1^T\sum_jc_j(x)$ and $\sum_jc_j(x)=1/\pi(x)-1$. \hfill$\square$
 
@@ -1065,7 +1063,8 @@ The lower side uses the window of Prop.~\ref{prop:glmirror}, not the pair: the o
 Throughout, $\mathrm{diag}_b(T)=K^T(b,b)/\pi_b(b)-1$ with $\pi_b$ the parity-class measure of $b$. $c_1(b)=f(b)^2/\mathbb E_\pi f^2$ for $b$ in the even class.
 
 \textbf{The upper side at $\vec0$.} The positivity bound of \texttt{prop:hcposlb}, $\mathrm{diag}_{\vec0}(T)\ge c_1\lambda_1^T$, and Cor.~\ref{cor:glwilson} are lower bounds on depth. The matching upper bound at fixed $\varepsilon$
-needs the following, which is \textbf{not proved} here on any family (on $K_n$ it is the $\mathrm{He}_j$ form of \texttt{complete/working\_notes.md}, item~4, one approximation, not a theorem):
+needs the following, which is \textbf{not proved} here on any family (on $K_n$ it is the Hermite-polynomial ($\mathrm{He}_j$) form of the modes in
+\texttt{complete/eigenvector.py}, one approximation, not a theorem):
 \begin{itemize}
 \item[\textbf{(RL$_0$)}] there are $\varepsilon_0,C$ independent of $n$ with $\mathrm{diag}_{\vec0}(T)\le C\,c_1(\vec0)\lambda_1^T$ whenever $c_1(\vec0)\lambda_1^T\le\varepsilon_0$.
 \end{itemize}
@@ -1102,7 +1101,7 @@ $T\ge T_0$ and every $b$, $\mathrm{diag}_b(T)\le G_n\ell(T)$, and $\mathrm{diag}
 
 \emph{Proof.} By \textbf{A6}, $K$ is a mean of projections, so $\mathrm{diag}_b(T)=\sum_jc_j(b)\lambda_j^T$ with $c_j\ge0$, $\lambda_j\ge0$, and $\lambda_j\le\lambda_1$ on both classes. So $\mathrm{diag}_b(T)/\lambda_1^T$ is non-increasing. If $G_n\le G$: (RL$_0$) with $C=G$, and (ARG) with $C'=G$ because $\ell\le\mathrm{diag}_{\vec0}$. Conversely $G_n\le CC'$. \hfill$\square$
 
-\begin{corollary}[what each row needs]\label{cor:glconditional}
+\begin{corollary}[what each table row needs]\label{cor:glconditional}
 \textbf{[DERIVED, conditional as stated]} Under the hypotheses of Thm.~\ref{thm:glamp}, with $R=n(1-\lambda_1)$, at fixed $\varepsilon$:
 \begin{enumerate}
 \item[(a)] anticoncentration, needing (RL$_0$): $T=\frac nR(\ln n+O_\varepsilon(1))$;
@@ -1138,7 +1137,11 @@ Every vertex-transitive family with growing degree and (E): Thm.~\ref{thm:glamp}
 \section{The pair splitting is a sweep of the biased voter}
 \label{sec:glsweep}
 
-Numbers: \texttt{families/graphs/hypercube/tunnelling.py}. Cube instance, $\nu_2$ and the strong-additive entry: \texttt{sec:hctunnel} of the family notes.
+Numbers: \texttt{families/graphs/hypercube/tunnelling.py}. Cube instance, $\nu_2$ and the strong-additive entry: \texttt{sec:hctunnel} of
+\texttt{hypercube/derivations.tex}.
+
+The \emph{pair} is the top $\mathrm{Aut}$-invariant mode of each parity class, and
+$\delta$ is its splitting, the even eigenvalue minus the odd one.
 
 \paragraph{Assumptions.} Lemma~\ref{lem:glwalsh} (Haar edge; fails for fixed gate sets), single-edge layers with $\mu$ uniform, \textbf{A2} for $K^T$. Lemma~\ref{lem:glbiased} and Lemma~\ref{lem:gldual}: any graph, all $q$. Prop.~\ref{prop:glsecular}: vertex-transitive, Aut-invariant modes. Props.~\ref{prop:glfirstmoment},~\ref{prop:glsweeplower}: $d$-regular, $q\ge2$; Lemma~\ref{lem:gldual} for the mixed-chain reading. Prop.~\ref{prop:glsandwich}: those of Prop.~\ref{prop:glsecular}. Props.~\ref{prop:glknpair},~\ref{prop:glwalker}: $K_n$.
 
@@ -1220,7 +1223,8 @@ Consequently, on a vertex-transitive graph, from singletons, $\mathbb E|S_T|=\ma
 \[
 \varepsilon_{L^1}(T)\simeq\mathcal W(g_0\lambda_1^T),\qquad\mathcal W(g)=\sqrt{2/\pi}\,g\,\big[\ln(1/g)+C\big]+o(g),\quad C=1-\tfrac32\gamma+\tfrac12\ln2=0.4808.
 \]
-So $\varepsilon\simeq\lambda_1^Tb(T-T_0)$ with $b=\sqrt{2/\pi}\,r\,g_0$ and $T_0=(\ln g_0-C)/r$, and the depth is $T=\ln(g_0/g_\varepsilon)/r$, $\mathcal W(g_\varepsilon)=\varepsilon$. With $\mathfrak S\sim(1-q^{-2})n^2$, $b/\sqrt n$ is exactly $c_q$ of \texttt{complete/working\_notes.md}, item~6.
+So $\varepsilon\simeq\lambda_1^Tb(T-T_0)$ with $b=\sqrt{2/\pi}\,r\,g_0$ and $T_0=(\ln g_0-C)/r$, and the depth is $T=\ln(g_0/g_\varepsilon)/r$, $\mathcal W(g_\varepsilon)=\varepsilon$. With $\mathfrak S\sim(1-q^{-2})n^2$, $b/\sqrt n$ is exactly the constant $2\sqrt{2/\pi}\,(q^2-1)^{5/2}/(q^2(q^2+1))$
+(\texttt{c\_additive} in \texttt{complete/mixed\_eigenvector.py}).
 \end{proposition}
 
 \emph{Derivation.} $|S_T|$ from one site is a Yule process of rate $r$ while sparse, so $|S_T|e^{rT}\to W\sim\mathrm{Exp}(1)$. $W$ carries both the wait (small $W$ is a late first birth, $\Pr[W<e^{-rs}]\approx e^{-rs}$) and the early noise. After that the weight follows a deterministic logistic ramp with the same rate $r$. Given $W$ the mean deficit in units of $\sigma=\sqrt{n(1-q^{-2})q^{-2}}$ is $g_0\lambda_1^T/W$, by Lemma~\ref{lem:gldual} and $V_T=\mathfrak Se^{-rT}/W$ (holes of the voter). The bulk law is Gaussian about that shift. All shifts have one sign, so the deviations add before the absolute value: to leading order $L^1=2\,\mathbb E_W[\Phi(g/W)-\frac12]$. The factor $T$ is the resonance: wait rate equals ramp rate. \hfill$\square$
@@ -1229,13 +1233,14 @@ So $\varepsilon\simeq\lambda_1^Tb(T-T_0)$ with $b=\sqrt{2/\pi}\,r\,g_0$ and $T_0
 \textbf{[VERIFIED, no fitted constant]} Exact chain against $\ln(g_0/g_\varepsilon)/r$, $\varepsilon=10^{-3}$: $378.25/380.76$, $817.01/819.40$, $7907.95/7907.99$, $35201.7/35195.4$ at $n=32,64,512,2048$; $\varepsilon=10^{-6}$: $579.43/581.66$, $47981.6/47985.3$ at $n=32,2048$. $T_0$ local at $\varepsilon=10^{-6}$ against the form: $131.7/128.6$, $19048/19146$ at $n=32,2048$. The mixture of $L^1$'s, $\mathbb E_W2\operatorname{erf}(g/(2\sqrt2W))$, is an upper bound with $C=1.174$, and it runs $0.06n$ high.
 
 \smallskip\noindent
-\textbf{Consequences on $K_n$} (\texttt{complete/working\_notes.md}, item~6; \texttt{additive\_strong.py}). $T_0$ is [formal], not fitted. $T-T_0=\Theta(n)$ at fixed $\varepsilon$ (exact $(T-T_0)/n=7.75,7.96,8.00$ at $n=64,256,2048$, $\varepsilon=10^{-3}$), so $T_0/T\to1$. There is no $\ln\ln n$ term in the depth. $K(q)$ is unchanged. The ``$O_1$'' is $\frac1{\theta_1}\big(\ln\frac{(q^2-1)^{3/2}}{q^2}+\ln(\varepsilon/g_\varepsilon)\big)$: at $\varepsilon=10^{-2}$ this is $1.62,1.63,1.69,1.75$ at $q=2,3,4,5$, against the exact $1.64,1.64,1.70,1.76$ at $n=4096$.
+\textbf{Consequences on $K_n$} (\texttt{complete/additive\_strong.py}). $T_0$ is [formal], not fitted. $T-T_0=\Theta(n)$ at fixed $\varepsilon$ (exact $(T-T_0)/n=7.75,7.96,8.00$ at $n=64,256,2048$, $\varepsilon=10^{-3}$), so $T_0/T\to1$. There is no $\ln\ln n$ term in the depth. $K(q)$ is unchanged. The ``$O_1$'' is $\frac1{\theta_1}\big(\ln\frac{(q^2-1)^{3/2}}{q^2}+\ln(\varepsilon/g_\varepsilon)\big)$: at $\varepsilon=10^{-2}$ this is $1.62,1.63,1.69,1.75$ at $q=2,3,4,5$, against the exact $1.64,1.64,1.70,1.76$ at $n=4096$.
 
 \smallskip\noindent
 \textbf{That gap is not finite size.} Given $W$ the law is $\mathcal N(-g/W,1)$, and the derivation above reads the distribution-function gap at $x=0$; the $L^1$ distance is its maximum over $x$, at $x_c\simeq-\sqrt{\pi/2}/\ln(1/g)$. So $\mathcal W_{\max}(g)=2\max_x\mathbb E_W[\Phi(x+g/W)-\Phi(x)]=\mathcal W(g)(1+\frac\pi{4\ln^2(1/g)}+\dots)$ \textbf{[formal]}. $C$ and the limit of $T_0$ do not move. With $\mathcal W_{\max}$ the ``$O_1$'' at $\varepsilon=10^{-2}$ is $1.643,1.645,1.700,1.765$. Exact at $q=2$: $1.6401,1.6411,1.6417$ at $n=8192,16384,32768$, the gap shrinking about $1/\sqrt2$ per doubling, while $\mathcal W$'s value $1.6242$ has been passed. The same holds at $\varepsilon=10^{-1},10^{-3},10^{-6}$ (\texttt{additive\_strong.py}, \texttt{stage\_walker}). So the depth agreement in the \textbf{[VERIFIED]} paragraph above is a crossing near $n=512$, not a convergence: at $\varepsilon=10^{-3}$, $T-\ln(g_0/g_\varepsilon)/r$ grows to $0.0069n$ by $n=8192$.
 
 \smallskip\noindent
-\textbf{The rule for other families.} If $\mathfrak S=n^{\nu_2+o(1)}$, then $\delta q^n=n^{\nu_2-1+o(1)}$ by \eqref{eq:glsweepdelta}, the shell-0 slope has $p_b=\nu_2-\frac32$ given $A_{\rm mem}\sim q^nn^{-1/2}$, and the shell-0 coefficient is $K_0=(\nu_2-\frac12)/\theta_1$. By Lemma~\ref{lem:glbiased}(c), $\nu_2\ln n$ is $\ln\mathbb E[\lambda_1^{-T_{\rm fix}}]$, the fixation time of $\mathbb Q$ at the rate $r$. That $\nu_2\ge2$ for growing degree is a theorem about $\mathfrak S$, Cor.~\ref{cor:glnu2}.
+\textbf{The rule for other families} (curve parameters $p_b$, $A_{\rm mem}$, $K_0$: \texttt{sec:hcamp} and
+\texttt{sec:hctunnel} of \texttt{hypercube/derivations.tex}). If $\mathfrak S=n^{\nu_2+o(1)}$, then $\delta q^n=n^{\nu_2-1+o(1)}$ by \eqref{eq:glsweepdelta}, the shell-0 slope has $p_b=\nu_2-\frac32$ given $A_{\rm mem}\sim q^nn^{-1/2}$, and the shell-0 coefficient is $K_0=(\nu_2-\frac12)/\theta_1$. By Lemma~\ref{lem:glbiased}(c), $\nu_2\ln n$ is $\ln\mathbb E[\lambda_1^{-T_{\rm fix}}]$, the fixation time of $\mathbb Q$ at the rate $r$. That $\nu_2\ge2$ for growing degree is a theorem about $\mathfrak S$, Cor.~\ref{cor:glnu2}.
 
 \begin{proposition}[what the first moment proves]\label{prop:glfirstmoment}
 \textbf{[DERIVED, $G$ connected and $d$-regular, all $q\ge2$]} Assumptions: Lemmas~\ref{lem:glbiased},~\ref{lem:gldual}. Edges ring at rate 1, so depth $T$ is time $t=T/|E|$ up to a Poisson window $O(\sqrt T)$; the transfer to gates is trivial because $\mathbb E|S_T|$ and the row $L^1$ are monotone in $T$. Let $L=\alpha\,\mathrm{Adj}-\beta d$, $U^B(t)=e^{tL}\mathbf 1_B$ and $P_F=(1-q^{-2})/(1-q^{-2n})$, the fixation probability of one seed.

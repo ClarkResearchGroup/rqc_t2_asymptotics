@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-PATTERN.md Phase 0: the label kernel, rebuilt from scratch and compared.
+The label kernel, rebuilt from scratch and compared.
 
 `theory/convergence_reductions.tex` section 1 states the reason this file
 exists, and states it as a consequence rather than as a preference:
@@ -54,7 +54,7 @@ and this file never exercises a non-family ensemble.
 COST.  Every operator here is `q^(4n)` numbers -- 65 kB at n=4 and 1 MB at
 n=5, per label -- and the whole file is a few seconds at n=4.  The n=5 case is
 row-subset only and marked `slow`; the cap is a design constraint, not a
-surprise (`CONVENTIONS.md` section 4).
+surprise.
 """
 
 import itertools
@@ -467,8 +467,7 @@ def test_n5_rows(sector):
 
     Row-subset rather than the whole kernel because each row costs a `q^(4n)`
     propagation -- 1 MB per operator at n=5 -- and four rows are enough to
-    exercise the same code on a larger index set.  Marked slow, per
-    `CONVENTIONS.md` section 6.
+    exercise the same code on a larger index set.  Marked slow.
     """
     n, rows = 5, (0, 1, 5, (1 << 5) - 1)
     ours = kernel(n, 2, sector, edge_averaged(n), rows=rows)

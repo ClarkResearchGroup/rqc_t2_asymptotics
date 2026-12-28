@@ -6,12 +6,9 @@ lambda_2/f_2) on Aut(tree)-lumped orbits, at n up to 31.
 
 Reuses shape_lumped.py's exact all-zero-query lumped layer (build/apply_layer/
 pi_mass/index_of/alloc_buffers) the same way weight_profile.py's Part 3 does
-(build the symmetrized row-action LinearOperator, eigsh which='LA'), but does
-NOT edit weight_profile.py -- that module's own lumped_f1()/part3() already
-run correctly (verified against n=7: f1(0)=1.182352, matching the exact
-1.18235); results/weight_profile/part3.json was simply never regenerated
-after an earlier fix. This script is the regeneration, extended with orbit-
-level max/all-ones readout and the second mode.
+(build the symmetrized row-action LinearOperator, eigsh which='LA'), but extends it
+with the orbit-level max/all-ones readout and the second mode (verified
+against n=7: f1(0)=1.182352, matching the exact 1.18235).
 """
 
 import os

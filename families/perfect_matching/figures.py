@@ -39,7 +39,7 @@ TWO THINGS THAT MUST SURVIVE BEING MADE PRETTY, both easy to lose:
       plot that began at 8 with no note would be the single easiest place in
       this project to lose a documented exception.
 
-BINARY POLICY (`CONVENTIONS.md` section 8): the `.png` is a rendered view and
+BINARY POLICY: the `.png` is a rendered view and
 is NOT tracked.  The data series behind it is written beside it as JSON and IS
 tracked -- the series is the artifact, the plot is a view of it.
 """

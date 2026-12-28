@@ -186,8 +186,8 @@ def canonical_labels(n, gens, strategy='auto'):
     'sweep' -- close `gens` into the full group G and take the elementwise min
     of `canon` against `bit_permute(arange(2^n), g, n)` for every g in G.  One
     pass, no convergence check, but the cost is |G| times an O(n * 2^n) bit
-    shuffle: measured at ~3.0 s per group element at n=24 (`families/graphs/
-    lps/optimizations.md`), so |G| = 1152 would be about an hour.
+    shuffle: measured at ~3.0 s per group element at n=24 (on the LPS
+    graph), so |G| = 1152 would be about an hour.
 
     'relax' -- precompute
     the label action `a -> g.a` for a SMALL generating set (via
@@ -350,7 +350,7 @@ def stab_orbits(n, gens, b):
 @dataclass
 class LumpedChain:
     """ The lumped label chain of lem:equivariance item 3, for one query label
-    `b` and its stabilizer orbits, carrying MASSES (`PATTERN.md` item 10) --
+    `b` and its stabilizer orbits, carrying MASSES --
     never per-representative values -- in every field below.
 
     n, q, sector, b  -- what this chain is for; `edges`/`n_edges` record the
@@ -394,7 +394,7 @@ def build_lumped_chain(n, edges, group_elements, q, sector, b, chunk=None):
     `sum_{a in o} K(a, a') = (|o|/|o'|) M[o, o']` for every `a' in o'`, so mass
     coordinates `m_o = |o| v_o` (v = per-label row value, constant on Stab_G(b)
     orbits) propagate EXACTLY as `m' = m @ M` -- no representative anywhere in
-    the recursion (`PATTERN.md` item 10). `b` is required only to build the
+    the recursion. `b` is required only to build the
     matching reference `pi_mass` (`shared.kernels.haar_row` needs it for the
     same-sign parity split and the mixed sector's absorbing exception).
 
@@ -487,8 +487,8 @@ def _build_lumped_chain_reference(n, edges, group_elements, q, sector, b):
     every edge.  Kept because it is the version that is obviously correct by
     inspection, and `tests/test_orbits.py` pins the fast path against it; it
     is too slow to use at n=24 (measured 5.0-5.5 us per (rep, edge), so
-    350k orbits x 72 edges is ~2 minutes and 8M orbits is ~48 minutes,
-    `families/graphs/lps/optimizations.md`), and it builds its triplets in
+    350k orbits x 72 edges is ~2 minutes and 8M orbits is ~48 minutes
+    on the LPS graph), and it builds its triplets in
     python lists, which cost ~90-100 bytes per nonzero before scipy sees
     them.
 
@@ -503,7 +503,7 @@ def _build_lumped_chain_reference(n, edges, group_elements, q, sector, b):
     `sum_{a in o} K(a, a') = (|o|/|o'|) M[o, o']` for every `a' in o'`, so mass
     coordinates `m_o = |o| v_o` (v = per-label row value, constant on Stab_G(b)
     orbits) propagate EXACTLY as `m' = m @ M` -- no representative anywhere in
-    the recursion (`PATTERN.md` item 10). `b` is required only to build the
+    the recursion. `b` is required only to build the
     matching reference `pi_mass` (`shared.kernels.haar_row` needs it for the
     same-sign parity split and the mixed sector's absorbing exception).
 
@@ -557,8 +557,7 @@ def _build_lumped_chain_reference(n, edges, group_elements, q, sector, b):
 
 # ------------------------------------------------------------ lumped_row_curve
 def lumped_row_curve(chain, b, depths, q, sector):
-    """ Propagate the lumped DEVIATION `d = m - pi_mass` (`PATTERN.md` item 12:
-    carry the deviation, not the state) from `R_b = delta_b` through `chain.M`,
+    """ Propagate the lumped DEVIATION `d = m - pi_mass` (carry the deviation, not the state) from `R_b = delta_b` through `chain.M`,
     and read off `tvd`, `pair_max` and the diagonal entry at `b` at each
     requested depth.
 
@@ -569,8 +568,8 @@ def lumped_row_curve(chain, b, depths, q, sector):
 
     Returns a dict:
       depths       -- sorted list of the requested depths actually reached.
-      tvd          -- list, `sum_o max(d_o, 0)` (`PATTERN.md` eq:lumpedtvd
-                       carried in masses, matches `shared.notions`' positive-
+      tvd          -- list, `sum_o max(d_o, 0)` (the lumped TVD
+                       formula carried in masses, matches `shared.notions`' positive-
                        part-sum `tvd` exactly since `d` is already `m - pi`).
       pair_max     -- list, `max_o |d_o / pi_mass_o|` over orbits with
                        `pi_mass_o > 0` (matches `shared.notions.pair_functional`

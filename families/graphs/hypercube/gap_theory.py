@@ -31,7 +31,7 @@ cube distance between bit positions p, p' is popcount(p ^ p'); this is the
 same graph as ensemble.edges (site i = bit n-1-i is the translation by the
 all-ones vertex, an automorphism).
 
-STAGES (each well under the 600 s cap; run separately):
+STAGES (run separately):
     v1      exact rationals: degree-1 trial f = |a| for even / odd / mixed,
             n = 2..400, closed form vs direct binomial sums.
     dense   small graphs (K_2, K_n, C_n, P_n, star, Q_2, Q_3, Q_4, uniform
@@ -86,7 +86,7 @@ KM = np.array([[.6, .2, .2, 0], [.6, .2, .2, 0], [.6, .2, .2, 0], [0, 0, 0, 1.]]
 assert np.allclose(KS, np.asarray(SK.edge_kernel(2, 'same')), atol=1e-15, rtol=0)
 assert np.allclose(KM, np.asarray(SK.edge_kernel(2, 'mixed')), atol=1e-15)
 
-# Known exact class tops (PATTERN 6, 10).  Gates for this module.
+# Known exact class tops.  Gates for this module.
 KNOWN = {('Q', 2, 0): 0.782843, ('Q', 3, 0): 0.901375, ('Q', 4, 0): 0.9384799196,
          ('Q', 2, 1): 0.7, ('Q', 3, 1): 0.862030, ('Q', 4, 1): 0.9372807753,
          ('Q', 5, 0): 0.966917811228083, ('Q', 5, 1): 0.9669177355175309}
@@ -103,7 +103,7 @@ def merge(key, value):
     d['meta'].update(dict(
         family='graphs/hypercube', q=2, layer_rule='edge_averaged',
         script='families/graphs/hypercube/gap_theory.py',
-        theory=['families/graphs/hypercube/theory_working_notes.tex',
+        theory=['families/graphs/hypercube/derivations.tex',
                 'theory/gap_upper_bound.tex'],
         units='n*(1-lambda) and n*mu: linear gap per gate times n (NOT the '
               'summary table log-rate r)',
@@ -539,7 +539,7 @@ def stage_n32(parities=(0, 1)):
     n, m = 32, 5
     out = json.load(open(JSON)).get('n32', {}) if os.path.exists(JSON) else {}
     out.update(status='exact_float (bounds: unconditional upper bounds on the class '
-               'gap; tops: Aut-invariant tops, class tops only conditionally, F-hc-13)',
+               'gap; tops: Aut-invariant tops, class tops only conditionally)',
                route='cached Aut(Q_5)-lumped chains results/lumped_aut/n32_p*_{reps,chain}.npz '
                      '(lumped_aut.py); Pi recomputed here from 3^(n-|rep|) and orbit sizes')
     for par in parities:

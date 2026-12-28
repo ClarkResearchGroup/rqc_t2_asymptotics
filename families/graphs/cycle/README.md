@@ -53,8 +53,6 @@ limits, `ln(1/eps) >> n`, it is `1.73 n`.
 ## Files
 
 - `theory.tex`: statement of the asymptotic formulas, `q = 2` table and general `q`.
-- `theory_working_notes.tex`: derivations, the spectrum proof, open questions.
-- `working_notes.md`, `optimizations.md`, `../../../notes/audits/cycle.md`: research log, methods, review findings.
 - `reference/`: stored script output.
 - `ensemble.py`: definition of one step; `phase0.py`: check against an independent construction.
 - `spectrum.py`: closed-form spectrum, checked against dense diagonalisation.

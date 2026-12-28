@@ -63,7 +63,7 @@ EXACT DATA (rows 2-6; all exact dense 2^n float64, no truncation, no fit)
       certified at n = 32 (no all-label scan): halo.  Row 2 has no halo (b = 0 is the notion).
 
 MODELS (a): finite-n spectral prediction, T = first T with sum_j c_j lambda_j^T <= eps (diag) or
-  A lambda_1^T = eps (rank 1), exact lambda_j and amplitudes read at the label (PATTERN 18):
+  A lambda_1^T = eps (rank 1), exact lambda_j and amplitudes read at the label:
   rows 2, 3, 4  rank 1: T = ln(A/eps)/ln(1/lambda_1), A = c_1(0) (diag; rel: A_rel = c_1 for
       n >= 8) or A_L1 = |f_1(0)| E_pi|f_1| (L1); lambda_1, A from results/amplitude_theory.json
       same.{n}.even (Aut-lumped top, exact; n = 32: the Aut-invariant top is label-complete at
@@ -314,7 +314,7 @@ assert tpa['modes'] == [0, 1] and sp['top_pair_resolved']
 c, lam = np.array(tpa['c_diag']), np.array(sp['top'][:2])
 Ec = (c[None, :] * lam[None, :] ** Tg[:, None]).sum(1)
 for e in (1e-3, 1e-6):
-    gate(f'n=32 pair model vs stored T_pred (F-hc-13 route) {e:g}',
+    gate(f'n=32 pair model vs stored T_pred (Aut-top route) {e:g}',
          abs(d2r(Tg, Ec, e) - AMP['reach']['mixed_single_zero']['32']['T_pred'][str(e)]), 0.01)
 for e in EPS:
     mod['sr'].setdefault(32, {})[e] = (d2r(Tg, Ec, e), 'pair, both lambda (Stab-lumped)')
@@ -594,7 +594,7 @@ def draw_gap(ax):
     ax.text(60, 1.08, 'even class: degree-2 trial bound\n(solid, ■), closed form at $m=2..10$',
             fontsize=7.6, color='#555555', va='top')
     ax.text(1300, 2.06, 'exact tops: $\\bullet$ even class, $\\circ$ odd class.  Halo: $n=32$ Aut-invariant\n'
-                        'top, class top only conditionally (F-hc-13).  $n=4$ odd class top is 1.2\n'
+                        'top, class top only conditionally.  $n=4$ odd class top is 1.2\n'
                         '(spectrum.json), not the Aut-invariant 2.0.',
             fontsize=7.6, color=FS.INK, va='top', ha='right')
     ax.set_xlim(3.4, 1400)

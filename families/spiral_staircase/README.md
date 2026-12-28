@@ -53,7 +53,6 @@ arXiv:2211.13565.
 ## Files
 
 - `theory.tex`: summary formulas, the two identities, the gap and the derivations.
-- `pattern_walk_tight.md`: step-by-step record of what is checked, with ranges.
 - `ensemble.py`: definition of the circuit and of the two identities.
 - `notions_all.py`: exact dense data for all measures.
 - `row_exact.py`: exact propagation of a single row.
@@ -66,7 +65,6 @@ arXiv:2211.13565.
 - `permuted_avg.py`, `sweep_permuted.py`: variants with randomly ordered spokes.
 - `figures/`: plotting scripts.
 - `reference/notions_all.json`: recorded exact data.
-- `theory_working_notes.tex`, `working_notes.md`, `optimizations.md`: notes.
 
 ## Running
 

@@ -1,6 +1,6 @@
-# Fixed-eps vs eps -> 0: which growth law the tree deliverable needs
+# Fixed-eps vs eps -> 0: which growth law applies on the tree
 
-Labels: **E** exact (cached curves), **M** model
+Labels: **E** exact (stored curves), **M** model
 output, **D** derived, **H** heuristic.
 
 ## 1. Claim
@@ -9,7 +9,7 @@ The additive-strong depth at fixed eps and n -> infinity is set by the
 branching-random-walk (BRW) speed of the front, not by the growth s(q) of
 ln A1. s(q) governs the small-eps regime, eps <~ n^(-kappa'): T/(n-1) =
 (1/mu)[ln(1/eps) + s log2 n] + O(1), with mu exact and s the one missing
-constant. This note records why the fixed-eps law differs and by how much.
+constant. Below: why the fixed-eps law differs, and by how much.
 
 Reason (H, first-moment picture). eps(t) ~ sum over far leaves of a
 single-path survival, ln eps ~ -h J(t/h) with J convex, J(v*) = 0,
@@ -72,7 +72,7 @@ same falling-rate trend but sits ~0.12 low (its tail rate is 0.93 mu).
 
 ## 4. Consequences
 
-- Secondary (fixed-eps) result: T/(n-1) = v* log2 n + O(1) at the root,
+- Fixed-eps result: T/(n-1) = v* log2 n + O(1) at the root,
   v* = 5.56/3.70/3.22 (q=2/3/4) from the window chain, no fitted
   constants. The leaf adds a climb term, still to be checked the same way.
 - The q=2 increments rule out s/mu as the fixed-eps slope; the two slopes

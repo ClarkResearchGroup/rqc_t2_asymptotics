@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-`PATTERN.md` section D for `graphs/complete`: `relative_strong`.
+`relative_strong` for `graphs/complete`.
 
-Section D is deliberately not a phase list, because for a general family the
-label step is a max over `4^n` PAIRS with no dominant-pair theorem and no
-approximation -- only exhaustive evaluation against a memory wall.  **It is a
-phase list here**, and the reason is the one section D itself names: *"wherever
-the diagonal collapse IS licensed, this notion becomes `relative_weak` with a
-sector max, and the label step, the sign, and the free check all return
-together."*
+For a general family the label step is a max over `4^n` PAIRS with no
+dominant-pair theorem and no approximation -- only exhaustive evaluation
+against a memory wall.  **It is tractable here** because the diagonal collapse
+is licensed, so this notion becomes `relative_weak` with a sector max, and the
+label step, the sign, and the free check all return together.
 
 THE REDUCTION IS TWO CLAIMS AND THEY HAVE DIFFERENT STATUS.  Do not merge them.
 
@@ -22,8 +20,7 @@ THE REDUCTION IS TWO CLAIMS AND THEY HAVE DIFFERENT STATUS.  Do not merge them.
   and `T`, odd depths included.  (`theory/convergence_reductions.tex`, the
   Gram-collapse lemma and its gate-rule corollary; also measured, pair/diagonal `= 1` to the
   last bit at `q = 2, 3`, `n = 4..12`, `T <= 80`.)  `stage_collapse` re-measures
-  it in-family and, per section 0.8 rule 4, **feeds it a case where it must
-  fail**.
+  it in-family and **feeds it a case where it must fail**.
 
   **It is a statement about the GLOBAL maxima, not row by row.**  On
   `perfect_matching`'s mixed sector 1013 of 1024 rows peak strictly
@@ -45,7 +42,7 @@ where `additive_strong` (an `l1` readout of the same cluster) does not.
 
 `1/(n pi_b(b))` has no fitted constant: it says the top cluster puts exactly
 half of its `L2(pi)` mass on the `n` weight-1 Pauli labels, equally by symmetry.
-The mixed sector's 2.5b
+The mixed sector's eigenspace
 (`mixed_eigenvector.py`) now supplies the mechanism, and `kappa_q` with it.
 **One of the cluster's two directions IS the weight-1 Pauli shell's normalised
 indicator** -- the shell is a quasi-trap whose escape rate `2 w0/n` equals the
@@ -53,7 +50,7 @@ bulk relaxation rate `theta_1/n` identically at every `q`, which is why there is
 a cluster here at all -- so it carries one of the two units of `L2(pi)` mass
 exactly, up to its second-order leak `kappa_q/n = 2/((q^2-1) n)`.
 
-NEVER TWO AMPLITUDES AND A DIFFERENCE (section 0.3).  The cluster is exactly
+NEVER TWO AMPLITUDES AND A DIFFERENCE.  The cluster is exactly
 degenerate to float64 from `n ~ 48`, so the individual `u_i` are defined only up
 to a rotation inside the eigenspace and anything read off one member is a
 property of that arbitrary choice.  Measured here: at `n = 64, q = 2` the two
@@ -92,15 +89,14 @@ from families.graphs.complete import phase1                        # noqa: E402
 def _pair_and_diagonal(Kt, H):
     """ `(global pair max, global diagonal max)` on a square label kernel.
 
-    The mixed sector's all-ones row is INCLUDED, not excluded (section 0.6
-    item 5): its Haar reference is `delta_b`, it contributes `|1 - 1| = 0` to
+    The mixed sector's all-ones row is INCLUDED, not excluded: its Haar reference is `delta_b`, it contributes `|1 - 1| = 0` to
     the pair max, and it is what makes the pair multiset agree with the
     generalized Choi spectrum.  Including it exercises the reference at the one
     label where a closed form is most likely to be wrong; the caller asserts
     the zero.
 
-    TWO TIE COUNTS COME BACK AND THEY ARE DIFFERENT INTEGERS (rule 11, section
-    C 2.1).  `pair_functional` reduces per ROW, so its `ties[b]` counts the
+    TWO TIE COUNTS COME BACK AND THEY ARE DIFFERENT INTEGERS.
+    `pair_functional` reduces per ROW, so its `ties[b]` counts the
     COLUMNS `a` tied within the winning row `b` -- here `1` at every cell.  The
     number the half-A claim is about is the count of label PAIRS `(b, a)` tied
     at the GLOBAL max, and it is not `1`: measured here it is `n` at every
@@ -138,12 +134,12 @@ def stage_collapse(verbose=True):
     """ Half A on this family, and then on a case where it MUST fail.
 
     A gate that has never been seen to fail has not been shown to be a gate
-    (section 0.8 rule 4).  The corruption cannot be a wrong layer rule or a
+    (hence a negative control).  The corruption cannot be a wrong layer rule or a
     transposed applier here: `perfect_matching`'s rule is PSD too, so it
     satisfies the collapse; and the `pi`-symmetrised ratio matrix is SYMMETRIC
     under reversibility, so transposing the applier moves the pair max by
     exactly zero.  **Both of Phase 0b's standing corruptions are inert against
-    THIS gate**, which is the shape rule 15 warns about, and the corruption
+    THIS gate**, so a gate could pass while testing nothing, and the corruption
     that is live has to break the hypothesis the theorem actually uses -- PSD
     of `Phi^T`.
 
@@ -173,7 +169,7 @@ def stage_collapse(verbose=True):
                                     'and a different integer',
                            pi_argmax_over_pi_max=at)
                 if sector == 'mixed':
-                    # Section 0.6 item 5, asserted rather than excluded.  The
+                    # Asserted rather than excluded.  The
                     # DENSE route reaches `1.1e-16` here where the lumped route
                     # (`phase1.stage_allones`) reaches exactly `0.0`: the
                     # lumped reference IS `delta_b` by construction, while the
@@ -365,7 +361,7 @@ def stage_amplitude(ns, qs=(2, 3, 4, 5), verbose=True):
     """ 2.5/2.7 for this notion, and the claim `n pi_b(b) A_mix -> 1`.
 
     Gated on the overlap against the propagated exact curve wherever both
-    routes reach (rule 4); the eigen route then carries it to `n = 256`.
+    routes reach; the eigen route then carries it to `n = 256`.
     """
     out = []
     for q in qs:
@@ -466,25 +462,12 @@ def stage_amplitude_gate(ns, q=2, verbose=True):
 def stage_depth(ns, q=2, targets=(1e-1, 1e-2, 1e-3), verbose=True):
     """ `T(eps) = [ln A_mix + ln(1/eps)] / ln(1/lambda_1)` against measured.
 
-    AND THE CORRECTION OF A RECORDED NUMBER.  `theory_working_notes.tex`
-    carries *"Predicted `1.16 n^2 = 4776` layers at `n = 64`; measured
-    `4828`"*.  Two things are wrong with the prediction and neither is the
-    measurement:
-
-      * `1.16 n^2` at `n = 64` is `4751`, and the derived leading constant is
-        `ln(q^2)/theta_1 = ln 4/(6/5) = 1.155245`, giving `4731.9`.  The
-        recorded `4776` is reproducible from neither, so the figure quoted as
-        "predicted" did not come from the constant quoted beside it.
-      * The leading term is not the prediction.  `ln A_mix` carries a
-        `-ln((q^2-1) n)` and the target carries a `ln(1/eps)`, and
-        `ln(1/lambda_1)` is not `theta_1/n`.  Put those in and the prediction
-        is `4828.4` against a measured `4827.9` -- `0.01%`, nothing fitted.
-
-    So the `Theta(n^2)` scaling stands and the arithmetic under it did not.
-    **This is complete's own derivation in complete's own terms**; the same
-    derivation runs on `graphs/star` with its own `theta_1 = 3/4` and gives
-    `(4/3) ln 4 = 1.848392 n^2` there.  The two constants differ because the
-    gaps do. Nothing transfers between them but the argument.
+    The leading term `ln(q^2)/theta_1 n^2` is not the prediction by itself:
+    `ln A_mix` carries a `-ln((q^2-1) n)` and the target carries a
+    `ln(1/eps)`, and `ln(1/lambda_1)` is not `theta_1/n`.  Put those in and at
+    `q = 2`, `n = 64` the prediction is `4828.4` layers against a measured
+    `4827.9` -- `0.01%`, nothing fitted.  The same derivation runs on
+    `graphs/star` with its own `theta_1 = 3/4`.
     """
     out = []
     for n in ns:
@@ -523,7 +506,7 @@ def spectral_theta(q):
 def stage_reach(qs=(2, 3), verbose=True):
     """ Where this notion stops, and on which resource.
 
-    NOT a memory wall.  Section D's wall is the `2^n x 2^n` pair array, and
+    NOT a memory wall.  The general wall is the `2^n x 2^n` pair array, and
     half A removes it: with the collapse this is a max over `2^n` diagonals,
     and the `S_n` symmetry then makes it `n+1` lumped chains.  What binds
     instead is **dynamic range**: `eps_r^strong ~ q^{2n}/((q^2-1) n)` and
@@ -539,7 +522,7 @@ def stage_reach(qs=(2, 3), verbose=True):
         rec = dict(q=q, resource='float64 dynamic range of the ANSWER',
                    n_wall=n, log_range_nats=float(chains.LOG_RANGE_NATS),
                    note='raises DynamicRangeExceeded; not a memory wall, and '
-                        'not the 2^n x 2^n array PATTERN.md section D names -- '
+                        'not the 2^n x 2^n array -- '
                         'half A removes that one')
         out.append(rec)
         if verbose:
@@ -558,9 +541,9 @@ def main():
     AMP = [12, 16, 24, 32, 48, 64, 96, 128, 192, 256]
     GATE = [16, 24, 32, 48, 64]
     DEPTH = [16, 24, 32, 48, 64]
-    # PREDICT (rule 16), stage by stage.  Units differ per stage, so each is
+    # PREDICT, stage by stage.  Units differ per stage, so each is
     # costed in its own and the seconds are added; the rates are measured on
-    # this family and this loop, not carried (Phase 0).
+    # this family and this loop, not carried.
     dense = sum((1 << n)*(1 << n)*sum(d)*(n*(n - 1)//2)
                 for (n, d) in ((4, (1, 2, 3, 4, 6)), (6, (1, 2, 3, 4)),
                                (8, (1, 2, 3)), (4, (1, 2, 3))))

@@ -2,14 +2,14 @@
 # -*- coding: utf-8 -*-
 """
 The ablation ladder for `perfect_matching`, same-sign sector: one rung per
-approximation, each layered on the exact curve, `PATTERN.md` Phase 2.8.
+approximation, each layered on the exact curve.
 
     python -m families.perfect_matching.ladder table
 
 WHAT THE LADDER IS FOR.  Every rung adds EXACTLY ONE approximation to the one
 below it, so the cost of each is the difference of two adjacent rows and the
 costs sum to the total residual.  That is the operational content of
-`PATTERN.md`'s "never introduce two approximations in one step" and "ablate
+the rules "never introduce two approximations in one step" and "ablate
 before fitting": a rung that bundled two would not be readable, and a constant
 fitted early would absorb the diagnosis.  Nothing here is fitted.
 
@@ -26,7 +26,7 @@ fitted early would absorb the diagnosis.  Nothing here is fitted.
                          hierarchy at first order, E[phi(X)] -> phi(E X).
     E4  Koenigs          replace that orbit by its linearisation
                          v_T - 1 -> lam_inf^T Lam(v_0): keep the dominant mode.
-                         THIS is `PATTERN.md` section 0.5's eigenspace
+                         THIS is eigenspace
                          truncation at r = 1, in the form this family has it.
     E5  lam_* correction lam_inf -> lam_*(N) = 2/(q^2+1) + 1/(N-1).  A finite-N
                          correction, not an approximation -- the one rung
@@ -43,10 +43,10 @@ reports the same ladder for `n = 32..8192`; our own exact route reaches
 the OVERLAP where both exist is `n = 32, 64, 128`.  `table` prints the inherited
 column beside ours on that overlap and leaves it blank outside it.
 
-READOUT, carried with the numbers (`PATTERN.md` section 0.8 rule 1).  It is
+READOUT, carried with the numbers.  It is
 NOT the weak relative error that `phase1.py` and `phase13.py` sweep.  The two
-have different functional forms in the same `D` (`PATTERN.md` section 0.7), and
-section 0.4's sign rule is NOT available here: an `l1` readout has no
+have different functional forms in the same `D`, and
+the sign rule for quadratic readouts is NOT available here: an `l1` readout has no
 non-negative spectral expansion, so a rung coming in above exact is not by
 itself a proof of a bug.
 
@@ -61,7 +61,7 @@ quoting anything out of `reference/ladder.json`.
 diamond-norm distance and IS `2 max_b TVD` -- which is exactly what
 `shared/notions.py::additive_error` computes.  Every rung here is a TVD:
 `E0` is `sum_a (P - Pi)^+` and `E2`--`E5` are `erf(sqrt(D/2)/2)`, which
-`PATTERN.md` section 0.7 states on `Err = max_b TVD` and not on `eps_a`.
+are stated on `Err = max_b TVD` and not on `eps_a`.
 
 `stage_depth` nevertheless crossed the TVD curve at `eps` and wrote the answer
 under `notion='additive_weak'`.  That is short by `ln2` divided by the curve's
@@ -122,7 +122,7 @@ runner-up (`h = 1`) of `1.007`--`1.53` at `T = 1` and `1.13`--`6.14` at `T = 96`
 `tvd_h = tvd_{n-h}` symmetry is measured to `1.0e-14` as a free check.
 
 **The claim cannot be taken from `phase13.py::sweep`, which is the RELATIVE argmax:
-that transfer is the error `PATTERN.md` section C 2.1 forbids by name** --
+that transfer is an error** --
 "a dominant-label claim proved for `relative_weak` does not transfer", "the
 additive argmax is empirically a different label".  The same trap exists on
 the strong side.  The two claims happen to COINCIDE on this family; that is a
@@ -171,8 +171,8 @@ TMAX = 60
 NOTION_PER_TVD = 2.0
 
 #: The two unit strings that go on records.  Written out rather than implied:
-#: `PATTERN.md` section 0.7 records that `Err = max_b TVD` and
-#: `eps_a = 2 max_b TVD` were one symbol in two of ITS OWN sections and the
+#: `Err = max_b TVD` and
+#: `eps_a = 2 max_b TVD` are easy to confuse (same symbol in places) and the
 #: factor reached a reported number.
 TVD_UNIT = 'TVD = (1/2)||.||_diamond = additive_weak/2'
 NOTION_UNIT = 'diamond = 2*max_b TVD = additive_weak (prop:add)'
@@ -189,8 +189,8 @@ NOTION_UNIT = 'diamond = 2*max_b TVD = additive_weak (prop:add)'
 #: A row with `eps` and no `eps_unit` is exactly the row this pass had to fix.
 LAYERS = 'layers (depth)'
 
-#: The same-sign weak AMPLITUDE claim's exceptions ledger.  `CONVENTIONS.md`
-#: section 3: "the exceptions list is not optional".
+#: The same-sign weak AMPLITUDE claim's exceptions ledger.  The exceptions list
+#: is not optional.
 #:
 #: The claim: the same-sign weak-additive amplitude is
 #: `2 sqrt(gamma(q) n / 2 pi)` -- the plain Gaussian mean-shift, WITH the
@@ -218,7 +218,7 @@ AMPLITUDE_EXCEPTIONS = (
 )
 
 #: The verified range of that amplitude claim, as a pair, so a consumer can
-#: refuse outside it rather than extrapolate (`PATTERN.md` section 0.5).
+#: refuse outside it rather than extrapolate.
 AMPLITUDE_VERIFIED_RANGE = dict(
     q=2, n_min=32, n_max=512, ratio_at_n_min=0.954, ratio_at_n_max=0.9965,
     note='n = 8 and n = 16 are BELOW the range (0.479, 0.797); q = 3 reaches '
@@ -247,7 +247,7 @@ def lam_inf(q):
 def lam_star(N, q):
     """ `2/(q^2+1) + 1/(N-1)`.
 
-    RECORDED CHOICE, not a free one -- `PATTERN.md` section 2.6's named hazard.
+    RECORDED CHOICE, not a free one.
     Two source documents give `+1/N` and `+1/(N-1)`; they agree as asymptotic
     statements and differ at finite `N`.  `1/(N-1)` is taken because the
     amplitude `Lam` is CALIBRATED against that choice, so switching to
@@ -356,7 +356,7 @@ def ladder(n, q=2, tmax=TMAX):
     """ `{rung: TVD curve over T = 1..tmax}` for the same-sign extremal row.
 
     **TVD, NOT THE NOTION.**  `E0` is `sum_a (P-Pi)^+` and `E2`--`E5` are
-    `erf(sqrt(D/2)/2)`, which `PATTERN.md` 0.7 writes on `Err = max_b TVD`.
+    `erf(sqrt(D/2)/2)`, which is written on `Err = max_b TVD`.
     The notion is `2x` this -- see `ladder_notion` and the module docstring.
     """
     ks, Pi, P = exact_law(n, q, tmax)
@@ -402,7 +402,7 @@ def stage_table(ns=(8, 16, 24, 32, 40, 64, 96, 128, 160, 200,
     Two things are printed beside each rung and neither is decoration: the
     INCREMENT over the rung below (that is the cost of the one approximation
     that rung adds) and, on the overlap, the inherited number for the same
-    rung. `PATTERN.md` section 2.3's criterion applies to the increments: flat
+    rung. The criterion for the increments: flat
     or shrinking in `n` is a constant that may later be fitted; GROWING in `n`
     is a structural error and fitting it hides the bug.
 
@@ -487,7 +487,7 @@ def stage_table(ns=(8, 16, 24, 32, 40, 64, 96, 128, 160, 200,
 #: evaluated at the extremal row `h = 0`, which at `n = 4` is NOT the argmax
 #: (a weight-2 row wins by 51.9% on the weak relative readout at `T = 16`), so
 #: its value is a LOWER BOUND on `additive_weak` rather than the notion.  It
-#: is recorded rather than dropped, per `PATTERN.md` 2.2 -- an exception that
+#: is recorded rather than dropped: an exception that
 #: is silently cropped stops being an exception and becomes a shorter range.
 #: `72, 76, 80` are included.  The additive-weak dominant-ROW
 #: claim is verified at every even `n = 6..80` (`add_row_claim`, read from
@@ -536,7 +536,7 @@ def add_row_claim():
             f'the measured exceptions are {bad}, against the recorded '
             f'DOMINANT_ROW_EXCEPTIONS {DOMINANT_ROW_EXCEPTIONS}. n=4 is a '
             f'measured property of this family; a route that loses it is '
-            f'wrong, not improved (PATTERN.md 2.2).')
+            f'wrong, not improved.')
     return ok, bad
 
 
@@ -549,7 +549,7 @@ def stage_depth(ns=DEPTH_SIZES, q=2, epss=(1e-2, 1e-4)):
     and one target shows that.  A depth-vs-`n` figure needs the opposite cut:
     the bottom rung only, at the two targets the section quotes.  Same
     `ladder()` call, different readout, so it is an appended stage rather than
-    an edit -- `CONVENTIONS.md` section 7.
+    an edit.
 
     **`measurable_weak` is this same number**, exactly and at every `n` and
     every depth, by `prop:meas` at `k = 2`; measured bitwise equal for every
@@ -584,7 +584,7 @@ def stage_depth(ns=DEPTH_SIZES, q=2, epss=(1e-2, 1e-4)):
     incorrect one.  Asserted at `1e-9` layers rather than bitwise, and the
     bitwise count is printed -- 12 of 15 reproduce exactly and three
     (`n = 32, 200, 1024`) are one ULP away, because `lumped.py` changed after
-    those records were written (`docs/working_notes.md`).
+    those records were written.
 
     THE SECOND GATE, new, and it is the one that ties the unit down: the
     corrected depth at `eps` must equal the TVD depth at `eps/2` to `1e-12`

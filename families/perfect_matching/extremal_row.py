@@ -8,7 +8,7 @@ a distance `delta = q^2/N` from the repelling fixed point, and the whole `n^p`
 of the strong measurable/additive row comes from that `delta`.  `delta = q^2/N`
 is `v = q^2(1 - h/N)` evaluated at `h = 1`, so **the exponent rests on a
 dominant-LABEL claim, not on a spectral one**: that the row attaining the mixed
-max is the Pauli of support size 1.  `PATTERN.md` section 0.5 is explicit that
+max is the Pauli of support size 1.  Note that
 the label claim is the half no shared method can supply and that a verified
 range established for one claim does not transfer to another.  The claim was on
 record with an earlier range; this file puts our own range beside it.
@@ -21,12 +21,11 @@ projector the global twirl fixes) and `a_i = 0` is a non-identity one.  So
 
 and the weight-one Pauli is the label of Hamming weight `n - 1`, NOT of weight
 1.  The all-ones label is `h = 0`, the identity Pauli, whose Haar reference is
-`delta_b` rather than the support measure (`PATTERN.md` 0.6 item 5).  A reader
+`delta_b` rather than the support measure.  A reader
 who takes "weight-one" as a Hamming weight lands on `h = n - 1` and gets a row
 that is nowhere near extremal.
 
-WHAT IS REPORTED, and the tie count is not decoration.  `PATTERN.md` 0.6 item 6
-: an argmax without a tie count beside it is not a result.  Here
+WHAT IS REPORTED, and the tie count is not decoration.  An argmax without a tie count beside it is not a result.  Here
 the `S_n` reduction makes it load-bearing twice over -- the route carries `n+1`
 weight representatives, so a tie among representatives is a tie among
 `sum_w C(n,w)` labels, and reporting the representative count would say "1 label

@@ -47,7 +47,7 @@ import scipy.sparse.linalg as spla
 from scipy.optimize import minimize_scalar, brentq
 
 MU_TTN = {2: 0.33777405, 3: 0.55230701, 4: 0.67173073,   # ttn_dmrg_tight.md
-          8: 0.84970774}   # ttn_dmrg.py n=31,63 chi=16 (this work; agree to 2e-9)
+          8: 0.84970774}   # ttn_dmrg.py n=31,63 chi=16 (agree to 2e-9)
 
 
 def rates(q):

@@ -13,7 +13,7 @@ What each entry of [TABLE.md](TABLE.md) rests on.
 - **estimate**: a heuristic or conjectured constant, or a best guess between
   bounds.
 
-Below, "theory.tex" and "theory_working_notes.tex" mean the family's own files
+Below, "theory.tex" and "derivations.tex" mean the family's own files
 (for perfect matching, in `families/perfect_matching/docs/theory/`); other
 paths are from the repository root. Labels such as `sec:anti` are LaTeX labels.
 A range of n is the range on which the named check was made.
@@ -85,21 +85,21 @@ What is uncontrolled in each starred entry:
 
 ## hypercube
 
-- **gap r** (proved): n(1-lambda_1) -> 6/5 from both sides: theory/gap_lower_bound.tex, thm:glsharp; theory_working_notes.tex, prop:hclimit.
-- **anticoncentration** (derived): The lower bound on the depth is proved (prop:hcperron). The upper bound assumes that the leading mode alone sets the depth at the all-zero label, which is not proved. Exact data n <= 32. theory_working_notes.tex, sec:hcperron.
+- **gap r** (proved): n(1-lambda_1) -> 6/5 from both sides: theory/gap_lower_bound.tex, thm:glsharp; derivations.tex, prop:hclimit.
+- **anticoncentration** (derived): The lower bound on the depth is proved (prop:hcperron). The upper bound assumes that the leading mode alone sets the depth at the all-zero label, which is not proved. Exact data n <= 32. derivations.tex, sec:hcperron.
 - **weak additive, weak measurable** (derived): The lower bound is proved. The upper bound assumes that the leading mode sets the depth and that the all-zero label is worst, neither proved. Exact data n <= 32. theory/gap_lower_bound.tex, cor:glconditional.
 - **weak relative** (derived): As weak additive: lower bound proved, upper bound conditional on the same two assumptions. Exact data n <= 32. theory/gap_lower_bound.tex, cor:glconditional.
-- **strong additive, strong measurable** (estimate): The constant 1.282 comes from a mean-field estimate and is not tested at reachable n (exact data n <= 32). Proved: the coefficient is at least 0.979. theory_working_notes.tex, sec:hctunnel and thm:hcsandwich.
+- **strong additive, strong measurable** (estimate): The constant 1.282 comes from a mean-field estimate and is not tested at reachable n (exact data n <= 32). Proved: the coefficient is at least 0.979. derivations.tex, sec:hctunnel and thm:hcsandwich.
 - **strong relative** (proved): Two-sided bound on the depth at q = 2: theory/gap_lower_bound.tex, cor:glstrongrel. Compared with exact data at n = 32.
 
 ## star
 
-- **gap r** (proved): theory_working_notes.tex, prop:stargap.
+- **gap r** (proved): derivations.tex, prop:stargap.
 - **anticoncentration** (derived): Leading mode, with a closed-form large-n eigenvector; amplitude checked for n = 16..448. theory.tex, sec:anti.
 - **weak additive, weak measurable** (derived): Same eigenvector with a Gaussian readout; the worst label is found numerically (n <= 24); depths compared with exact data up to n = 448. theory.tex, sec:addweak.
 - **weak relative** (derived): Same eigenvector; the maximum over all labels is checked for n = 12..60 at eps = 1e-2. theory.tex, sec:relweak.
 - **strong additive, strong measurable** (numerical): The finite-size form has two constants fitted inside logarithms; the leading coefficient follows from the form. Compared with exact depths up to n = 40. theory.tex, sec:addstrong.
-- **strong relative** (derived): Initial deviation 4^n/3 decaying at the gap rate. The amplitude of the slowest mode is not separated from finite-size corrections; exact depths (n <= 40) rise towards the formula, reaching 0.92 of it. theory_working_notes.tex.
+- **strong relative** (derived): Initial deviation 4^n/3 decaying at the gap rate. The amplitude of the slowest mode is not separated from finite-size corrections; exact depths (n <= 40) rise towards the formula, reaching 0.92 of it. derivations.tex.
 
 ## binary tree
 

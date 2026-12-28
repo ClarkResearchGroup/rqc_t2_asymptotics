@@ -37,7 +37,7 @@ is the *other* family, while the Belkin paper's 50-qubit figure is this one.
 `shared.registry.translate('brickwork')` refuses the bare name for exactly this
 reason.
 
-GATES PER LAYER, because `PATTERN.md` section 0.7 asks for the factor and it is
+GATES PER LAYER, because the factor is needed to convert depth and it is
 not `1` here and not `n/2` either.  An even layer applies `floor(n/2)` gates; an
 odd layer applies `floor((n-1)/2)`.  Averaged over a period, a layer is
 `(floor(n/2) + floor((n-1)/2))/2 = (n-1)/2` gates for both parities of `n`.  So
@@ -65,8 +65,8 @@ conflated.  Keep them separately labelled:
     ensemble.)
   * **`A1''` (PSD vectorization) holds at ODD depth**, because the layer word is
     a mirror-square at odd length.  It is what licenses the diagonal collapse,
-    the non-negativity of the truncated spectral sum, and `PATTERN.md`
-    section 0.4's free sign check.
+    the non-negativity of the truncated spectral sum, and a free sign
+    check.
   * And `A6` (reversibility of the depth-`T` word) needs the word to be a
     palindrome, which a period-2 word is at odd length only -- so `A6` fails at
     even depth too, in both brickwork families.
@@ -114,7 +114,7 @@ def layers(n):
 
     **This return value is a CYCLE, and every other family's `layers(n)` is a
     single LAYER.**  That is the one place the shared contract of
-    `CONVENTIONS.md` section 3 is being read differently by this family, and it
+    between families is read differently by this one, and it
     is unavoidable: a family whose depth-`T` kernel is not a power cannot
     describe a depth step with one layer.  Consumers must go through
     `families.brickwork.cycle_driver.apply_cycle` (proposed
@@ -134,7 +134,7 @@ def layers(n):
 
 
 def gates_per_layer(n):
-    """ The `PATTERN.md` section 0.7 normalisation factor, per layer of the
+    """ The gates-per-layer normalisation factor, per layer of the
     period and averaged over it.  Returns `(even, odd, mean)`. """
     e, o = len(even_bonds(n)), len(odd_bonds(n))
     return e, o, (e + o)/2.0 if o else float(e)
@@ -202,7 +202,7 @@ def dominant_label(n):
 
 def routes():
     """ The named routes producing a number for this family, with the `n` range
-    each is valid on (`CONVENTIONS.md` section 3). """
+    each is valid on. """
     return {
         'all_labels_cycle': {
             'what': 'full 2^n label kernel, alternating even/odd disjoint '
@@ -274,10 +274,10 @@ def routes():
 
 # --------------------------------------------------------- the family claims
 #
-# `CONVENTIONS.md` section 3: a family supplies its claims and the shared layer
+# A family supplies its claims and the shared layer
 # only checks them.  Two are recorded here.  Both are `[V]` -- verified
 # numerically over a stated range -- and NEITHER is derived.  The range is part
-# of the claim; quoting either outside it is `PATTERN.md` section 2.9's error.
+# of the claim; quoting either outside it is an error.
 
 def predicted_period_lam1(n, q=2):
     """ **CLOSED FORM for the same-sign subdominant eigenvalue of ONE PERIOD.**
@@ -333,7 +333,7 @@ def predicted_period_lam1(n, q=2):
     return ((p - r)*math.cos(math.pi/n))**2
 
 
-#: **DOMINANT-LABEL CLAIM**, `PATTERN.md` section 2.2, recorded as data.
+#: **DOMINANT-LABEL CLAIM**, recorded as data.
 #:
 #: Which KIND: this is a **curve claim** measured exhaustively -- the argmax of
 #: `eps_r(T)` over all `2^n` labels -- not an amplitude claim.  A verified range
@@ -367,7 +367,7 @@ LABEL_CLAIM = {
         'Below the roundoff floor every label ties and the table is '
         'meaningless; gate on floor AND plateau (measured floor at n=6: '
         'eps_r drops below 2^n*eps_mach at depth 92).',
-        'Not checked at T < 4, where PATTERN 2.1 warns the argmax changes '
+        'Not checked at T < 4, where the argmax may change '
         'identity with depth and where the all-ones label leads at depth 0.',
         'Not checked at q = 3 -- the tie structure is a q-independent '
         'PREDICTION, not a measurement.',

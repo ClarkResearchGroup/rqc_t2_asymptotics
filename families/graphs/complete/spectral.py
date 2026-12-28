@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-`PATTERN.md` section A (G1, G3) for `graphs/complete`: the subdominant
-eigenvalue **within each ergodic class**, and the number the rest of the
+The subdominant eigenvalue of `graphs/complete` **within each ergodic class**,
+and the number the rest of the
 pipeline actually needs, `g_out(1) = 1 - lambda_2/lambda_1`.
 
 THE WHOLE `2^n` SPECTRUM COMES OFF ONE `O(n^2)` MATRIX, and this is the
@@ -19,8 +19,8 @@ there.  Consequently:
 
 So at `h = floor(n/2)` every distinct eigenvalue of the `2^n` kernel appears in
 an orbit chain of `(h+1)(n-h+1) ~ n^2/4` states.  **Multiplicities are lost and
-the distinct values are not**, which is the right trade here -- `PATTERN.md` 0.6
-item 7 asks for `(value, multiplicity)` pairs, so the multiplicity is recovered
+the distinct values are not**, which is the right trade here -- the
+multiplicity is recovered
 from the branching rule and reported rather than dropped silently.
 
 `stage_gate` checks that claim against the dense `2^n` spectrum at `n = 6, 8`,
@@ -39,7 +39,7 @@ subdominant eigenvalue of the UNRESTRICTED kernel is `1` in both.  Here:
 GAUGE.  The lumped chain is reversible (`gate.py` measures detailed balance at
 `<= 1.7e-16`), so the symmetrised gauge is valid and `eigh` is faster and
 better-conditioned than a general solve.  `S_ij = sqrt(W_ij W_ji)` is built
-**from the kernel, never from `pi`** (`PATTERN.md` 2.5): the two agree in exact
+**from the kernel, never from `pi`**: the two agree in exact
 arithmetic and not in floating point, and the literal `sqrt(pi_i/pi_j) W_ij`
 form multiplies entries by ratios that are exponentially large in `n` while
 leaving the matrix entirely plausible.  `stage_gauge` measures the `n` at which
@@ -86,8 +86,8 @@ def symmetrised(W):
 
 def class_spectrum(n, h, q, sector, mask, symmetric=True, k=None):
     """ Eigenvalues of the lumped chain restricted to one ergodic class,
-    sorted by decreasing modulus.  Index 0 is the Haar mode (`PATTERN.md` 0.6
-    item 7: `1 = lambda_0 >= lambda_1 >= ...`), so `lambda_1` -- the
+    sorted by decreasing modulus.  Index 0 is the Haar mode
+    (`1 = lambda_0 >= lambda_1 >= ...`), so `lambda_1` -- the
     deliverable -- is `out[1]`. """
     W = chains.orbit_transition(n, h, q, sector)
     M = W[np.ix_(mask, mask)]
@@ -143,7 +143,7 @@ GAUGE_NS = (8, 16, 24, 32)
 
 def stage_gauge(verbose=True):
     """ Measure the `n` at which the symmetrised solve parts company with the
-    stochastic one, rather than remembering a ceiling (audit C1 Class 2). """
+    stochastic one, rather than remembering a ceiling """
     out = []
     q = 2
     for n in GAUGE_NS:
@@ -196,7 +196,7 @@ def stage_gaps(ns, verbose=True):
 
 
 #: Measured on this machine: seconds per (states^3) for `eigh` and for the
-#: general `eigvals`.  Calibrated, not guessed -- see `working_notes.md`.
+#: general `eigvals`.  Calibrated, not guessed.
 SEC_PER_EIGH = 1.2e-10
 SEC_PER_EIGVALS = 1.4e-9
 
@@ -235,7 +235,7 @@ def stage_parity_split(ns, verbose=True):
     Also reports the gate-normalised gap `1 - (lambda_2/lambda_1)^(n/2)`: this
     family applies ONE gate per layer where `perfect_matching` applies `n/2`, so
     a comparison of the two at equal `T` compares `T` gates against `Tn/2`
-    (`PATTERN.md` 0.7).  The normalised number is the one that may be set beside
+    (normalise by gates).  The normalised number is the one that may be set beside
     PM's measured `g_out(1) = 0.20-0.24`.
     """
     out = []
@@ -347,7 +347,7 @@ def main():
                            ['4', '6', '8', '10', '12', '16', '20', '24', '32',
                             '40', '48', '56', '64'])]
     est = predict(ns)
-    print(f'PREDICT (every stage, PATTERN.md rule 16): {est["detail"]}\n'
+    print(f'PREDICT (every stage): {est["detail"]}\n'
           f'  total ~{est["seconds"]:.0f} s against the {cap.CAP_SECONDS:.0f} s '
           f'cap; largest dense block {est["max_states"]} states = '
           f'{est["max_mb"]:.1f} MB')

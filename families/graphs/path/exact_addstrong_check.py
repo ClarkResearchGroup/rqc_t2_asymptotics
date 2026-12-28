@@ -36,9 +36,7 @@ seconds, not minutes).  n=16+ is `graphs/hypercube/exact_addstrong.py`'s
 business for `graphs/path`, not this file's (that script already runs a
 generic dense check on `graphs/cycle`; it does not touch `graphs/path`,
 because `graphs/path`'s own argmax is a family fact, and a fixed cross-family
-probe like that script's `b = (1<<n) - 2` would answer a different question
-here -- see PATTERN.md's note, echoed in that script's docstring, that the
-argmax is family code, not a generic route).
+here -- because the argmax is family code, not a generic route).
 """
 
 import json

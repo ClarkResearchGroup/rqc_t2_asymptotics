@@ -395,6 +395,6 @@ if __name__ == "__main__":
     open(RESULTS, 'w').close()
     part1(results_path=RESULTS)
     # best-affordable chain: deepest state space that stayed cheap in part 1
-    # (D=3,w=1: 256 states, deepest per-site bath) -- see front_bath2_tight.md.
+    # (D=3,w=1: 256 states, deepest per-site bath).
     part2_3((3, 1), results_path=RESULTS)
     print(f"\ntotal time: {time.time()-t_start:.1f}s")

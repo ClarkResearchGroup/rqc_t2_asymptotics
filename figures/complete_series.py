@@ -31,8 +31,8 @@ THE FOUR `*_depth` ACCESSORS (`antidepth`, `addweak`, `relstrong`,
 `forms`, `resid`, keyed by `eps`.  See that file's header for why.
 
 `addstrong` is the one row with a fifth field, `flat`: `{eps: (n, (C-K) ln
-n)}`, the diagnostic `working_notes.md` and `additive_strong.py`
-use to certify `K(q)` -- NOT closeness of `T_form` to `T_exact` at any one
+n)}`, the diagnostic `additive_strong.py`
+uses to certify `K(q)` -- NOT closeness of `T_form` to `T_exact` at any one
 `n`, but FLATNESS of this quantity across six doublings.  See `addstrong`'s
 own docstring before drawing anything else from this row.
 

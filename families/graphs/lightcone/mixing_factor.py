@@ -22,7 +22,7 @@ exists) — this script reconstructs that exact order from
 order and carries `m`/`k` fields) so `ratio[i]` is matched to the right
 `(m, k)` instance index-for-index, not just by `n`.
 
-Three analyses, per the request:
+Three analyses:
   1. tabulate R(n), mean degree, max degree, n for every family/n (`rows`
      in the output JSON).
   2. matched-n comparison (n=16, 20, 22, 24) plus a per-family fit

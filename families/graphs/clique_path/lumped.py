@@ -5,7 +5,7 @@ Exact `S_k^m`-lumped rows for `graphs/clique_path`, built as DIRECT TENSOR
 CONTRACTIONS on the orbit coordinate -- no label enumeration, so this reaches
 every `(m, k)` in `ensemble.routes()`, `(7, 7)` (`n=49`) included, at the same
 `(k+1)^m` / `(k+1)^{m-1}*2k` cost the module docstring in `ensemble.py`
-promises (`PATTERN.md` item 10: carry masses, name the coordinate).
+promises.
 
 WHY NOT `shared.orbits.build_lumped_chain`.  That route (used to VALIDATE this
 one, see `validate_against_generic`/`validate_against_dense` below) discovers
@@ -46,7 +46,7 @@ matrix. Two population shapes appear:
     the special site), and the two are independent because they are disjoint
     populations -- `_build_joint`.
 
-DEVIATION GAUGE (`PATTERN.md` item 12): the propagated quantity throughout is
+DEVIATION GAUGE: the propagated quantity throughout is
 `d = m - pi`, `pi` the orbit-lumped Haar row (closed form, `_pi_mass`, RANK-1
 across clique axes since same-sector/mixed-sector `pi(a)` depends on `a` only
 through its total Hamming weight -- see that function's docstring). `d`

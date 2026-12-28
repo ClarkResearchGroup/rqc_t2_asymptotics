@@ -31,7 +31,7 @@ would have hard-coded a family:
 
 ADDING A FAMILY NEEDS NO EDIT TO THIS FILE.  It needs the family in
 `shared.registry.ACTIVE` with `LAYER_RULE`, `layers` and `routes` -- which is
-already the interface `CONVENTIONS.md` section 3 requires of everyone.
+already the interface required of every family.
 
 WHAT THE ROUTE IS.  `shared.solvers.eigen_model`: `eigsh` on the symmetrised
 gauge, `k+1` pairs requested with `ncv` comfortably above `2k`, the stationary

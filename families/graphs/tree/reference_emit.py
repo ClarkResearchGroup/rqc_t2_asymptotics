@@ -1,6 +1,6 @@
 """Emit families/graphs/tree/reference/*.json — copies constants out of already
 -computed results (no recomputation of exact/finite-n numbers), per
-STYLE_RESULTS.md's "emit the table's constants; do not type them" rule. The
+the rule "emit the table's constants; do not type them". The
 only numbers computed by *this* script are walk_fpp.json's first-passage-
 percolation model outputs (Model A/B), which are cheap closed-form/ODE
 evaluations, not re-diagonalizations of the exact operator.
@@ -46,7 +46,7 @@ def emit_mu_series():
         s_k = mc['coeffs'][f'c{k}']
         coeffs[f'c{k}'] = {'value': s_k, 'value_float': float(Fraction(s_k)),
                            'exact': True, 'provenance': MU_PROV}
-    # Wall-truncation-fit values (mu_series.md Route 3), less precise.
+    # Wall-truncation-fit values, less precise.
     superseded = {
         'c3': '1.999 +- 0.001 (fit; exact value 2)',
         'c4': '-2.91 +- 0.07 (fit; exact value -3)',
@@ -94,15 +94,15 @@ def emit_mu_series():
     pade_block = {
         'definition': '[8/8] Pade (mpmath, 50 digits) of the exact degree-16 series; error = pade - reference',
         'reference_source': 'results/muq/summary.json rows (TTN-DMRG n -> infinity extrapolation)',
-        'reference_caveat': 'mu_gap_tight.md / results/mu_gap/validation.txt: the TTN references at q=3 and q=4 '
+        'reference_caveat': 'results/mu_gap/validation.txt: the TTN references at q=3 and q=4 '
             'are too high by about 1e-10 (>= 1.2e-10 at q=3, >= 2.9e-11 at q=4), because mu_gap.py\'s rigorous '
             'Perron-Frobenius upper bound lies below them (q=3 value from mu_gap runs: 0.5523070076). Irrelevant '
             'for the Pade errors here (>= 7e-8) but relevant for the 8-digit exact_large_n_mu entries at q=3, 4.',
         'rows': pade_rows,
-        'note_q_le_1p5': 'for q <= 1.5 the v-series (v = 2/(q+1)) is better (mu_gap_tight.md, structure search)',
+        'note_q_le_1p5': 'for q <= 1.5 the v-series (v = 2/(q+1)) is better (structure search)',
     }
     mu_gap_note = {
-        'source': 'families/graphs/tree/mu_gap_tight.md; results/mu_gap/validation.txt',
+        'source': 'results/mu_gap/validation.txt',
         'finding': 'mu_gap.py (cost-truncated infinite-tree wall operator, Collatz-Wielandt certified) gives rigorous '
                    'upper bounds on mu. At q=3 the upper bound (and the estimate 0.5523070076) lies below the TTN '
                    'value 0.5523070081255, so the TTN value is too high by >= 1.2e-10; at q=4 the bound is 2.9e-11 '
@@ -117,9 +117,6 @@ def emit_mu_series():
         'sources': [
             'families/graphs/tree/results/museries/coeffs.json (exact c0..c16, museries_tight.md)',
             'families/graphs/tree/results/muq/summary.json (TTN references for the Pade errors)',
-            'families/graphs/tree/mu_gap_tight.md',
-            'families/graphs/tree/mu_series.md (superseded fit values only)',
-            'families/graphs/tree/wall_reformulation_notes.md',
             'families/graphs/tree/results/q_sweep/q8_n23_mixed_spectral_site0.json',
             'families/graphs/tree/results/pattern_series.json',
         ],
@@ -378,7 +375,7 @@ def emit_vstar():
         'q = 2 carries ~1% model uncertainty from bath depth (see addstrong_r3.json bath_depth).')
     _mark_cq_retired(obj)
     obj['vstar_definition'] = ('v* = inf_{s>0} [ln2 + ln phi(s)]/s, phi(s) = '
-        'E[e^{sX}] (closed form at r=infinity from front_chain.md busy-period '
+        'E[e^{sX}] (closed form at r=infinity from the busy-period '
         'MGF; numeric trapezoid on the DT=0.02 grid at r=3, matching the r=3 '
         'headline walk model). s_star is the minimiser. climb_per_level_h14 '
         'is smoothing.py climb_recursion\'s single-path eps=1e-3 quantile '
@@ -678,7 +675,7 @@ def emit_addstrong_r3():
 # Same-sign slow mode (lam1, f1(0), E|f1|) per (n,q), copied verbatim from
 # /tmp/same_slowmode_run.log (same_slowmode.py's own stdout; the JSON write
 # crashed downstream of these lines, so the log is the source of record --
-# same_slowmode.md's tables are a rounded subset of this).
+# rounded tables elsewhere are a subset of this).
 SLOWMODE_LOG = [
     (7, 2, 0.942623, 1.18235, 0.88776), (11, 2, 0.966152, 1.55318, 0.87945),
     (15, 2, 0.976210, 1.85773, 0.88364), (19, 2, 0.981448, 1.86777, 0.88286),
@@ -691,7 +688,7 @@ SLOWMODE_LOG = [
     (23, 4, 0.969469, 1.53259, 0.82722), (31, 4, 0.977609, 1.48752, 0.82606),
 ]
 
-# same_band.md table (a): N_band/W_band, |gap_k-mu|<=0.15, mu=gap_1. Only 5
+# Band table: N_band/W_band, |gap_k-mu|<=0.15, mu=gap_1. Only 5
 # (n,q) rows exist (same_band.py runs).
 BAND_TABLE = [
     (15, 2, 0.333, 2, 7.54), (19, 2, 0.334, 5, 10.92), (23, 2, 0.335, 4, 14.21),
@@ -767,7 +764,7 @@ def emit_notions():
         'relative_strong_attained_at_query_row_orbit': True,
         'relative_strong_argmax_role': 'leaf (constant across n=11..24, task3_relative_strong_extra.json '
             'argmax_site_role); argmax_orbit_is_all_zero is constant False; depth does not track '
-            'log2(n) cleanly (same_band.md notes non-monotonic depths, mostly 3)',
+            'log2(n) cleanly (the depths are non-monotonic, mostly 3)',
     }
 
     slowmode = [{'n': n, 'q': q, 'lambda1': lam1, 'f1_0': f0, 'Eabs_f1': eab}
@@ -803,7 +800,7 @@ def emit_notions():
             'families/graphs/tree/results/notions/task3_relative_strong_extra.json (lumped mixed strong extra)',
             'families/graphs/tree/reference/addstrong.json (shape_lumped tail, n=25..33, additive_strong eps=1e-3 only)',
             '/tmp/same_slowmode_run.log (same-sign slow mode lam1,f1(0),E|f1| per (n,q))',
-            'families/graphs/tree/same_band.md (band table (a), N_band/W_band)',
+            'families/graphs/tree/same_band.py (band table, N_band/W_band)',
         ],
         'notions_eps_grid': [float(e) for e in NOTIONS_EPS],
         'notion_key_note': 'additive_weak == measurable_weak; relative_strong (task3 field '
@@ -925,7 +922,7 @@ def emit_amplitude():
         rows.append(row)
 
     # q=3 leaf, n=7,15 (Route A, mn_arity.py) and n=31 (Route B lanczos,
-    # root/leaf disagree ~29% on N per mn_arity_tight.md -- both kept).
+    # root/leaf disagree ~29% on N -- both kept).
     for n in (7, 15):
         d = _try(f'mn_arity/route_a_q3_n{n}.json')
         if d is None:
@@ -942,7 +939,7 @@ def emit_amplitude():
     lf = _try('mn_arity/lanczos_d2_q3_n31_leaf.json')
     if rt is not None or lf is not None:
         row = {'q': 3, 'n': 31, 'route': 'B_lumped_lanczos',
-               'note': 'root/leaf N estimates disagree ~29% at this point (mn_arity_tight.md); both kept, value uncertain'}
+               'note': 'root/leaf N estimates disagree ~29% at this point; both kept, value uncertain'}
         if rt is not None:
             row['A1_root'] = rt.get('A1_v')
             row['ln_A1_root'] = math.log(rt['A1_v']) if rt.get('A1_v') else None
@@ -963,22 +960,19 @@ def emit_amplitude():
         'generated_by': 'families/graphs/tree/reference_emit.py',
         'law': 'eps(T) -> A1(v)*lambda1^T exactly (no fitted 1/2 factor); '
                'A1(v) = |f_1(v)| * E_pi|f_1|, f_1 the unit-pi-norm slow-mode '
-               'eigenfunction (amp_reconcile_tight.md)',
+               'eigenfunction',
         'growth_law_status': 'OPEN: q=2 root/leaf per-doubling increments of '
             'ln A1 are still growing at n=31 (three points fit a*h^2, n^0.3, '
             'or a slowly-saturating a*h); q=3 leaf increments are nearly '
             'constant, supporting a*log2(n) with a~3.8 at q=3. The earlier '
             '"ln A ~ 3.8 ln n" statement (spectral.py rank-1 Ritz modes, '
-            '60-step unconverged Krylov) does not hold: mn_exact_tight.md, '
-            'mn_arity_tight.md, amp_reconcile_tight.md.',
+            '60-step unconverged Krylov) does not hold: mn_exact_tight.md.',
         'incomplete_tree_argmax': 'On incomplete trees (n=11,23,24) the '
             'max-A1 site is a shallow-side leaf, not the deepest leaf '
             '(n=23 site 11: A1=13285; n=24 site 12: A1=20317); only complete '
             'trees (n=7,15,31) form a clean scaling sequence.',
         'sources': [
             'families/graphs/tree/mn_exact_tight.md',
-            'families/graphs/tree/amp_reconcile_tight.md',
-            'families/graphs/tree/mn_arity_tight.md',
             'families/graphs/tree/results/mn_exact/*.json',
             'families/graphs/tree/results/mn_arity/*.json',
         ],

@@ -22,7 +22,7 @@ is of this project's characteristic kind, a plausible wrong answer:
     sizes and FALSE by 1.39 layers at `n = 4`.  Both halves are pinned; a test
     of only the first half would license a caption that is wrong at one size.
 
-`CONVENTIONS.md` section 6, tier 3.  Nothing here recomputes a large sweep --
+Test tier 3.  Nothing here recomputes a large sweep --
 the sweeps are the stages' job and they are capped; this file re-derives the
 single `n = 128` cell (0.02 s) and otherwise reads what the stages wrote.
 """
@@ -88,7 +88,7 @@ SECTIONS = (('anticoncentration', 'depth', 43*2),
 # ------------------------------------------------------------------ tier 1
 @pytest.mark.parametrize('fname,name,count', SECTIONS)
 def test_house_fields_present(fname, name, count):
-    """ `CONVENTIONS.md` section 7: every record carries every field. """
+    """ Every record carries every field. """
     rows = _section(fname, name)
     assert len(rows) == count
     for r in rows:
@@ -268,8 +268,7 @@ def test_additive_strong_matches_the_2n_route():
     """ GATE 1 of `stage_additive_strong`, re-run here on the three sizes the
     enumerating route reaches in milliseconds.  The marked chain and the
     `2^n` route share the definition of the object and nothing built on it,
-    which is what makes this a gate rather than a restatement (`PATTERN.md`
-    0.1).  Worst measured 1.12e-13; the gate is 1e-11. """
+    which is what makes this a gate rather than a restatement.  Worst measured 1.12e-13; the gate is 1e-11. """
     blob = json.loads((REF/'all_notions.json').read_text())
     rec = {(r['n'], r['T']): r['value'] for sec in ('sweep', 'sweep_fast')
            for r in blob[sec]
@@ -292,7 +291,7 @@ def test_additive_strong_matches_the_2n_route():
 
 
 def test_the_additive_label_claim_holds_and_keeps_its_exception():
-    """ The route propagates ONE label.  `PATTERN.md` section C 2.1: the
+    """ The route propagates ONE label.  The
     additive argmax is a different claim from the relative one and does not
     inherit its range, so the claim is read out of `all_notions.json` and
     raised on.  Both directions: it holds at n = 4, 6, 8, 10, 12, 14, and
@@ -356,7 +355,7 @@ def test_the_floor_probe_is_refused_and_the_controls_are_marked():
 
 
 def test_the_transposed_applier_separates_on_this_readout_too():
-    """ `PATTERN.md` 0.6 item 1.  Unlike the relative-strong route -- where
+    """ The transposed applier.  Unlike the relative-strong route -- where
     the transposed answer sits BELOW its own floor and only the written-number
     gate catches it -- here `sum P` leaves 1 at once, so the floor's drift term
     reaches 1.0 and the crossing is refused as well.  BOTH clauses are pinned,

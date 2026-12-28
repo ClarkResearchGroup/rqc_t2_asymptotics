@@ -52,8 +52,6 @@ depths differ by only `O(1/n)` steps.
 ## Files
 
 - `theory.tex`: statement of the asymptotic formulas, `q = 2` table and general `q`.
-- `theory_working_notes.tex`: derivations, the spectrum proof, open questions.
-- `working_notes.md`, `optimizations.md`, `../../../notes/audits/path.md`: research log, methods, review findings.
 - `reference/`: stored script output.
 - `ensemble.py`: definition of one step; `phase0.py`: check against an independent construction.
 - `spectrum.py`: closed-form spectrum; `eigenvector.py`: dense eigensolve used as a check.

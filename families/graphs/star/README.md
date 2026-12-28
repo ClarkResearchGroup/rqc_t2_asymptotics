@@ -56,8 +56,7 @@ studied by Belkin, Allen and Clark (arXiv:2510.23726).
 ## Files
 
 - `theory.tex`: statement of the asymptotic formulas, `q = 2` table and general `q`.
-- `theory_working_notes.tex`: derivations, the gap proof, open questions.
-- `working_notes.md`, `optimizations.md`, `../../../notes/audits/star.md`: research log, methods, review findings.
+- `derivations.tex`: derivations, the gap proof, open questions.
 - `reference/`, `figures/`: pinned exact values; plots of exact data against the formulas.
 - `reduced.py`, `gate_reduced.py`: the symmetry-reduced chain and its check against the dense `2^n` calculation.
 - `spectrum.py`, `eigenvector.py`, `amplitude.py`, `qdep.py`: gap, eigenvector, amplitudes, `q` dependence.

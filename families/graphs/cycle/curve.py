@@ -1,43 +1,41 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-`PATTERN.md` Phase 1.1 and 2.1 for `graphs/cycle`: the exact same-sign depth
-curve, the argmax table, and floor-and-plateau.
+The exact same-sign depth curve for `graphs/cycle`, the argmax table, and
+floor-and-plateau.
 
-THE GAUGE IS ADDITIVE, AND THAT IS A CHOICE WITH A REASON.  `PATTERN.md`
-section 0.6 item 6 offers two: `w = R_b - pi` propagated by `w K` (needs only
+THE GAUGE IS ADDITIVE, AND THAT IS A CHOICE WITH A REASON.  There are two:
+`w = R_b - pi` propagated by `w K` (needs only
 `pi K = pi`) and `u = R_b/pi - 1` propagated by `K u` (needs reversibility
 `A6`).  `A6` holds here, so both are available -- but the ratio recursion is the
-TRANSPOSE of `shared.kernels.apply_layer`'s direction, and section 0.6 item 1
-says a transposed applier is invisible to every diagonal readout.  This family's
-own Phase 0b measured that blindness at EXACTLY `0.0e+00` on the diagonal
-(`working_notes.md`), so there is no tolerance anywhere that would catch getting
-it backwards.  The additive gauge uses the applier in the direction it is
-written for and converts to the ratio at readout, where `pi` is a closed form
-with exact zeros.  One approximation-free choice, taken to avoid the one error
-this family has proved it cannot detect.
+TRANSPOSE of `shared.kernels.apply_layer`'s direction, and a transposed applier
+is invisible to every diagonal readout.  This family's Phase 0b measures that
+blindness at EXACTLY `0.0e+00` on the diagonal, so there is no tolerance
+anywhere that would catch getting it backwards.  The additive gauge uses the
+applier in the direction it is written for and converts to the ratio at readout,
+where `pi` is a closed form with exact zeros.
 
 The reprojection is `w -= w.sum() * pi`, every step.  It is an exact no-op in
 exact arithmetic and is not one in floating point: `pi` is known only to
 `eps_mach`, so each step injects a component along the stationary direction and
 that component is multiplied by `lambda = 1` forever.  Deleting it as a
 micro-optimisation produces a curve that flattens to a CLEAN CONSTANT and passes
-a plateau test (section 0.6 item 6), which is why `stage_curve` records the
+a plateau test, which is why `stage_curve` records the
 projection residual per depth rather than trusting the guard silently.
 
-PARITY IS SPLIT BEFORE ANYTHING ELSE (section 0.2).  The same-sign kernel is
+PARITY IS SPLIT BEFORE ANYTHING ELSE.  The same-sign kernel is
 reducible into the two parity blocks of `|a|`, each with its own `pi`, and the
 Haar reference of a row is its OWN block's stationary measure (`A7`).  Blocks are
 run separately and `eps_r = max(eps_even, eps_odd)`.  Leakage out of a block is
 asserted, not assumed.
 
-SUPPORT (section 0.6 item 2).  `shared.kernels.stationary` is a closed form, so
+SUPPORT.  `shared.kernels.stationary` is a closed form, so
 its zeros off the block are exact and a ratio is only ever formed on the block's
 own index set.  No `> 0` mask is used anywhere; the mask is the block.
 
 WHAT THIS IS FOR.  `spectrum.py` retires the eigensolver on this family -- every
 eigenvalue is closed form.  What no spectrum gives is the AMPLITUDE, and
-section 0.3 is explicit that the `O(log n)` truth lives in the amplitude and not
+the `O(log n)` truth lives in the amplitude and not
 in the gap.  This file is the exact curve the amplitude has to be checked
 against.
 """
@@ -76,7 +74,7 @@ def block_curve(n, q, parity, max_depth, stop_below=None,
     Returns one record per depth.  `rel_pair` is the max over ORDERED pairs
     `(b, a)` inside the block of `|R_b(a)/pi(a) - 1|`; `rel_diag` is the same
     restricted to `a = b`.  Both are kept because the diagonal collapse is a
-    LICENCE, not a fact (section 0.2), and the two together say whether it holds
+    LICENCE, not a fact, and the two together say whether it holds
     here rather than assuming it.
     """
     idx = block_index(n, parity)
@@ -151,7 +149,7 @@ def depth_to_reach(rows, key, target):
 
 
 def plateau(rows, key, lam1, lo=1e-3, hi=1e-1):
-    """ Floor-and-plateau (section 0.6 item 6), plateau treated as primary.
+    """ Floor-and-plateau, plateau treated as primary.
 
     Over the window where the curve runs between `lo` and `hi`, report the
     spread of `curve(T)/lam1^T`.  A clean geometric decay makes this flat.
@@ -220,7 +218,7 @@ def stage_curve(ns, q=2, max_depth=400, verbose=True):
 
 
 def slopes(summary, key):
-    """ `PATTERN.md` 1.2: `dT/d ln n`, fitted over the largest half-decade. """
+    """ `dT/d ln n`, fitted over the largest half-decade. """
     ns = np.array([s['n'] for s in summary], float)
     keep = ns >= ns.max()/np.sqrt(10.0)
     out = {}

@@ -633,7 +633,7 @@
    "sector": "same",
    "status": "[V]",
    "tolerance": 6.661338147750939e-16,
-   "unit": "dimensionless: the SUBDOMINANT eigenvalue of the shell chain, lambda_0 = 1 being the Haar mode (PATTERN.md 0.6 item 7 indexing; the same number is lambda_2 in this family's older notes)",
+   "unit": "dimensionless: the SUBDOMINANT eigenvalue of the shell chain, lambda_0 = 1 being the Haar mode (Haar-mode-zero indexing; the same number is lambda_2 in this family's older notes)",
    "value": 0.5466666666666664
   },
   {
@@ -649,7 +649,7 @@
    "sector": "same",
    "status": "[V]",
    "tolerance": 5.551115123125783e-16,
-   "unit": "dimensionless: the SUBDOMINANT eigenvalue of the shell chain, lambda_0 = 1 being the Haar mode (PATTERN.md 0.6 item 7 indexing; the same number is lambda_2 in this family's older notes)",
+   "unit": "dimensionless: the SUBDOMINANT eigenvalue of the shell chain, lambda_0 = 1 being the Haar mode (Haar-mode-zero indexing; the same number is lambda_2 in this family's older notes)",
    "value": 0.5840000000000002
   },
   {
@@ -665,7 +665,7 @@
    "sector": "same",
    "status": "[V]",
    "tolerance": 6.661338147750939e-16,
-   "unit": "dimensionless: the SUBDOMINANT eigenvalue of the shell chain, lambda_0 = 1 being the Haar mode (PATTERN.md 0.6 item 7 indexing; the same number is lambda_2 in this family's older notes)",
+   "unit": "dimensionless: the SUBDOMINANT eigenvalue of the shell chain, lambda_0 = 1 being the Haar mode (Haar-mode-zero indexing; the same number is lambda_2 in this family's older notes)",
    "value": 0.5491983840283025
   },
   {
@@ -681,7 +681,7 @@
    "sector": "same",
    "status": "[V]",
    "tolerance": 4.440892098500626e-16,
-   "unit": "dimensionless: the SUBDOMINANT eigenvalue of the shell chain, lambda_0 = 1 being the Haar mode (PATTERN.md 0.6 item 7 indexing; the same number is lambda_2 in this family's older notes)",
+   "unit": "dimensionless: the SUBDOMINANT eigenvalue of the shell chain, lambda_0 = 1 being the Haar mode (Haar-mode-zero indexing; the same number is lambda_2 in this family's older notes)",
    "value": 0.49840122906545536
   },
   {
@@ -696,7 +696,7 @@
    "sector": "same",
    "status": "[V]",
    "tolerance": null,
-   "unit": "dimensionless: the SUBDOMINANT eigenvalue of the shell chain, lambda_0 = 1 being the Haar mode (PATTERN.md 0.6 item 7 indexing; the same number is lambda_2 in this family's older notes)",
+   "unit": "dimensionless: the SUBDOMINANT eigenvalue of the shell chain, lambda_0 = 1 being the Haar mode (Haar-mode-zero indexing; the same number is lambda_2 in this family's older notes)",
    "value": 0.41603267872634764
   },
   {
@@ -741,7 +741,7 @@
    "sector": "same",
    "status": "[V]",
    "tolerance": null,
-   "unit": "dimensionless: the SUBDOMINANT eigenvalue of the shell chain, lambda_0 = 1 being the Haar mode (PATTERN.md 0.6 item 7 indexing; the same number is lambda_2 in this family's older notes)",
+   "unit": "dimensionless: the SUBDOMINANT eigenvalue of the shell chain, lambda_0 = 1 being the Haar mode (Haar-mode-zero indexing; the same number is lambda_2 in this family's older notes)",
    "value": 0.407909673358977
   },
   {
@@ -786,7 +786,7 @@
    "sector": "same",
    "status": "[V]",
    "tolerance": null,
-   "unit": "dimensionless: the SUBDOMINANT eigenvalue of the shell chain, lambda_0 = 1 being the Haar mode (PATTERN.md 0.6 item 7 indexing; the same number is lambda_2 in this family's older notes)",
+   "unit": "dimensionless: the SUBDOMINANT eigenvalue of the shell chain, lambda_0 = 1 being the Haar mode (Haar-mode-zero indexing; the same number is lambda_2 in this family's older notes)",
    "value": 0.4050391632556056
   },
   {
@@ -831,7 +831,7 @@
    "sector": "same",
    "status": "[V]",
    "tolerance": null,
-   "unit": "dimensionless: the SUBDOMINANT eigenvalue of the shell chain, lambda_0 = 1 being the Haar mode (PATTERN.md 0.6 item 7 indexing; the same number is lambda_2 in this family's older notes)",
+   "unit": "dimensionless: the SUBDOMINANT eigenvalue of the shell chain, lambda_0 = 1 being the Haar mode (Haar-mode-zero indexing; the same number is lambda_2 in this family's older notes)",
    "value": 0.4039300063964705
   },
   {
@@ -876,7 +876,7 @@
    "sector": "same",
    "status": "[V]",
    "tolerance": null,
-   "unit": "dimensionless: the SUBDOMINANT eigenvalue of the shell chain, lambda_0 = 1 being the Haar mode (PATTERN.md 0.6 item 7 indexing; the same number is lambda_2 in this family's older notes)",
+   "unit": "dimensionless: the SUBDOMINANT eigenvalue of the shell chain, lambda_0 = 1 being the Haar mode (Haar-mode-zero indexing; the same number is lambda_2 in this family's older notes)",
    "value": 0.4025096547327368
   },
   {
@@ -921,7 +921,7 @@
    "sector": "same",
    "status": "[V]",
    "tolerance": null,
-   "unit": "dimensionless: the SUBDOMINANT eigenvalue of the shell chain, lambda_0 = 1 being the Haar mode (PATTERN.md 0.6 item 7 indexing; the same number is lambda_2 in this family's older notes)",
+   "unit": "dimensionless: the SUBDOMINANT eigenvalue of the shell chain, lambda_0 = 1 being the Haar mode (Haar-mode-zero indexing; the same number is lambda_2 in this family's older notes)",
    "value": 0.40195900003975127
   },
   {
@@ -966,7 +966,7 @@
    "sector": "same",
    "status": "[V]",
    "tolerance": null,
-   "unit": "dimensionless: the SUBDOMINANT eigenvalue of the shell chain, lambda_0 = 1 being the Haar mode (PATTERN.md 0.6 item 7 indexing; the same number is lambda_2 in this family's older notes)",
+   "unit": "dimensionless: the SUBDOMINANT eigenvalue of the shell chain, lambda_0 = 1 being the Haar mode (Haar-mode-zero indexing; the same number is lambda_2 in this family's older notes)",
    "value": 0.40125239716222133
   },
   {
@@ -1011,7 +1011,7 @@
    "sector": "same",
    "status": "[V]",
    "tolerance": null,
-   "unit": "dimensionless: the SUBDOMINANT eigenvalue of the shell chain, lambda_0 = 1 being the Haar mode (PATTERN.md 0.6 item 7 indexing; the same number is lambda_2 in this family's older notes)",
+   "unit": "dimensionless: the SUBDOMINANT eigenvalue of the shell chain, lambda_0 = 1 being the Haar mode (Haar-mode-zero indexing; the same number is lambda_2 in this family's older notes)",
    "value": 0.4009780234314624
   },
   {

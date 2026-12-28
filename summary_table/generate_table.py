@@ -378,11 +378,12 @@ DATA['graphs/tree'] = {
 }
 
 # === hypercube ==============================================================
-# One gate per layer.  Constants: theory_working_notes.tex of the family and
+# One gate per layer.  Constants: derivations.tex of the family and
 # reference/table_entry_draft.json.
-_HC = 'families/graphs/hypercube/theory_working_notes.tex'
+_HC = 'families/graphs/hypercube/derivations.tex'
 _GL = 'theory/gap_lower_bound.tex'
-# 1 + p_b + q, with p_b = nu_2 - 3/2 and q from results/tunnelling.json
+# 1 + p_b + q, with p_b = nu_2 - 3/2 and q from the output of
+# families/graphs/hypercube/tunnelling.py (results/tunnelling.json there, not in git)
 _HC_P_SA = 1 + 0.5306868964207032 + 0.00755848337639518
 _HC_FS_LN = (
     'Finite-size correction (formal): R_m = n(1-lambda_1) = 6/5 - (12/25)/m + O(m^-2) with '
@@ -483,11 +484,11 @@ STATUS['graphs/complete'] = {
 STATUS['graphs/hypercube'] = {
     'spectral_gap': ('proved',
         'n(1-lambda_1) -> 6/5 from both sides: theory/gap_lower_bound.tex, thm:glsharp; '
-        'theory_working_notes.tex, prop:hclimit.'),
+        'derivations.tex, prop:hclimit.'),
     'anticoncentration': ('derived',
         'The lower bound on the depth is proved (prop:hcperron). The upper bound assumes '
         'that the leading mode alone sets the depth at the all-zero label, which is not '
-        'proved. Exact data n <= 32. theory_working_notes.tex, sec:hcperron.'),
+        'proved. Exact data n <= 32. derivations.tex, sec:hcperron.'),
     'weak_additive': ('derived',
         'The lower bound is proved. The upper bound assumes that the leading mode sets the '
         'depth and that the all-zero label is worst, neither proved. Exact data n <= 32. '
@@ -498,14 +499,14 @@ STATUS['graphs/hypercube'] = {
     'strong_additive': ('estimate',
         'The constant 1.282 comes from a mean-field estimate and is not tested at reachable '
         'n (exact data n <= 32). Proved: the coefficient is at least 0.979. '
-        'theory_working_notes.tex, sec:hctunnel and thm:hcsandwich.'),
+        'derivations.tex, sec:hctunnel and thm:hcsandwich.'),
     'strong_relative': ('proved',
         'Two-sided bound on the depth at q = 2: theory/gap_lower_bound.tex, '
         'cor:glstrongrel. Compared with exact data at n = 32.'),
 }
 
 STATUS['graphs/star'] = {
-    'spectral_gap': ('proved', 'theory_working_notes.tex, prop:stargap.'),
+    'spectral_gap': ('proved', 'derivations.tex, prop:stargap.'),
     'anticoncentration': ('derived',
         'Leading mode, with a closed-form large-n eigenvector; amplitude checked for '
         'n = 16..448. theory.tex, sec:anti.'),
@@ -522,7 +523,7 @@ STATUS['graphs/star'] = {
     'strong_relative': ('derived',
         'Initial deviation 4^n/3 decaying at the gap rate. The amplitude of the slowest '
         'mode is not separated from finite-size corrections; exact depths (n <= 40) rise '
-        'towards the formula, reaching 0.92 of it. theory_working_notes.tex.'),
+        'towards the formula, reaching 0.92 of it. derivations.tex.'),
 }
 
 STATUS['spiral_staircase'] = {
@@ -918,7 +919,7 @@ What each entry of [TABLE.md](TABLE.md) rests on.
 - **estimate**: a heuristic or conjectured constant, or a best guess between
   bounds.
 
-Below, "theory.tex" and "theory_working_notes.tex" mean the family's own files
+Below, "theory.tex" and "derivations.tex" mean the family's own files
 (for perfect matching, in `families/perfect_matching/docs/theory/`); other
 paths are from the repository root. Labels such as `sec:anti` are LaTeX labels.
 A range of n is the range on which the named check was made.

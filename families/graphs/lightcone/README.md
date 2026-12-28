@@ -63,7 +63,6 @@ falls with `d`, but `B d` is not constant.
 - `lightcone_cover.py`: the Monte Carlo; an optional argument restricts to one family.
 - `analyze.py`: growth fits and ratios to measured depths.
 - `mixing_factor.py`: the degree and two-constant fits.
-- `working_notes.md`: chronological record, including the full discussion.
 - `theory/lightcone*.tex`: the light-cone lower bounds, separate from this study.
 
 ## Running

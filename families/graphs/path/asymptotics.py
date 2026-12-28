@@ -6,12 +6,11 @@ fitted, and the flatness ablation that certifies each one.
 
 WHAT THIS FILE ADDS TO `wall_form.py` / `mixed_form.py`.  Those two evaluate
 the amplitudes EXACTLY at a given `(n, q)` -- in `O(n)` and `O(n^2)`, so there
-was never a reason to approximate them for a plot.  What was missing is the
-thing a SUMMARY TABLE row needs: the `n -> infinity` form with its constant in
-closed form.  `theory.tex` recorded, in a comment, that no such form exists.
-That was wrong, and this file is the refutation.
+was never a reason to approximate them for a plot.  What this file adds is the
+thing a summary table row needs: the `n -> infinity` form with its constant in
+closed form.
 
-ORDER OF LIMITS (`PATTERN 2`).  Every amplitude below is `n -> infinity` at
+ORDER OF LIMITS.  Every amplitude below is `n -> infinity` at
 FIXED `q`, with no `eps` and no depth limit taken anywhere -- the amplitude is
 an exactly-defined finite-`n` quantity and these are its asymptotics.  `eps`
 enters only in the depth row `T_reach(eps) = ln(A/eps)/(-ln lambda_1)`, which
@@ -44,7 +43,7 @@ the normaliser is the lattice sum
 with `c_j = sin(pi(j+1)/n)`.  Two exact identities collapse it --
 `sum_{m=1}^{n-1} sin^2(pi m/n) = n/2` and the Toeplitz multiplier
 `(1-mu^2)/(1 - 2 mu cos(pi/n) + mu^2)` -- and the boundary defects, which a
-first pass bounds as `O(n^{-3})` relative, in fact CANCEL.  With
+crude estimate bounds as `O(n^{-3})` relative, in fact CANCEL.  With
 `theta = pi/n`, `Delta = q^2 - 2q cos theta + 1`, `kappa = (q^2-1)/Delta`,
 `|w| = 2 q sin(theta)/Delta` and `nu = q^{-n}`:
 
@@ -65,8 +64,8 @@ exponentially small -- gives `E_pi[raw_1^2] -> (n/2)/s` and
 below is then a two-line expansion of an exact expression rather than an
 estimate of a discarded term.
 
-THE ADDITIVE WEAK ROW IS NOT A CLOSURE ANY MORE (`PATTERN 24`).  `E_pi|u_1|`
-was carried as an `erf`/CLT closure -- a third approximation with an unpriced
+THE ADDITIVE WEAK ROW IS NOT A CLOSURE.  Taking `E_pi|u_1|` from an
+`erf`/CLT closure is a further approximation with an unpriced
 error.  It is priced here.  `u_1` has mean `0` and variance `1` exactly, all
 odd cumulants vanish to the order kept (the bulk chain is spin-flip symmetric;
 the boundary breaks it only within `O(1)` sites, where `c_j = O(1/n)`), and
@@ -122,7 +121,7 @@ CODE_VERSION = 1
 #: The largest `n` at which the EXACT strong amplitudes can be formed in
 #: float64, per `q`.  `A_rs ~ q^{2n}`, so the ceiling is `2 n ln q < ln(1e308)`
 #: with a margin for the `q^{2n+2}` prefactor.  This is a DYNAMIC-RANGE wall,
-#: not a time wall (`PATTERN 11`): above it the number is `inf`, not slow.  The
+#: not a time wall: above it the number is `inf`, not slow.  The
 #: asymptotic forms themselves are of course fine at any `n` in logs.
 STRONG_N_MAX = {2: 480, 3: 300, 5: 200, 7: 160}
 
@@ -247,7 +246,7 @@ def A_additive_weak(n, q, order=1):
 
     `= sqrt(2/pi) sqrt(A_rw)` at leading order.  The `1/n` term is the
     Edgeworth/`kappa_4` correction of the module head -- the priced version of
-    what `PATTERN 24` calls the readout closure -- and DOMINATES the `1/n^2`
+    the readout closure -- and DOMINATES the `1/n^2`
     of `sqrt(A_rw)`, which is why this row's error term is one order worse
     than the relative row's.
     """
@@ -378,7 +377,7 @@ def stage_rho(ns=(4, 5, 6, 8, 10, 12, 16, 24, 40), qs=QS, verbose=True):
 
 
 def stage_weak(ns=(32, 64, 128, 256, 512), qs=QS, verbose=True):
-    """ The flatness ablation for the three weak rows (`PATTERN 27`).
+    """ The flatness ablation for the three weak rows.
 
     THE COLUMN IS THE TEST, NOT THE CONSTANT.  Checking that `A/n` approaches
     `(8/pi^2)s` says nothing a wrong subleading term would not also satisfy --

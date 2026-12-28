@@ -3,16 +3,16 @@
 """
 graphs/hypercube: three exact checks on the single-row curves, one file.
 
-    argmax_orbits.py rloc                      PATTERN 11: local decay rate of the deep-tail curves
+    argmax_orbits.py rloc                      local decay rate of the deep-tail curves
     argmax_orbits.py argmax --n N --sector S [--chunk i --nchunks k]
-                                               PATTERN 14: certified argmax over ALL labels
+                                               certified argmax over ALL labels
     argmax_orbits.py merge                     merge argmax chunk files -> results/argmax_orbits.json
     argmax_orbits.py validate                  equivariance gate: orbit reps vs brute force over all labels
-    argmax_orbits.py collapse                  PATTERN 7: Gram-collapse check, K^T explicit, n=4,8
+    argmax_orbits.py collapse                  Gram-collapse check, K^T explicit, n=4,8
     argmax_orbits.py report                    markdown tables from the JSONs
 
 EXACT.  Every number here is float64 dense-2^n propagation of single rows in the
-DEVIATION gauge (w_0 = delta_b - pi, reprojected each step, PATTERN 12), by the
+DEVIATION gauge (w_0 = delta_b - pi, reprojected each step), by the
 same kernels as `families/graphs/cycle/exact_dense.py`.  The orbit reduction is
 the only reduction: L1(T), rel(T), diag(T) of row b are invariant under
 b -> g.b for g in Aut(Q_m) (|Aut| = 2^m m!, acting on SITES = vertices), so one
@@ -649,7 +649,7 @@ def collapse(a):
             res['wall_s'] = time.perf_counter() - t0
             out[f'n{n}_{sector}'] = res
     out = dict(
-        what='Gram collapse check (PATTERN 7; theory/convergence_reductions.tex lem:gramcollapse): '
+        what='Gram collapse check (theory/convergence_reductions.tex lem:gramcollapse): '
              'max_{(b,a) in C} |K^T(b,a)/pi_C(a) - 1| vs max_{b in C} |K^T(b,b)/pi_C(b) - 1|, '
              'K^T the explicit dense T-step kernel of graphs/hypercube edge_averaged, per closed class C',
         exact=True, route='explicit dense N x N K from the batched applier; K^T by the deviation recursion D_{T+1} = D_T K (D_1 = K - 1 pi^T)',

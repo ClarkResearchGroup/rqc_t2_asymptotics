@@ -5,8 +5,7 @@ The reach of a support-mask defect, measured on this family: does any PM number 
 
 THE DEFECT BEING CHECKED.  A support
 mask of the form `H > SUPPORT_TOL * rowmax` with
-`SUPPORT_TOL = 1e-12`.  The tolerance is relative -- which is what `PATTERN.md`
-section 0.6 item 2 asks for -- but relative to the ROW MAXIMUM, while the thing
+`SUPPORT_TOL = 1e-12`.  The tolerance is relative -- as it should be -- but relative to the ROW MAXIMUM, while the thing
 it has to clear is the reference's own DYNAMIC RANGE, which is exponential in
 `n`: `pi_min/pi_max = (q^2-1)^-(n-1)` in the mixed sector, `8^-(n-1)` at
 `q = 3`.  Past the size where those cross, such a mask deletes the smallest-`pi`
@@ -102,7 +101,7 @@ def dynamic_range_closed_form(n, q, sector):
                between the extreme weights of that block is `((q-1)/(q+1))^n`.
     mixed      `pi(a) ~ (q^2-1)^(n-w)` with the all-ones label EXCLUDED (it is
                the absorbing identity Pauli and carries `delta_b`, not this
-               measure -- `PATTERN.md` 0.6 item 5), so the smallest supported
+               measure), so the smallest supported
                weight is `w = n-1` and the ratio is `(q^2-1)^-(n-1)`.
     """
     if sector == 'same':

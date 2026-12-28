@@ -2,34 +2,22 @@
 # -*- coding: utf-8 -*-
 """
 Exact lumped label rows for `X^{5,3}` (n=24, |E|=72), by `Stab(b)`-orbit
-lumping (`lem:equivariance` item 3, `PATTERN.md` item 10).
+lumping (`lem:equivariance` item 3).
 
-WHAT CHANGED SINCE THE FIRST ATTEMPT, and why the numbers here do not match
-the ones the earlier notes projected:
-
-`|Aut(X^{5,3})| = 1152`, not 48.  The 48 in this family's earlier notes was
-never measured -- the measurement (`networkx.GraphMatcher(G,G).
-isomorphisms_iter()`) was killed after 15 minutes without producing anything,
-and 48 is in fact the `n=8` hypercube fixture's group order, transcribed by
-mistake.  `families/graphs/lps/autgroup.py` now gets the group from the Cayley
-structure in under a second, and an independent exhaustive search agrees
-exactly.  The consequence is arithmetic, not bookkeeping: `b=0` is fixed by
+`|Aut(X^{5,3})| = 1152` (from the Cayley structure, `autgroup.py`; an
+independent exhaustive search agrees exactly).  `b=0` is fixed by
 every site permutation, so `Stab(b=0)` is all of `Aut` and the `b=0` chain has
-**18685** orbits (exact, by Burnside over the 1152 elements), against the
-~350000 that `2^24/48` predicted.  Every runtime and memory projection in
-`optimizations.md` was computed on the wrong group order and reads about 19x
-too pessimistic at `b=0`.
+**18685** orbits (exact, by Burnside over the 1152 elements).  `Stab(b)` for a
+single-one or single-zero label `b` has order
+`1152/24 = 48` (Aut is transitive on the 24 sites), giving ~350000
+orbits.
 
-Likewise `Stab(b)` for a single-one or single-zero label `b` has order
-`1152/24 = 48` (Aut is transitive on the 24 sites), not 2, giving ~350000
-orbits -- which is the regime the earlier notes thought `b=0` was in.
-
-The chain assembly and the `canonical_labels` cost that this file used to work
-around locally now live in `shared/orbits.py` (a vectorized
+The chain assembly and the `canonical_labels` computation live in
+`shared/orbits.py` (a vectorized
 `build_lumped_chain`, and `canonical_labels`'s `'relax'` strategy), so there is
-exactly one implementation of the site-to-bit convention.  That matters: the
-local copy with that convention backwards is
-silent about it -- it builds a well-formed chain for the wrong graph.
+exactly one implementation of the site-to-bit convention.  That matters: a
+copy with that convention backwards is silent about it -- it builds a
+well-formed chain for the wrong graph.
 """
 
 import argparse
@@ -64,7 +52,7 @@ N_ORBITS_B0 = 18685
 
 # ------------------------------------------------------------------ helpers
 def _forbidden_orbit_mask(chain, sector, b):
-    """ The A7 guard (`theory_working_notes.tex`): each sector has two closed
+    """ The A7 guard: each sector has two closed
     classes, and mass started inside one must never appear in the other.
 
     same-sign: the two parity blocks of `|a|`.  mixed: the all-ones (identity)
@@ -140,8 +128,8 @@ def _local_rate(series):
 
 def _flat_from(depths, rate, tol, exclude=None):
     """ `(T, value)`: the earliest depth after which the local rate stays
-    within `tol` of the tail median, all the way to the end (`PATTERN.md` item
-    11 -- a rate flat to a STATED tolerance over a STATED range, not "large
+    within `tol` of the tail median, all the way to the end (a
+    rate flat to a STATED tolerance over a STATED range, not "large
     depth").  `(None, None)` if it never flattens.
 
     `exclude`, if given, is a boolean mask (same length as `rate`) marking
@@ -230,7 +218,7 @@ def validate_against_reference(verbose=True):
 def run(b, t_max=T_MAX, sectors=('same', 'mixed'), verbose=True):
     """ Build and propagate the `Stab(b)`-lumped chain for `X^{5,3}`, both
     sectors, and return a per-sector result dict.  Carries the DEVIATION
-    `d = m - pi` throughout (`PATTERN.md` item 12). """
+    `d = m - pi` throughout. """
     edges = lps_ensemble.edges(P, R)
     n = lps_ensemble.n_qubits(P, R)
     assert (n, len(edges)) == (24, 72), (n, len(edges))
@@ -272,7 +260,7 @@ def run(b, t_max=T_MAX, sectors=('same', 'mixed'), verbose=True):
         # noise.  Floor at the propagation's own absolute roundoff budget --
         # summing `n_orbits` float64 terms whose total is 1 -- and report BOTH
         # the floored and the unfloored curve so the cut is visible, not
-        # buried (speed/stability audit, `optimizations.md` item 4).
+        # buried.
         pi_floor = n_orbits * np.finfo(float).eps
         sup_all = pi_mass > 0.0
         sup_floor = pi_mass > pi_floor

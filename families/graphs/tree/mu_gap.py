@@ -13,8 +13,8 @@ MODEL.  Vertices of a tree carry labels b_v in {0,1}.  One step: pick one of the
 E = n-1 edges uniformly; if its endpoints agree nothing happens; if they disagree
 they are set to 00, or to 11, each with weight p (weight 1-2p leaks).  This is the
 second-moment label chain of random Haar gates (local dimension q) applied to
-the tree's edges, as set up in wall_reformulation_notes.md; its leading rate equals that of the mixed sector and of the
-even same-sign block (checked there against the repo's edge kernels at n = 8, 10, 12 to 1e-14).  Transition matrix K = I - A/E.
+the tree's edges; its leading rate equals that of the mixed sector and of the
+even same-sign block (checked against the repo's edge kernels at n = 8, 10, 12 to 1e-14).  Transition matrix K = I - A/E.
 
 WALLS.  On a tree b -> S(b) = {edges with disagreeing endpoints} is 2-to-1 onto
 all edge subsets.  Collapsing an edge = flipping one endpoint v, which toggles the
@@ -40,14 +40,14 @@ TRUNCATION.  Each hop into a state T costs log(|T|/p); cost(S) = cheapest path
 from the root (Dijkstra).  T(tau) = {S : cost(S) <= tau} is nested in tau and is
 explored lazily.  mu_tau = lowest eigenvalue of the principal submatrix of the
 lumped operator on T(tau).  (The prescribed truncation by <= r flipped vertices
-and depth <= D works but is far costlier: see mu_gap_tight.md.)
+and depth <= D works but is far costlier.)
 
 SYMMETRY.  A is NOT diagonally symmetrizable: removing an isolated flipped vertex
 (deg_S(v) = 3, |S| -> |S|-3) has no reverse move (deg_T(v) = 0 is not allowed), so
 the zero pattern is asymmetric, also after lumping (counted by --trace: 'asym').
 A diagonal similarity preserves zero patterns, so no Kolmogorov-type gauge exists.
 A is self-adjoint in the G^{-1} inner product, G = (x)_v [[q^2,q],[q,q^2]]
-(wall_reformulation_notes.md), but that gauge is a non-local product over all
+but that gauge is a non-local product over all
 vertices and cannot be truncated.  So: no Lanczos, no Kato-Temple.  We use
 non-symmetric Arnoldi (ARPACK) instead and rely on Perron-Frobenius:
 

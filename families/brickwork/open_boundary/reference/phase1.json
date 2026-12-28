@@ -8974,7 +8974,7 @@
   "exceptions": [
    "n = 4: the tie set is all four weight-2 labels except 0011 and 1100, so \"the\" dominant label does not denote; the entangled-boundaries label is one of four.",
    "Below the roundoff floor every label ties and the table is meaningless; gate on floor AND plateau (measured floor at n=6: eps_r drops below 2^n*eps_mach at depth 92).",
-   "Not checked at T < 4, where PATTERN 2.1 warns the argmax changes identity with depth and where the all-ones label leads at depth 0.",
+   "Not checked at T < 4, where the argmax may change identity with depth and where the all-ones label leads at depth 0.",
    "Not checked at q = 3 -- the tie structure is a q-independent PREDICTION, not a measurement."
   ],
   "kind": "curve",

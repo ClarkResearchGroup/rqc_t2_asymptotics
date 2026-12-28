@@ -14,7 +14,6 @@ families/rank_r_sweep_n*.json
 families/graphs/notions_sweep*.json
 families/graphs/rank_k_reach*.json
 figures/*.json
-_agents/**/*.json
 /results/overnight_*/
 
 # figures that the .tex documents include, and rendered documents, are tracked

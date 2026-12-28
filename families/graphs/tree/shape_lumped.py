@@ -37,7 +37,7 @@ WHAT IT IS NOT.  Not a full-`Aut` lumping of a symmetric state: that carries
 only trivial-irrep modes, so a single-zero query row can be treated there at
 rank 1 only.  `Stab(v)` keeps every mode the query row excites.
 
-CONVENTIONS MATCHED with `families/graphs/tree/exact_addstrong.py`:
+CONVENTIONS, matched with `families/graphs/tree/exact_addstrong.py`:
   kernel `shared.kernels.edge_kernel(q, sector)`, row index `2 b_i + b_j`;
   layer `edge_averaged` = `(1/(n-1)) sum_e`;
   reference `shared.kernels.stationary` (mixed: `(q^2-1)^{#zeros}`, zero on the

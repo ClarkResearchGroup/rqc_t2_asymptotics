@@ -13,7 +13,7 @@ Model, t = T/(n-1):
   anti(T) = w_R lam_R^T + W_B lam_B^T,      lam_X = 1 - g_X/(n-1)
   add(T)  = sqrt( a_R^2 lam_R^2T + (2/pi) W_B lam_B^2T )
 Also prints the crossover n*(eps) and the regime boundaries gamma* for the
-large-n forms (weak_tight.md).
+large-n forms.
 """
 import os
 import glob
@@ -26,7 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(HERE, 'results', 'weak')
 EXACT = os.path.join(HERE, 'results', 'notions', 'task2_same_sign_extra.json')
 MU = {2: 0.33777405, 3: 0.55230701, 4: 0.67173073, 8: 0.849707}   # reference/mu_series.json exact_large_n_mu
-NU2 = {2: 0.4061385, 3: 0.6497015, 4: 0.7728875, 8: 0.9317226}   # n -> inf (leaf_local_tight.md)
+NU2 = {2: 0.4061385, 3: 0.6497015, 4: 0.7728875, 8: 0.9317226}   # n -> inf (leaf_local.py)
 OMEGA = {2: 2.35, 3: 2.997, 4: 2.950, 8: 2.812}   # per-cherry weight at n -> inf; W_B = OMEGA (n+1)/4
 G_CUT = {2: 0.55, 3: 0.85, 4: 1.0, 8: 1.3}
 CZ = np.sqrt(2/np.pi)

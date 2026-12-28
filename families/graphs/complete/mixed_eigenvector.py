@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-`PATTERN.md` 2.5b for `graphs/complete`, **MIXED sector** -- the dominant
-eigenspace as an object, before anything is read off it.  The same-sign sector's
-2.5b is `eigenvector.py`; **nothing here is transported from there**, and the
+The dominant eigenspace of `graphs/complete`, **MIXED sector**, as an object,
+before anything is read off it.  The same-sign sector's counterpart is
+`eigenvector.py`; **nothing here is transported from there**, and the
 two forms are compared only at the end, as a report.
 
 THE ANSWER IS NOT ONE FUNCTION.  The mixed top is an `r = 2` cluster
-(`README.md` result 3), so 2.5b asks for the **cluster projector**.  It splits,
+(`README.md` result 3), so what is wanted is the **cluster projector**.  It splits,
 canonically and at every `q`, into two class functions of the Hamming weight
 `|a|` -- the `S_n`-invariance makes every mixed eigenvector a class function,
 and the top two are in the trivial isotypic, both measured below:
@@ -61,10 +61,7 @@ THE INDIVIDUAL EIGENVECTORS ARE `(u_bulk +- u_trap)/sqrt2` and are NOT the
 object to quote.  The splitting is `Theta(q^-n)`, so above some `n` the pair is
 at the float64 floor and `eigh` returns an arbitrary basis of the plane.
 
-  **That `n` is per-`q` and it is measured, not remembered** (`stage_basis_wall`;
-  an earlier version of this line said `n >= 32 (q=2)` / `n >= 16 (q>=4)` and
-  **both halves were wrong** -- at `q=2, n=32` the splitting is `3.1e-8`, eight
-  decades above the floor, and at `q=4, n=16` it is `1.3e-7`).  Measured
+  **That `n` is per-`q` and it is measured** (`stage_basis_wall`).  Measured
   `lambda_1 - lambda_2`, and the eigenvector rotation `eps_mach/split` it
   implies:
 
@@ -75,9 +72,8 @@ at the float64 floor and `eigh` returns an arbitrary basis of the plane.
   | 4 | 24 (`3.4e-12`, rotation `6.4e-5`) | 32 (`1.1e-16`) |
   | 5 | 16 (`6.6e-9`); `n=24` is `2.8e-14`, rotation `7.8e-3` | 32 (`2.2e-16`) |
 
-  So the wall runs `56 / 40 / 32 / 32` at `q = 2,3,4,5` and NOT `32 / . / 16 /
-  16`.  Nothing here reads an individual mode at any `n`, so no published number
-  moved; the sentence was the defect.  Each eigenvector
+  So the wall runs `56 / 40 / 32 / 32` at `q = 2,3,4,5`.  Nothing here reads an
+  individual mode at any `n`.  Each eigenvector
 puts `~1/2` of its `L^2(pi)` mass on the trap shell with **opposite signs**,
 which is `additive.py`'s "nearly opposite coefficients at the argmax" and is why
 `additive_strong` has no constant amplitude.  Everything below is quoted on the
@@ -121,7 +117,7 @@ it is the top eigenvector of the chain **killed at the trap** (Dirichlet at
 `|a| = n-1`), a simple eigenvalue with an `O(1/n)` gap and therefore well
 conditioned.  That agrees with `P e_{n-1}`'s orthogonal complement inside the
 cluster to `2e-15` (`stage_projector`).  Reading `v = phi/sqrt(Pi)` off the
-`eigh` route is `PATTERN.md` 0.6 item 4's eigenvector tail: `Pi` decays like
+`eigh` route runs into the eigenvector tail: `Pi` decays like
 `q^-2n` at large `|a|`, so past `n ~ 64` most components are noise and the
 refusal bound says which.  `shoot()` -- the three-term recurrence run from each
 end toward the peak of `pi` -- has no such wall and is what the pointwise check
@@ -205,7 +201,7 @@ def trap_log_mass(n, q):
     Written as `2n log q + log1p(-q^{-2n})` rather than `log(q^{2n} - 1)`:
     `q^{2n}` overflows float64 at `n = 512` (`q = 2`) and the naive form then
     returns `-inf` for a perfectly ordinary probability.  NAME THE COORDINATE
-    (`PATTERN.md` 0.6 item 3): this is the CLASS mass, `n` times the per-label
+    (name the coordinate): this is the CLASS mass, `n` times the per-label
     `pi_b(b) = (q^2-1)/(q^{2n}-1)` that `relative_strong` quotes. """
     return (np.log(n) + np.log(q*q - 1.0)
             - 2.0*n*np.log(q) - np.log1p(-float(q)**(-2.0*n)))
@@ -249,7 +245,7 @@ def cluster_projector(n, q):
     """ `(lambda_1, lambda_2, P, e)`: the `r = 2` cluster projector in the
     SYMMETRISED gauge, and the trap unit vector `e = e_{n-1}`.
 
-    `PATTERN.md` 0.3: at `r > 1` compute the projector, never two amplitudes and
+    At `r > 1` compute the projector, never two amplitudes and
     a difference.  `P` is conditioned by `g_out` (which is `theta_1/n` here, see
     `stage_ladder`) and not by the pair's own splitting, which is at the float64
     floor over most of this grid. """
@@ -485,7 +481,7 @@ def stage_projector(ns=(32, 64, 128, 256), qs=(2, 3, 4, 5), verbose=True):
 
 
 def stage_pointwise(ns=(32, 64, 128, 256), qs=(2, 3, 4, 5), verbose=True):
-    """ POINTWISE, never `L^2` (`PATTERN.md` 0.3, 2.5b): the form against the
+    """ POINTWISE, never `L^2`: the form against the
     exact bulk member, over the whole live label range **including the extremal
     live shell `|a| = n-2`**, and whether the deviation falls like `1/n`.
 
@@ -527,7 +523,7 @@ def stage_equation(ns=(32, 64, 128, 256), qs=(2, 3, 4, 5), verbose=True):
     """ The eigenvalue equation COMPONENTWISE for the form, against the exact
     `lambda`, and the same for both ablations.
 
-    `PATTERN.md` 2.5b: tabulate `n x deviation`, not the deviation -- the
+    Tabulate `n x deviation`, not the deviation -- the
     equation is tested at the order the eigenvalue lives at, `1 - lambda =
     O(1/n)`.  Flat `n x` passes; stalling points at a fast coordinate; growing
     condemns the profile.  The form's boundary value is `u(n-1) = 0`, the
@@ -615,7 +611,7 @@ def stage_additive_shape(ns=(12, 16, 20, 24), q=2, verbose=True):
          u_i(a) u_i(b)`, summed in `l1` against `pi`, reproduces
          `additive.mixed_curve` to `1e-4` over the whole fitted window.  So the
          two-mode object above is the whole of this notion at these depths, and
-         nothing below the cluster is involved.  (`PATTERN.md` 0.4: an `l1`
+         nothing below the cluster is involved.  (An `l1`
          readout has no sign rule, so this had to be measured, not bounded.)
 
       2. **The on-shell half is exact and closed.**  `b` sits IN the trap shell,
@@ -739,7 +735,7 @@ def bulk_moments(n, q, closed=True):
 
     NOT `dirichlet_bulk`'s eigenvector directly: that is read in the
     symmetrised gauge and its last components are `sqrt(Pi(n-2)) ~ q^-n` below
-    the vector norm, i.e. exactly the correctness audit's class 2, and it
+    the vector norm, i.e. an eigenvector tail below float64 resolution, and it
     returns plain `0.0` there from `n ~ 64 / 44 / 32 / 24` at `q = 2,3,4,5`.
     `shoot` has no such wall.  The one number this whole derivation reads is
     `u_bulk(n-2)`, so that wall would be the whole answer. """
@@ -749,7 +745,7 @@ def bulk_moments(n, q, closed=True):
         raise ValueError(
             f'n={n} q={q}: log Pi reaches {lpb.min():.1f}, at the float64 '
             f'underflow floor -- the l1 lattice sum would silently drop live '
-            f'shells (PATTERN.md 0.6 item 2, the third case).  The wall is '
+            f'shells.  The wall is '
             f'n ~ {int(-np.log(np.finfo(float).tiny)/np.log(q*q-1.0))} at '
             f'this q.')
     P = np.exp(lpb)
@@ -882,7 +878,7 @@ def stage_b_derived(ns=None, qs=(2, 3, 4, 5, 6, 7), verbose=True):
       * `b_derived/sqrt(n) -> c_q` analytically -- `dn[n-1] = 2 w0/n` exactly,
         `|u_bulk(n-2)| -> (q^2-1)^{3/2} n^{3/2}/q^2` from the closed form, and
         `E_pi|u_bulk| -> sqrt(2/pi)` -- with `b_derived/b_fit -> 1` measured at
-        **`q = 2..7`**, which is `PATTERN.md` rule 21's *vary `q` before adding
+        **`q = 2..7`**, which is *varying `q` before adding
         digits* taken past the three points that decide it.  `q = 6, 7` cost
         nothing and were added precisely because they were not used to build
         the form.
@@ -1082,7 +1078,7 @@ def stage_spectral_coincidence(ns=(8, 10, 12, 16, 20), qs=(2, 3),
     """ An exact structural fact this step turned up, recorded as a
     measurement and NOT used for anything.
 
-    `README.md` result 3 and `PATTERN.md` 0.3's four-cases table record that
+    `README.md` result 3 and its four-cases table record that
     `lambda_1(mixed) = lambda_1(same, even)` and `lambda_2(mixed) =
     lambda_1(same, odd)` exactly.  That is the top of a **whole-spectrum**
     coincidence:
@@ -1127,7 +1123,7 @@ def stage_spectral_coincidence(ns=(8, 10, 12, 16, 20), qs=(2, 3),
 def stage_same_sign_comparison(verbose=True):
     """ A REPORT, not an input: the two sectors' 2.5b forms side by side.
 
-    `PATTERN.md` 2.5 forbids transporting the same-sign eigenvector into the
+    One must not transport the same-sign eigenvector into the
     mixed sector, and nothing above does.  What is worth recording is that the
     two independently-derived forms are the same shape -- degree-1 Krawtchouk
     times a Moebius tilt -- with different parameters, and that the pole moves

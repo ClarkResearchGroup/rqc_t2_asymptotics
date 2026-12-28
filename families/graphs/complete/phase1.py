@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-`PATTERN.md` Phase 1 (1.1, 1.2) and 2.1 for `graphs/complete`: the exact depth
-curves, how far in `n` they reach, and the **measured** dominant label.
+The exact depth curves for `graphs/complete`, how far in `n` they reach, and the
+**measured** dominant label.
 
 No approximation is introduced anywhere in this file.
 
 WHAT IS EXACT AND WHY.  The route is `chains.py`'s orbit chain, gated against
 the dense `2^n` route by `gate.py` (n = 6, 8, both sectors, depths 1..6, every
 `h`, worst disagreement 2.1e-15).  The whole family's label-resolved data is
-`n+1` rows of `O(n^2)` states, so an all-label sweep -- which `PATTERN.md` 2.1
-calls "nearly free" and most families cannot actually afford -- is the default
+`n+1` rows of `O(n^2)` states, so an all-label sweep -- which most families
+cannot afford -- is the default
 here rather than a luxury.
 
-THE DEVIATION GAUGE, AND ITS REPROJECTION (`PATTERN.md` 0.6 item 6).  `chains.
+THE DEVIATION GAUGE, AND ITS REPROJECTION.  `chains.
 propagate` carries `w = P - Pi` in the ADDITIVE gauge and reprojects
 `w -= w.sum()*Pi` every step.  The additive gauge is the unconditional one
 (`w_{t+1} = w_t W` follows from `Pi W = Pi` alone), and the reprojection is not
@@ -62,7 +62,7 @@ def row_curve(n, h, q, sector, eps_stop=1e-5, tmax=None, reproject=True):
     carrying the deviation and reprojecting each step.
 
     Returns `(T array, eps_r array, tvd array)`, stopping once `eps_r` drops
-    below `eps_stop` -- `PATTERN.md` rule 10: large `T` is pure `lambda_*^T` and
+    below `eps_stop` -- large `T` is pure `lambda_*^T` and
     the informative depths sit near the crossing.
 
     SUPPORT IS STRUCTURAL AND THE RATIO IS FORMED IN LOGS.  Suppose one were to
@@ -87,7 +87,7 @@ def row_curve(n, h, q, sector, eps_stop=1e-5, tmax=None, reproject=True):
     the row": false, and false in the direction that
     inverts the mechanism -- were it the smallest it would be the first class a
     mask deletes and the two walls would coincide.  Third copy of that sentence,
-    after `chains.py:76-78` and `PATTERN.md` 0.6 item 2.*
+    after `chains.py:76-78`.*
     """
     W = chains.orbit_transition_sparse(n, h, q, sector)
     log_pi = chains.log_reference_masses(n, h, q, sector)
@@ -142,8 +142,8 @@ def sweep_n(n, q, sector, verbose=True):
     This is not hypothetical: reading `argmax_h_additive` at the mixed-sector
     depth where `eps_r = 1e-2` -- which is `T ~ n^2` there, well past
     `argmax_valid_to_T` -- produces the spurious `h = n/4 + 1`
-    additive argmax, wrong by `5.3e3` to `2.5e4`
-    (`working_notes.md`).  `additive.tvd_rows` is the route that does
+    additive argmax, wrong by `5.3e3` to `2.5e4`.
+    `additive.tvd_rows` is the route that does
     not pad; use it when the reading is past this window.
     """
     curves = {}
@@ -169,7 +169,7 @@ def sweep_n(n, q, sector, verbose=True):
     # The depth to which every row that CAN move is still live -- see the
     # docstring.  A row whose curve is identically zero is excluded: that is
     # the mixed sector's all-ones row, whose Haar reference is `delta_b` so its
-    # deviation is exactly zero at every depth (`PATTERN.md` 0.6 item 5, and
+    # deviation is exactly zero at every depth (
     # `stage_allones` asserts it).  Padding an exact zero with an exact zero is
     # exact, and counting it would collapse the window to `T = 1` in every
     # mixed record and hide the real one.
@@ -197,7 +197,7 @@ def sweep_n(n, q, sector, verbose=True):
         rec[f'depth_to_{tgt:g}_relative'] = depth_to_reach(grid, eps_r, tgt)
         rec[f'depth_to_{tgt:g}_additive'] = depth_to_reach(grid, eps_a, tgt)
         rec[f'depth_to_{tgt:g}_anticon'] = depth_to_reach(grid, anticon, tgt)
-    # the local decay rate at two depths inside the window (PATTERN.md 2.4's
+    # the local decay rate at two depths inside the window (a
     # spectrum-free diagnostic): constant => isolated mode, elevated and
     # descending like 1/T => unresolved cluster.
     win = np.flatnonzero((eps_r < 1e-1) & (eps_r > 1e-4))
@@ -234,7 +234,7 @@ def _argmax_at(rec, target):
 
 
 def stage_floor(verbose=True):
-    """ `PATTERN.md` 0.6 item 6, as a demonstration rather than a claim: run the
+    """ As a demonstration rather than a claim: run the
     same curve with the reprojection REMOVED and record what changes. """
     out = []
     q = 2
@@ -243,8 +243,8 @@ def stage_floor(verbose=True):
             # NOT `h = n` in the mixed sector: that is the absorbing all-ones
             # label, whose Haar reference is `delta_b`, so its deviation is
             # IDENTICALLY zero at every depth and the stage would be vacuous
-            # there.  That exact zero is itself a check (`PATTERN.md` 0.6 item
-            # 5: include the row and assert it contributes 0) and is recorded
+            # there.  That exact zero is itself a check (include the row and
+            # assert it contributes 0) and is recorded
             # by `stage_allones` rather than silently skipped.
             h = n if sector == 'same' else n - 1
             T1, e1, _ = row_curve(n, h, q, sector, eps_stop=0.0,
@@ -271,7 +271,7 @@ def stage_floor(verbose=True):
 
 
 def stage_allones(verbose=True):
-    """ `PATTERN.md` 0.6 item 5, as a standing assertion rather than an
+    """ As a standing assertion rather than an
     exclusion: the mixed sector's all-ones row is the identity Pauli, its Haar
     reference is `delta_b` and not the support measure, and it must contribute
     EXACTLY zero to every functional.  Including it and asserting zero converts
@@ -292,11 +292,11 @@ def stage_allones(verbose=True):
 
 
 def stage_amplitude(ns, verbose=True):
-    """ Floor-and-plateau (`PATTERN.md` 0.6 item 6 / 1.1), and the amplitude.
+    """ Floor-and-plateau, and the amplitude.
 
     `eps_r(T)/lambda_1^T` must be FLAT over a window for the curve to be exact
-    data at all, and its plateau value is the amplitude `A(n)` that `PATTERN.md`
-    2.7 wants a form for.  Both come out of one pass; the plateau is treated as
+    data at all, and its plateau value is the amplitude `A(n)` that a closed
+    form is wanted for.  Both come out of one pass; the plateau is treated as
     primary because a roundoff floor is not monotone and can drift back above a
     bare floor while being pure noise.
 
@@ -319,7 +319,7 @@ def stage_amplitude(ns, verbose=True):
                         window_eps=[hi, lo], amplitude=float(A.mean()),
                         plateau_spread=float((A.max() - A.min())/A.mean()))
         # TWO windows, and the pair is the point.  The shallow one is the
-        # `eps in [1e-4, 1e-1]` band PATTERN.md 0.7's self-check names; the deep
+        # `eps in [1e-4, 1e-1]` band; the deep
         # one is above the roundoff floor and below the elbow.  They differ
         # because `g_out(1) = 0.42/n` is SMALL, so the handover depth
         # `ln(R/eta)/ln(lambda_1/lambda_2)` is `O(n)` -- the subleading mode is
@@ -358,7 +358,7 @@ def main():
     here = os.path.dirname(os.path.abspath(__file__))
     os.makedirs(os.path.join(here, 'reference'), exist_ok=True)
     path = os.path.join(here, 'reference', 'phase1.json')
-    # PREDICT (rule 16), covering every stage.  Per (n, h): one dense
+    # PREDICT, covering every stage.  Per (n, h): one dense
     # `(h+1)(n-h+1)`-state matvec per depth, depths ~ 200n.  Plus stage_floor at
     # n = 8, 16 with 40n depths.
     def cost(ns_):

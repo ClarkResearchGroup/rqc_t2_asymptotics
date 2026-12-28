@@ -7,8 +7,8 @@ WHY THIS FILE EXISTS.  Residual values quoted in earlier sources as evidence for
 `lambda_* = 2/(q^2+1) + 1/(N-1)` do not agree with one another (one pair is `~3x`
 the others and *decreasing* in `n`, which no genuine `c/N^2` residual does; see
 docs/theory/theory.tex).  The other two numbers -- `+0.53`
-from `docs/old_pcg_theory_notes/` and `a_2 - 1 = 0.524` from the eigenstructure note -- are
-better evidence, but imported.  `PATTERN.md` section 0.8 item 2 is explicit that a
+from earlier theory notes (not in this repo) and `a_2 - 1 = 0.524` from the eigenstructure note -- are
+better evidence, but imported.  A
 correct number under a stale provenance label is the failure that survives
 longest, so the repair is not finished while the supporting figure is somebody
 else's.  This file measures it on our own shell chain.
@@ -23,13 +23,12 @@ subtracting the `1/(N-1)` form is `a_2 - 1`, because
 because the two sources quote different ones and conflating them is how
 a 3x error enters.
 
-INDEXING.  `lambda_1` here is `PATTERN.md` section 0.6 item 7's -- the
+INDEXING.  `lambda_1` here is the
 SUBDOMINANT eigenvalue, with `lambda_0 = 1` the Haar mode.  The same number is
 called `lambda_2` in this family's older working notes and in `anticon.py`,
 which predate the convention sweep.  The VALUES are unchanged.
 
-THE GAUGE, AND WHY THE PRODUCTION ROUTE IS THE STOCHASTIC ONE.  `PATTERN.md`
-section 0.6 item 4: the symmetrised gauge `D^{1/2} L D^{-1/2}` has condition
+THE GAUGE, AND WHY THE PRODUCTION ROUTE IS THE STOCHASTIC ONE.  The symmetrised gauge `D^{1/2} L D^{-1/2}` has condition
 number `sqrt(pi_max/pi_min)`, which for this chain is `1e153` at `n = 512`, and
 past the crossover a dense solve returns plausible noise in the tails rather
 than erroring.  The measured crossover for this chain is `N ~ 200`.  The
@@ -64,7 +63,7 @@ GENERATED_BY = 'families/perfect_matching/lamstar.py'
 #: SECTIONS ON DISK PREDATE THE FIELD and will acquire it when they are next
 #: regenerated; only `residual` carries it.
 LAMBDA_UNIT = ('dimensionless: the SUBDOMINANT eigenvalue of the shell chain, '
-               'lambda_0 = 1 being the Haar mode (PATTERN.md 0.6 item 7 '
+               'lambda_0 = 1 being the Haar mode (Haar-mode-zero '
                'indexing; the same number is lambda_2 in this family\'s older '
                'notes)')
 RESID_UNIT = ('dimensionless: n^2 times the residual of lambda_1 after the '
@@ -162,7 +161,7 @@ def subdominant(n, q=2, route='stochastic'):
         rate = 0.0
         for _ in range(400):
             v = Ld @ u
-            v -= P.dot(v)                     # PATTERN.md 0.6 item 6
+            v -= P.dot(v)                     # reproject
             nv = float(np.sqrt((v*v).sum()))
             if nv == 0.0:
                 break
@@ -183,7 +182,7 @@ def subdominant(n, q=2, route='stochastic'):
 def stage_gate(sizes=(64, 200, 512, 1024), q=2):
     """ Three routes to one eigenvalue, and the disagreement is the error bar.
 
-    `PATTERN.md` section 0.1: a bug in the object is a bug in every readout at
+    A bug in the object is a bug in every readout at
     once, so the gate has to be against something that shares as little as
     possible.  These three share `shell_layer_matrix` -- which is itself a
     second derivation, cross-checked against the pair chain in
@@ -211,7 +210,7 @@ def stage_gate(sizes=(64, 200, 512, 1024), q=2):
                 f'the three routes to lambda_1 disagree by {worst:.3e} at '
                 f'n={n}. An isolated eigenvalue is not a tail quantity and '
                 f'should not care about the gauge; if it does, the ceiling of '
-                f'PATTERN.md 0.6 item 4 has reached the eigenvalue and no '
+                f'the float64 ceiling has reached the eigenvalue and no '
                 f'residual coefficient below is meaningful.')
     cap.check(tok)
     write(out, 'gate')
@@ -377,7 +376,7 @@ def stage_parity_split(sizes=SPLIT_SIZES, qs=(2, 3, 5), agree=0.02):
     are equal to all 16 digits comes back as `-1.4e-17` and `-1.2e-16`.  So what
     this stage contributes is the RANGE over which our own route can gate an
     exact-arithmetic claim, measured rather than assumed, and a live instance of
-    the failure mode `PATTERN.md` calls dynamic range arriving early and quietly.
+    the failure mode where dynamic range runs out early and quietly.
     A sign flip in a quantity that is positive by construction is the tell.
 
     **AND IT CONFIRMS THE PARITY IDENTIFICATION AT FOUR SIZES, NOT ONE.**  The

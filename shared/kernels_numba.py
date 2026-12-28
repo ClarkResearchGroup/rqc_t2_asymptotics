@@ -7,8 +7,8 @@ operator `shared.kernels.apply_layer` computes for `graphs/*` (`LAYER_RULE =
 single-edge gate sets), reimplemented as one `@njit` loop over the flat `2^n`
 state instead of `_spread`'s per-edge `moveaxis` + strided-`+=` passes.
 
-WHY THIS EXISTS.  `families/graphs/random_regular/optimizations.md`'s speed
-audit profiled `K._spread`'s per-edge term loop at
+WHY THIS EXISTS.  A speed
+audit of the `graphs/random_regular` family profiled `K._spread`'s per-edge term loop at
 95.6% of the exact dense route's wall and measured a ~3x per-term dispatch
 overhead versus one full-array op of the same element count, but could not
 prototype a fused kernel because `numba` was not installed. It now is
@@ -51,7 +51,7 @@ DETERMINISM UNDER `parallel=True`.  `prange` is taken over `lab`, the
 output-index axis; each output element sums its own edges in the SAME fixed
 order (the order `edges` was given) whether or not the loop is threaded, so
 threading changes wall time only, not summation order or rounding.  That is
-the exactness `PATTERN.md`/`CONVENTIONS.md` requires before a `parallel=True`
+the exactness required before a `parallel=True`
 path may be used at all; measured to 1e-14 relative equal to the
 `parallel=False` path in `tests/test_kernels_numba.py`.
 

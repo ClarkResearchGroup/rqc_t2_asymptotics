@@ -7,12 +7,12 @@ at n=7,11,15 (q=2) against eigfn_anatomy's f_1^same(0)=1.182/1.553/1.858 and
 E_pi|f_1^same|=0.888/0.879/0.884 (weight_profile.py part1.json), then
 evaluated with fewwall.py's truncated (<=k-wall) QSD at n=23,31,63.
 
-Derivation (see weak_qsd.md for the write-up). weight_profile.py's Part 2
+Derivation. weight_profile.py's Part 2
 shows f_mixed = M_n f_same, M_n = m(q)^{tensor n}, m(q)=[[1,-1],[q+1,q-1]]
 (prop:sectorsim). Inverting site-locally with minv=m(q)^{-1}: minv[a,1] =
 1/(2q) for BOTH rows a=0,1 (the "identity-forced" column of the adjugate is
 q-independent-per-row), and the row sum minv[a,0]+minv[a,1] = (1/2)(-1)^a.
-Writing f_mixed(b) = sum_S Q(S) x_S(b) - phi_0 (dual_qsd.md; x_S(b) =
+Writing f_mixed(b) = sum_S Q(S) x_S(b) - phi_0 (dual_qsd.py; x_S(b) =
 1[S subset I(b)]) and applying minv to every site of b:
 
   f_1^same(a) = (1/N)[ sum_H Q^(H) (1/2)^{|H|}(-1)^{|H cap A|}
@@ -34,14 +34,14 @@ d=|H xor H'|. That gives
         + phi_0^2 (1/4)^n,   w(H) = (1/2)^{|H|}(1/(2q))^{n-|H|}
 
 Both formulas are pure QSD sums, computed here from fewwall.py's truncated
-chain exactly as fewwall2.py computes its mixed-sector m_n, with
+chain the same pairwise sum as the mixed-sector m_n, with
 popcount(H xor H') replacing popcount(H cap H'). Reuses dual_qsd.py
 (exact QSD + zeta transform, for the n<=15 check), weight_profile.py
 (transform_site_local, exact_same, for an independent check of the same
 inversion), and fewwall.py (enumerate_states / build_trunc_matrix /
-top_left_eigvec, for the truncated chain) verbatim; does not edit them.
+top_left_eigvec, for the truncated chain) verbatim.
 
-ONE CORRECTION found and fixed by the roundtrip check in exact_check():
+THE ALL-ONES ENTRY (checked by the roundtrip in exact_check()):
 "sum_S Q(S) x_S(b) - phi_0" is the closed FORMULA for f_mixed at every b,
 but the actual eigenvector is zero at b=all-ones (I(b)=V, the excluded
 absorbing identity-Pauli point where pi_mixed=0 -- a separate eigenvalue-1
@@ -81,7 +81,7 @@ os.makedirs(RESULTS_DIR, exist_ok=True)
 
 Q_DEFAULT = 2
 EPI_ABS_F1_FLAT = 0.884  # mean of the n=7,11,15 exact values (0.888,0.879,0.884);
-# see weak_qsd.md: this quantity is EMPIRICALLY FLAT in n (unlike f_1(0)), so it
+# this quantity is EMPIRICALLY FLAT in n (unlike f_1(0)), so it
 # is used as the large-n proxy in place of an expensive/biased few-wall label
 # enumeration (see note in main()).
 
@@ -137,10 +137,10 @@ def bracket_at(states, Qv, phi0, n, q, Amask):
 def second_moment(states, Qv, phi0, n, q, max_pairs=4.5e9, chunk=1200):
     """ N^2 = E_pi_same[bracket(a)^2], exact formula (**), via the pairwise
     QSD sum (histogram-by-popcount(H xor H'), same trick as
-    fewwall2.compute_m_n but with XOR in place of AND). Returns (N2, meta);
-    N2=None if the O(m^2) sum exceeds max_pairs (matches fewwall2's own
+    the mixed-sector m_n pairwise sum but with XOR in place of AND). Returns (N2, meta);
+    N2=None if the O(m^2) sum exceeds max_pairs (matches the m_n sum's own
     threshold and precedent for skipping n=63,k=3/4 -- no cheap subset of
-    this support reproduces the full pairwise sum, see fewwall2.py). """
+    this support reproduces the full pairwise sum). """
     m = len(states)
     total_pairs = m * m
     if total_pairs > max_pairs:

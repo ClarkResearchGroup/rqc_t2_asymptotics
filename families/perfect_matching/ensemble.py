@@ -154,7 +154,7 @@ def layers(n):
 def routes():
     """ The named routes producing a number for this family, with the `n` range
     each is valid on.  Recorded so every value can say which route produced it
-    by construction rather than by inspection (`CONVENTIONS.md` section 3). """
+    by construction rather than by inspection. """
     return {
         'dense_2n': {
             'what': 'full 2^n label kernel, layer applied as a mixture over '
@@ -239,7 +239,7 @@ def routes():
                     'per readout: for eps_r measured true for every even n in '
                     '6..80 (phase13 sweep) and for 2 max_b TVD measured true '
                     'for every even n in 6..80 and every T<=96 (phase13 '
-                    'addsweep). FALSE at n=4 on both. PATTERN.md C 2.1: the '
+                    'addsweep). FALSE at n=4 on both. The '
                     'two do not transfer, and they are recorded separately '
                     'because they coincide here by measurement, not by '
                     'argument.',
@@ -263,7 +263,6 @@ def routes():
                     'dense_2n',
             'valid_n': (2, 6),
             'exact': True,
-            'note': 'the Phase 0 gate. Independent construction, per '
-                    'PATTERN.md section 0.1.',
+            'note': 'the Phase 0 gate. Independent construction.',
         },
     }

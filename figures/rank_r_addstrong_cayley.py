@@ -641,7 +641,7 @@ def load_clique_path_exact():
     (same/mixed) of the max over the two label candidates that were actually
     computed, `b=0` and single-zero at an END clique (`label in {'b=0',
     'single-zero end'}` -- the interior-clique 'single-zero mid' rows are
-    never the argmax per `working_notes.md`'s argmax check, and are excluded
+    never the argmax in the argmax check, and are excluded
     here rather than folded into the max). Multiple `(m,k)` share one `n`
     (e.g. `(2,4)` and `(4,2)` both give `n=8`) -- unlike every other series
     in this figure -- so this loader keys by `(m,k)`, not `n`, and returns

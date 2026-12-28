@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """ tunnelling.py -- the shell-0 even/odd pair on Q_m and the strong-additive shape.
 
-Theory: families/graphs/hypercube/theory_working_notes.tex sec:hctunnel,
+Theory: families/graphs/hypercube/derivations.tex sec:hctunnel,
 theory/gap_lower_bound.tex sec:glsweep.  Output: results/tunnelling.json.
 
 The picture.  W_T restricted to sets is a voter process with killing.  The killing is
@@ -28,7 +28,7 @@ Stages
   slope    b(n), A_mem, p_b, T_0: assembles the table from the stages above
   hole     mean distance of the last hole from the seed
   qscan    first-moment nu_2 and K_0 at q = 2..5
-  o1       the O(1) of the K_n depth law against complete/README.md item 6
+  o1       the O(1) of the K_n depth law against the values in complete/README.md
   allsub   all 2^n subsets, n = 8, 16: both tops, X_I, S and V_2 at X_+, X_0, X_mid by linear
            solve (no Monte Carlo), F', first-order delta; K_n tail indices
   xi32     X_I at n = 32 from the Aut-lumped even block
@@ -82,7 +82,7 @@ def merge(key, value):
                 d = json.load(fh)
         d.setdefault('meta', {}).update(dict(
             script='families/graphs/hypercube/tunnelling.py',
-            theory=['families/graphs/hypercube/theory_working_notes.tex sec:hctunnel',
+            theory=['families/graphs/hypercube/derivations.tex sec:hctunnel',
                     'theory/gap_lower_bound.tex sec:glsweep'],
             updated=datetime.datetime.now().isoformat(timespec='seconds')))
         if isinstance(value, dict) and isinstance(d.get(key), dict):
@@ -363,7 +363,7 @@ def stage_exact(ns=(8, 16, 32)):
         S_implied = rec['delta'] / (2 * ETA / nE * 2.0 ** (3 - n) * Gamma)
         rec.update(Gamma=float(Gamma), S_implied=float(S_implied),
                    X_mid=(Xp + Xm) / 2, Y1=float(Yp[1]), cov=float(P[0]['cov']),
-                   status='exact (Aut-lumped eigenpairs); odd member conditional on F-hc-13')
+                   status='exact (Aut-lumped eigenpairs); odd member conditional on class top = Aut-invariant top')
         res[str(n)] = rec
         print({k: v for k, v in rec.items() if not isinstance(v, list)}, flush=True)
     merge('exact', res)
@@ -917,7 +917,7 @@ def stage_hole(ms=(8, 10, 12, 16), reps=4):
 
 
 def stage_o1(eps=1e-2):
-    """ The O(1) of the K_n depth law from prop:glwalker, against the item 6 values. """
+    """ The O(1) of the K_n depth law from prop:glwalker, against the complete/README.md values. """
     ge = walker_g_of_eps(eps)
     rows = []
     for q, meas in ((2, 1.64), (3, 1.64), (4, 1.70), (5, 1.76)):

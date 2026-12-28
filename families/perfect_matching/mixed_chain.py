@@ -9,7 +9,7 @@ the strong-notion notes had nothing here to be checked
 against.  This file supplies that, from `shared.kernels.edge_kernel(q,'mixed')`
 and nothing else, and gates both chains against the full `2^n` route.
 
-COORDINATES, said once and named at every use (`PATTERN.md` section 0.6 item 3).
+COORDINATES, said once and named at every use.
 
   * The state of the *support* chain is the Pauli support size
     `k(a) = #{i : a_i = 0}` -- the number of sites carrying a NON-identity
@@ -40,7 +40,7 @@ DIRECTION.  `weight_layer_matrix` and `marked_layer_matrix` are ROW kernels:
 `P_{t+1} = P_t W`.  The ratio gauge `u = P/Pi - 1` propagates in the FUNCTION
 direction, `u_{t+1} = W u_t` (a column action), which is legitimate because both
 chains are reversible -- asserted by `assert_detailed_balance`.  Every diagonal
-readout is blind to a transposition (`PATTERN.md` section 0.6 item 1), and the
+readout is blind to a transposition, and the
 readouts here ARE diagonal, so the gates below compare against the full kernel
 rather than relying on that.
 """
@@ -196,7 +196,7 @@ def weight_reference(n, q):
     about `n = 512`.  The float vector is returned for the small-`n` gates; the
     log vector is what every large-`n` readout uses.  Returning both, with the
     float one KNOWN to underflow, is deliberate: the alternative is a silent
-    zero (`PATTERN.md` section 0.6 item 2, second question).
+    zero.
     """
     Z = q**(2*n) - 1
     num = [0] + [comb(n, k)*(q*q - 1)**k for k in range(1, n + 1)]
@@ -299,7 +299,7 @@ def _big_log10(x):
 def assert_resonance(n, q, tol=1e-13):
     """ `W[1,1] = lam_inf`, `W[1,2] = 1 - lam_inf`, `W[1,k] = 0` otherwise, and
     `W[2,1] = lam_inf/(n-1)` -- as VALUES OF THE OBJECT, not as properties of
-    the numbers (`PATTERN.md`).  Called by every readout below. """
+    the numbers.  Called by every readout below. """
     W = weight_layer_matrix(n, q)
     L = lam_inf(q)
     bad = []
@@ -318,7 +318,7 @@ def assert_resonance(n, q, tol=1e-13):
 
 def assert_detailed_balance(W, Pi, tol=1e-12, what='mixed weight chain'):
     """ `Pi[k] W[k,k'] = Pi[k'] W[k',k]` -- the guard that survives a
-    renormalised wrong reference (`PATTERN.md` section 0.6 item 3).  Taken on
+    renormalised wrong reference.  Taken on
     the `k >= 1` class only; `k = 0` is the other closed class (`A7`). """
     F = Pi[:, None]*W
     r = float(np.abs(F - F.T).max()/max(np.abs(F).max(), 1e-300))
@@ -544,7 +544,7 @@ ADDITIVE_UNIT = 'diamond = 2*max_b TVD = additive_strong (prop:add)'
 RELATIVE_UNIT = 'max over pairs |K/K_Haar - 1| (relative_strong)'
 
 
-#: THE CONDITIONALITY HAS TO REACH `status`, because `status` is the
+#: THE CONDITION HAS TO REACH `status`, because `status` is the
 #: field every downstream reader uses, and `note` is not read.
 #: What every row of this file computes is the curve of ONE label -- the
 #: weight-one mixed Pauli.  That curve IS the notion only where the
@@ -721,9 +721,8 @@ def stage_relative_strong(ns=RELSTRONG_SIZES, q=2, epss=RELSTRONG_EPSS):
     3. **It measures the corruption it is guarding against.**  The transposed
        applier is run at one size and its answer recorded as a control, so the
        gate is demonstrated capable of failing rather than asserted to be
-       (`CONVENTIONS.md`, "a gate never shown to fail").  The transpose is
-       invisible to the diagonal at the level of the KERNEL (`PATTERN.md`
-       section 0.6 item 1) but not to this readout, because the readout also
+       (a gate never shown to fail proves nothing).  The transpose is
+       invisible to the diagonal at the level of the KERNEL but not to this readout, because the readout also
        divides by a stationary measure and propagates a non-symmetric gauge.
 
     THE TWO COORDINATES.  `class` and `label` differ by the multiplicity
@@ -867,7 +866,7 @@ def stage_relative_strong(ns=RELSTRONG_SIZES, q=2, epss=RELSTRONG_EPSS):
 #      `T = 1..12`; `n = 2` is a DOCUMENTED EXCEPTION (the argmax there has
 #      Pauli support 2 and the two sectors tie), and outside that range this
 #      route reports a LOWER BOUND on `additive_strong`, not the quantity.
-#      `PATTERN.md` section C 2.1 is explicit that the additive label claim is a
+#      The additive label claim is a
 #      different claim from the relative one and does not inherit its range --
 #      so this is checked against the additive argmax rows, NOT against
 #      `extremal_row.py`, which measures the relative-strong argmax.
@@ -877,7 +876,7 @@ def stage_relative_strong(ns=RELSTRONG_SIZES, q=2, epss=RELSTRONG_EPSS):
 #      equals the CLASS-MASS `l1` distance on `marked_layer_matrix` /
 #      `marked_reference` -- the same lumpability that makes the diagonal
 #      readout above exact, applied to a whole row instead of one entry.
-#      (`PATTERN.md` 0.6 item 3: this is a MASS-coordinate statement, and
+#      (This is a MASS-coordinate statement, and
 #      `marked_reference` is in mass coordinates.  In density coordinates the
 #      same sum is wrong by `m(k,s) = C(n-1, k-s)`.)
 #
@@ -886,8 +885,8 @@ def stage_relative_strong(ns=RELSTRONG_SIZES, q=2, epss=RELSTRONG_EPSS):
 #      in `reference/all_notions.json` is exactly `0.0` bitwise at every
 #      `n in {2,4,6,8,14}` and every `T <= 12`.
 #
-# THE READOUT IS THE POSITIVE PART, `2 sum_a (P - Pi)^+`, per `PATTERN.md`
-# section C Phase 1 -- not `0.5 sum |P - Pi|`.  The two differ by exactly the
+# THE READOUT IS THE POSITIVE PART, `2 sum_a (P - Pi)^+`, 
+# not `0.5 sum |P - Pi|`.  The two differ by exactly the
 # normalisation drift, `2 sum (P-Pi)^+ - sum|P-Pi| = sum P - 1`, which is
 # `-3.6e-14` at `n = 4096, T = 110`; that is a measured identity here, and it
 # is why `sum P - 1` is one of the three terms in the floor below.
@@ -940,7 +939,7 @@ ADDSTRONG_SMAX = 110
 FLOOR_WINDOW = 20
 
 #: A crossing is REFUSED unless its target clears the measured floor by this
-#: factor.  `PATTERN.md` 0.6 item 6.  Measured margins at the tightest cell
+#: factor.  Measured margins at the tightest cell
 #: (`n = 4096`, `eps = 1e-9`): 411x.  Nothing in either stage is refused; the
 #: floor probe control below exists so that the refusal is DEMONSTRATED rather
 #: than asserted.
@@ -979,8 +978,8 @@ ADDSTRONG_GATE_SIZES = (4, 6, 8, 10, 12, 14)
 #: `2048`, then a STEP to `1.7e-12` at `3072` and `2.1e-12` at `4096`, with
 #: `weight_layer_matrix` degrading identically, so it is the shared
 #: `cross_pair_law` / `_touched_law` log-recursion and not the marking.  What
-#: the guard exists to catch is a class multiplicity in the wrong place
-#: (`PATTERN.md` 0.6 item 3), and that corruption reads `0.857`--`1.000`:
+#: the guard exists to catch is a class multiplicity in the wrong place,
+#: and that corruption reads `0.857`--`1.000`:
 #: measured here, on both directions of it (reference in density coordinates,
 #: and the multiplicity applied twice), at `n = 8, 64, 256, 1024`.  So a
 #: tolerance anywhere between `1e-11` and `1e-2` catches the failure mode
@@ -989,12 +988,12 @@ ADDSTRONG_GATE_SIZES = (4, 6, 8, 10, 12, 14)
 #: the value rather than the pass.
 ADDSTRONG_DB_TOL = 1e-10
 
-#: `chi^2` bridge (`PATTERN.md` section C Phase 1b).  Run at four small sizes
+#: `chi^2` bridge.  Run at four small sizes
 #: only, and the reason is a finding rather than a budget: in the MIXED sector
 #: `chi^2` grows like `q^{2n}` while the TVD does not, so the bridge's slack
 #: grows without bound -- measured `2.40x` at `n = 8`, `1.09e4` at `n = 32`,
 #: `8.0e30` at `n = 128`, `4.5e141` at `n = 512`.  It is a real assertion at
-#: `n = 8` and VACUOUS above about `n = 32`.  `PATTERN.md` C Phase 1b's own
+#: `n = 8` and VACUOUS above about `n = 32`.  The
 #: rule applies: a one-sided assertion with slack that drifts this way will
 #: never fire, so it is recorded with its slack and is not credited as a guard
 #: at large `n`.
@@ -1006,14 +1005,13 @@ def assert_marked_reference(n, q, Pi=None):
 
     Three clauses, each of which has a named failure mode behind it:
 
-    * `sum_C Pi[C] = 1` -- the normalisation IN MASS COORDINATES
-      (`PATTERN.md` 0.6 item 3).  `sum_C m(C) Pi[C]` is the other coordinate's
+    * `sum_C Pi[C] = 1` -- the normalisation IN MASS COORDINATES.  `sum_C m(C) Pi[C]` is the other coordinate's
       form and would read `!= 1` on correct data here.
     * `Pi[(0,0)] = 0` exactly.  `(0,0)` is the all-ones label, the identity
       Pauli, which is the OTHER closed class (`A7`).  A route that gave it the
-      support measure would be wrong by exactly 1.0 (`PATTERN.md` 0.6 item 5).
+      support measure would be wrong by exactly 1.0.
     * the class size: `sum_{k>=1} C(n-1, k-s) = 2^n - 1`, the number of
-      non-identity mixed labels.  This is `PATTERN.md` 0.6 item 2's positive
+      non-identity mixed labels.  This is the positive
       gate in the lumped coordinate.  Exact big-integer arithmetic, so it
       fails loudly at any `n` rather than only where a tolerance starts biting;
       restricted to `n <= 128` because the bigint sum is `O(n^2)` digit-ops and
@@ -1030,7 +1028,7 @@ def assert_marked_reference(n, q, Pi=None):
             f'marked reference at n={n}: sum_C Pi[C] = {Pi.sum():.17g}, not 1. '
             f'THIS ROUTE IS IN MASS COORDINATES -- if you are checking '
             f'sum_C m(C) Pi[C] instead, that is the other coordinate and it is '
-            f'the wrong check here (PATTERN.md 0.6 item 3).')
+            f'the wrong check here.')
     if float(Pi[st.index((0, 0))]) != 0.0:
         raise AssertionError(
             f'marked reference at n={n} puts mass '
@@ -1060,7 +1058,7 @@ def assert_additive_label_claim(sizes=ADDSTRONG_GATE_SIZES):
       CLASS (and is why the `S_{n-1}` lumping below loses nothing);
     * the strong max is attained in the MIXED sector, not the same-sign one.
 
-    `PATTERN.md` section C 2.1: "the additive argmax is empirically a different
+    "The additive argmax is empirically a different
     label" from the relative one and "a dominant-label claim proved for
     `relative_weak` does not transfer".  So this reads the `arg_additive_mixed`
     / `ties_additive_mixed` / `strong_sector_additive` rows and NOT
@@ -1128,11 +1126,11 @@ def addstrong_curve(n, q=2, smax=ADDSTRONG_SMAX, transpose=False):
     """ `2 max_b TVD` on the weight-one Pauli, depth `1..smax`, with its floor.
 
     **DIRECTION.  `P = P @ M`, a ROW vector against a ROW-stochastic kernel.**
-    `PATTERN.md` 0.6 item 1: the transpose propagates columns, which are not
+    The transpose propagates columns, which are not
     probability vectors, and a TVD taken against one is not inaccurate but
     meaningless.  Unlike the diagonal readout above, this one is NOT blind to
     it -- `sum P` leaves 1 immediately (`8.5e-4` after 12 layers at `n = 8`) --
-    but `PATTERN.md` is equally explicit that a corruption sitting comfortably
+    but a corruption sitting comfortably
     above the floor is the failure mode here, so the written-number gate is
     what the stage relies on and `transpose=True` exists to demonstrate it.
 
@@ -1299,14 +1297,14 @@ def _addstrong_gate_reference(tol=1e-11):
 
 
 def _addstrong_gate_bridge(sizes=ADDSTRONG_BRIDGE_SIZES):
-    """ GATE 2 -- the `chi^2` bridge of `PATTERN.md` section C Phase 1b:
+    """ GATE 2 -- the `chi^2` bridge:
     `eps_a(T) <= sqrt(eps_r^diag(2T))`, both sides out of the same chain.
 
     Returns `{n: (holds, tightest_slack, at_depth)}`.  **Read the slack, not
     the pass.**  It is `2.4x` at `n = 8` and `1.1e4` at `n = 32`; in the mixed
     sector `chi^2 ~ q^{2n}` while the TVD is `O(1)`, so the bound is a real
     constraint only at the smallest sizes and is vacuous above them.  That is
-    exactly the case `PATTERN.md` C Phase 1b warns about -- an assertion whose
+    exactly the hazardous case -- an assertion whose
     slack drifts with `n` will never fire -- so it is recorded and not counted
     as a guard at large `n`.
     """
@@ -1332,8 +1330,8 @@ def _addstrong_gate_bridge(sizes=ADDSTRONG_BRIDGE_SIZES):
             raise AssertionError(
                 f'the chi^2 bridge FAILS at n={n}: eps_a(T) > '
                 f'sqrt(eps_r_diag(2T)) somewhere above the floor. '
-                f'PATTERN.md section C Phase 1b: "if it fails: you have a '
-                f'transposed applier. That is the whole list."')
+                f'If this fails you have a '
+                f'transposed applier. That is the whole list.')
         out[n] = (holds, worst, at)
     return out
 
@@ -1343,8 +1341,8 @@ def _addstrong_gate_multiplicity(n=64, q=2):
 
     `ADDSTRONG_DB_TOL` is `1e-10`, two decades looser than the relative-strong
     route's, so the widening has to be paid for with a demonstration rather
-    than with a sentence (`CONVENTIONS.md`, "a gate never shown to fail").
-    Both directions of `PATTERN.md` 0.6 item 3's density-vs-mass collapse are
+    than with a sentence (a gate never shown to fail proves nothing).
+    Both directions of the density-vs-mass collapse are
     planted:
 
       `density`  the reference divided by `m(k,s) = C(n-1, k-s)` and

@@ -5,11 +5,11 @@ The deviation route: propagate `w = R_b - pi_b`, reproject every step, read the
 ratio at the end.
 
 **FAMILY-INDEPENDENT; MARKED FOR PROMOTION** alongside `dense.py` --
-`CONVENTIONS.md` section 2 puts "the boundary-stable delta-recursion" in
-`shared/numerics.py`, which is where this belongs.  Nothing below mentions
+"The boundary-stable delta-recursion" belongs in
+`shared/numerics.py`.  Nothing below mentions
 perfect matchings.
 
-WHY NOT PROPAGATE `R_b`.  `PATTERN.md` section 0.6 item 6: `R_b` and `pi` agree
+WHY NOT PROPAGATE `R_b`.  `R_b` and `pi` agree
 to `1e-12` by depth ~25, so every functional of the deviation read off `R_b` is
 a catastrophic cancellation, and the direct route dies near depth 35.  Carrying
 the deviation moves the one subtraction against the reference into the initial
@@ -26,7 +26,7 @@ reaches the injected component's size and stops, around depth 30 regardless of
 test that catches an ordinary roundoff floor.  The guard has to be the
 projection itself.
 
-WHICH GAUGE THIS IS, AND WHAT IT COSTS.  `PATTERN.md` offers two:
+WHICH GAUGE THIS IS, AND WHAT IT COSTS.  There are two:
 
     additive   w = R_b - pi        invariant  w . 1 = 0     guard  w -= w.sum()*pi
     ratio      u = R_b/pi - 1      invariant  <pi, u> = 0   guard  u -= pi.dot(u)
@@ -61,8 +61,7 @@ def references(n, q, sector, rows):
     """ `pi_b` for each carried row `b`, stacked as `(2^n, len(rows))`.
 
     The same-sign sector has **two** stationary measures, one per parity class
-    of `|b|`, and which one a row relaxes to depends on where it started
-    (`PATTERN.md` section 0.1).  Reaching for "the" stationary measure is the
+    of `|b|`, and which one a row relaxes to depends on where it started.  Reaching for "the" stationary measure is the
     recurring error here, so the reference is built per row rather than once.
     """
     if sector == 'same':
@@ -110,8 +109,8 @@ def run(n, q, sector, gatesets, depths, rows=None, reproject=True):
 
 def run_direct(n, q, sector, gatesets, depths, rows=None):
     """ The same curve without the deviation trick: propagate `R_b`, subtract
-    `pi` at the end.  Present only to be compared against `run` -- it is what
-    `PATTERN.md` section 0.6 item 6 says dies near depth 35. """
+    `pi` at the end.  Present only to be compared against `run` -- it is the route
+    that dies near depth 35. """
     from .dense import initial_rows
     depths = sorted(set(int(t) for t in depths))
     rows = list(range(1 << n)) if rows is None else list(rows)
@@ -132,8 +131,7 @@ def floor_estimate(n, q, sector):
 
     `eps_mach * pi_max/pi_min` -- the price of carrying the additive gauge and
     dividing at the end (see the module docstring).  A curve below this is
-    noise and any amplitude read off it is meaningless; `PATTERN.md` section
-    0.6 item 6 requires this gate **together with** a plateau test, never alone,
+    noise and any amplitude read off it is meaningless; this gate is used **together with** a plateau test, never alone,
     because roundoff is not monotone in depth.
     """
     if sector == 'same':
@@ -148,7 +146,7 @@ def functionals(u, rows):
     """ `(pair, diagonal)` per carried row: `max_a |u|` and `|u(b)|`.
 
     Both, always.  Their equality is the **diagonal collapse**, which is a
-    theorem for this family and not in general (`PATTERN.md` section 0.2), so
+    theorem for this family and not in general, so
     it is returned to be tested rather than assumed.
     """
     pair = np.abs(u).max(axis=0)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Q-gauge (dual-QSD) readout of the rank-1 amplitude from a converged SymTTN
-(ttn_dmrg.py).  Conventions follow dual_qsd.md:
+(ttn_dmrg.py).  Conventions follow dual_qsd.py:
 
   c = (x)Tq psi,  Tq = [[1,0],[-1,1]] diag(1/sqrt(q^2-1), 1)   (S-membership s=1)
   Q = c on nonempty proper S, normalised (sum Q = 1); c_empty/Zc = -phi0

@@ -55,13 +55,13 @@ def gslope(T_star, w=3):
 hcp = dict(job='hc_p32', row='mixed sector, single zero b = (1<<32)-2', file='results/exact_dense/hypercube_probe_mixed_n32.json',
            slurm_job=p['slurm_job'], host=p['host'], threads=p['threads'], wall_s=p['wall_s'], wall_h=p['wall_s']/3600,
            peak_mem_MB=p['peak_mem_MB'], T_final=p['T_final'], reached_stop=p['reached_stop'],
-           stop_note='stop was L1 < 1e-4 and rel < 1e-4 (cluster/tasks_graphs/hypercube_dense.txt); stop flags not recorded in the JSON (F-hc-2)',
+           stop_note='stop was L1 < 1e-4 and rel < 1e-4 (cluster/tasks_graphs/hypercube_dense.txt); stop flags not recorded in the JSON',
            eps_final=dict(L1=pc['L1'][-1], rel=pc['rel'][-1]),
            T_reach_L1={str(e): treach(pc, 'L1', e) for e in EPS},
            T_reach_rel_eq_diag={str(e): treach(pc, 'rel', e) for e in EPS},
            json_T_reach_L1_1em3=p['T_reach_L1']['0.001'], json_T_reach_rel_1em3=p['T_reach_rel']['0.001'],
            rel_equals_diag_all_T=bool(np.array_equal(np.array(pc['rel']), np.array(pc['diag']))),
-           minus_ln_lam1_AutTop=nl, lam1_AutTop=lam1, lam1_status='Aut-invariant top (F-hc-13: class top only conditionally)',
+           minus_ln_lam1_AutTop=nl, lam1_AutTop=lam1, lam1_status='Aut-invariant top (class top only conditionally)',
            local_rate=rates,
            local_rate_note='rel rate at T=1400 is 0.033652 vs -ln lam1 = 0.033642 (3e-4 relative), falling toward it; L1 rate 0.03282 still rising (the (T - T0) tunnelling factor). Supports the Aut-invariant top at 3e-4 on the rate; does not resolve the 7.6e-8 pair splitting.')
 # --- predictions vs exact
@@ -103,11 +103,11 @@ diag['T_star_1e-3_from_tunnel_form'] = dict(
     exact=cmpd['0.001']['T_exact'],
     reading='the tunnel form with Q_m b and T0 returns the exact crossing (error 0.03 gate); swapping in K_n T0 gives 450.96, inside the 448-452 estimate: the whole overshoot of the estimate is the shared-T0 assumption')
 rec = dict(
-    date='2026-10-23', status='EXACT dense float64 (campus cluster), landed; route: exact dense 2^32 deviation propagation; lam1 in rate comparisons is the Aut-lumped top (conditional, F-hc-13)',
+    date='2026-10-23', status='EXACT dense float64 (campus cluster), landed; route: exact dense 2^32 deviation propagation; lam1 in rate comparisons is the Aut-lumped top (conditional)',
     hc_z32=hcz, hc_p32=hcp,
     strong_additive_vs_prediction=cmpd, strong_relative_vs_prediction=rel_cmp,
     transport_diagnostics=diag,
-    verdict=dict(rule='F-hc-37: if exact hc_p32 T_L1(1e-3) >= T_Kn_transport + 15 gates, strong additive -> partial',
+    verdict=dict(rule='if exact hc_p32 T_L1(1e-3) >= T_Kn_transport + 15 gates, strong additive -> partial',
                  outcome='FIRED: exact 445.26 vs 424.49 (+20.78 gates; 1e-6: +22.34). strong_additive/strong_measurable -> partial; 1.25 ln n unsupported. strong_relative T(1e-3) prediction confirmed (1384.82 vs 1384.76).'),
     hc_stab32=dict(status='launched 2026-10-23 14:48 UTC on the group computer; NOT touched here', script='cluster/tasks_graphs/hypercube_stab32.sh', log='~/rqc_t2/logs/hc_stab32.log'))
 if len(sys.argv) > 1 and sys.argv[1] == 'write':

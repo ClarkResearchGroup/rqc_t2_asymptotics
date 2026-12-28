@@ -164,7 +164,7 @@ def comoving_step(S, q, sector):
 
 def routes():
     """ The named routes producing a number for this family, with the `n` range
-    each is valid on (`CONVENTIONS.md` section 3). """
+    each is valid on. """
     return {
         'dense_2n': {
             'what': 'full 2^n label kernel: one single-spoke layer per depth, '

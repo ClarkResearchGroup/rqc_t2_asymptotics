@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """ amplitude_perron.py -- amplitudes at b=0 from the Perron structure of W_T.
 
-Theory: families/graphs/hypercube/theory_working_notes.tex sec:hcperron,
+Theory: families/graphs/hypercube/derivations.tex sec:hcperron,
 theory/gap_lower_bound.tex sec:glamp.  Output: results/amplitude_perron.json.
 
 Notation.  y = left Perron vector of W_T (K Z_A = sum_B W(A,B) Z_B, so an eigenfunction
@@ -75,7 +75,7 @@ def merge(key, value):
             d = json.load(fh)
     d.setdefault('meta', {}).update(dict(
         script='families/graphs/hypercube/amplitude_perron.py',
-        theory=['families/graphs/hypercube/theory_working_notes.tex sec:hcperron',
+        theory=['families/graphs/hypercube/derivations.tex sec:hcperron',
                 'theory/gap_lower_bound.tex sec:glamp'],
         conventions='p = Perron law modulo complement; c_1 = f(0)^2/E_pi f^2',
         updated=datetime.datetime.now().isoformat(timespec='seconds')))
@@ -1277,7 +1277,7 @@ def stage_resid():
         ex.append(dict(n=[a, b_], Q=eq, K=ek, difference=eq - ek))
     res = dict(rows=rows, splitting_local_exponents=ex,
                delta_ratio={str(k): dq[k] / dk[k] for k in dq},
-               status='n=32 Q value conditional on F-hc-13')
+               status='n=32 Q value conditional on class tops = Aut-invariant tops')
     print(json.dumps(res, indent=0))
     merge('resid', res)
 

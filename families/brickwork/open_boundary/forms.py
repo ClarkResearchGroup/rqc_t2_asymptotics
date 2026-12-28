@@ -4,7 +4,6 @@
 The five entries of this family's column: `additive_weak`, `measurable_weak`,
 `additive_strong`, `measurable_strong`, `relative_strong`.
 
-Worked by `PATTERN.md`; bullets are cited as `PATTERN nn`.
 `measurable_* = additive_*` exactly at `k = 2` (`prop:meas`,
 `shared.notions._measurable_from_additive`), so the five entries are three
 objects.
@@ -13,13 +12,13 @@ WHAT THIS FILE ESTABLISHES, in one sentence each.
 
   1. ONE MODE, THREE READOUTS.  Past the handover depth all three functionals
      are the same dominant eigenmode read three ways, so every ratio between
-     them is depth-independent (`PATTERN 18`).  That turns each open row into
+     them is depth-independent.  That turns each open row into
      an already-closed row times a static number, and the static number is
      what this file measures.  The ratios are exact-in-the-limit, not fitted.
 
   2. WEAK ADDITIVE IS WEAK RELATIVE WITH `sqrt(n)` IN PLACE OF `n`.
      `R(n,q) = eps_add / eps_rel` is `E_pi|psi_1| / max_a|psi_1|` on the
-     NORMALISED dominant eigenfunction (`PATTERN 19`: pointwise numerator,
+     NORMALISED dominant eigenfunction (pointwise numerator,
      class-wide denominator).  Measured `R * sqrt(n) = k(q) + O(1/n)`, so the
      `n` inside the imported relative-weak logarithm becomes `k(q) sqrt(n)`.
 
@@ -108,7 +107,7 @@ def mu(n, q):
 # ---------------------------------------------------------------------------
 # The imported relative-weak amplitude, so that everything below is a RATIO to
 # something already checked rather than a fresh fit.  Form and constants are
-# `theory_working_notes.tex` cl:paperform (status [I]); this function is the
+# from the paper (status [I]); this function is the
 # only place they are transcribed.
 # ---------------------------------------------------------------------------
 
@@ -139,7 +138,7 @@ def _psi_functionals(n, q, T_last):
 
     `psi` is the deviation of the dominant-label row divided by that row's Haar
     reference and normalised to `E_pi[psi^2] = 1`; at depth past the handover
-    it is the normalised dominant eigenfunction.  `PATTERN 12`: the deviation
+    it is the normalised dominant eigenfunction.  The deviation
     is carried, never the state.
     """
     cyc = E.layers(n)
@@ -164,11 +163,11 @@ def _psi_functionals(n, q, T_last):
 
 
 def stage_ratio(ns=range(6, 25, 2), qs=(2, 3)):
-    """ `PATTERN 18-19` + `PATTERN 21`.
+    """ The ratio `R = eps_add / eps_rel`.
 
     `eps_add(T)/eps_rel(T) -> R(n,q)` because both read one mode; `R` is
-    `E_pi|psi_1| / max_a|psi_1|` exactly.  `E_pi|psi_1|` is the `l1` closure of
-    `PATTERN 21` (`sqrt(2/pi) = 0.79788` for a standardised Gaussian) and it is
+    `E_pi|psi_1| / max_a|psi_1|` exactly.  `E_pi|psi_1|` has the Gaussian `l1`
+    closure (`sqrt(2/pi) = 0.79788` for a standardised Gaussian) and it is
     approached FROM ABOVE here, so substituting the limit under-reports the
     additive amplitude -- priced, not assumed.
     """
@@ -186,14 +185,14 @@ def stage_ratio(ns=range(6, 25, 2), qs=(2, 3)):
                 k_even_T=f[0][-1][0]*math.sqrt(n),
                 depth_T=10 + 6*n, converged_rel=conv))
             assert conv < 1e-5, (n, q, conv)
-            # PATTERN 21's closure is an over-estimate of nothing: check the
+            # The Gaussian closure is an over-estimate of nothing: check the
             # direction of approach rather than the value.
             assert f[1][-1][1] > math.sqrt(2.0/math.pi), (n, q, f[1][-1][1])
     return rows
 
 
 def stage_ratio_gate(ns=(6, 8, 10, 12), qs=(2, 3), T=30):
-    """ The MPS `R` against the EXACT dense route, `CONVENTIONS.md` section 11's
+    """ The MPS `R` against the EXACT dense route, under the
     reduced-route rule: a non-empty overlap, both readouts, both depth
     parities. """
     rows = []
@@ -222,7 +221,7 @@ def stage_ratio_gate(ns=(6, 8, 10, 12), qs=(2, 3), T=30):
                 R_exact_odd_T=exact[1][0], R_mps_odd_T=f[1][-1][0],
                 R_exact_even_T=exact[0][0], R_mps_even_T=f[0][-1][0],
                 rel_gap=max(abs(exact[p][0]/f[p][-1][0] - 1.0) for p in (0, 1)),
-                # PATTERN 14: the argmax is measured ON THE ADDITIVE READOUT,
+                # The argmax is measured ON THE ADDITIVE READOUT,
                 # with its own tie count.  A dominant-label claim does not
                 # transfer between functionals and this is where that is
                 # checked rather than assumed.
@@ -260,7 +259,7 @@ def mixed_candidates(n):
 def mixed_relative_floor(n, q):
     """ The roundoff floor of the MIXED relative readout, in its own units.
 
-    This route carries the STATE, not the deviation (`PATTERN 12`), so each
+    This route carries the STATE, not the deviation, so each
     kernel entry is accurate to about `2^n * eps_mach` absolute and the readout
     divides by `pi`.  The mixed reference's smallest value on the support is
     `pi_min = (q^2-1)/(q^(2n)-1)` (the all-ones label, whose `pi` is zero, is
@@ -271,7 +270,7 @@ def mixed_relative_floor(n, q):
     signal is `A lam^T` with `A ~ q^(2n)`; at `q = 3, n = 6, T = 64` the signal
     is `1.7e-14` against a floor of `6.6e-12` and the amplitude comes back
     wrong by 45% with nothing in the value that says so.  That is
-    `CONVENTIONS.md` section 11's floor gate firing, and a fixed `T_last`
+    the floor gate firing, and a fixed `T_last`
     walked straight into it.
     """
     pi_min = (q*q - 1.0)/(float(q)**(2*n) - 1.0)
@@ -285,8 +284,7 @@ def _mixed_amp(n, q, rows, T_last, headroom=1e3, gauge='deviation'):
     ODD depth because `A1` is false at even depth here and a max over the two
     sectors is a supremum only where `A1` holds (`ensemble.a1_holds`).
 
-    `gauge = 'deviation'` propagates `d_0 = delta_b - pi` instead of `delta_b`
-    (`PATTERN 12`).  This is legal in the mixed sector because `pi K = pi` on
+    `gauge = 'deviation'` propagates `d_0 = delta_b - pi` instead of `delta_b`.  This is legal in the mixed sector because `pi K = pi` on
     the support and NO MASS EVER ENTERS the second closed class -- the mixed
     edge kernel gives output `11` probability zero from every input except
     `11` itself -- so the all-ones label is unreachable and `pi` really is
@@ -369,7 +367,7 @@ def _mixed_amp(n, q, rows, T_last, headroom=1e3, gauge='deviation'):
 
 
 def stage_gauge(ns=(6, 8, 10), qs=(2, 3)):
-    """ `PATTERN 12`, measured on this family rather than inherited.
+    """ Row gauge against deviation gauge, measured on this family rather than inherited.
 
     The state gauge and the deviation gauge must agree wherever the state gauge
     has headroom, and the deviation gauge must keep going where it does not.
@@ -419,7 +417,7 @@ def strong_ratio(n, q):
 
 
 def stage_mixed_amp(ns=range(6, 17, 2), qs=(2, 3)):
-    """ `PATTERN 18` for `relative_strong`: rate first, then amplitude.
+    """ Mixed-sector amplitude for `relative_strong`: rate first, then amplitude.
 
     The rate is `lambda_1` -- the same one as the same-sign sector, because the
     mixed spectrum is the union of the two isospectral same-sign parity blocks
@@ -484,7 +482,7 @@ def stage_mixed_amp_add(ns=range(6, 12), qs=(2, 3)):
 def stage_mixed_gate(ns=(6, 8, 10), qs=(2, 3)):
     """ The candidate set against the EXACT max over all `2^n` valid rows.
 
-    `CONVENTIONS.md` section 11: a reduced route is validated on a non-empty
+    A reduced route is validated on a non-empty
     overlap with the route it replaces, and the reduced route's reach is not
     evidence about its correctness.
     """
@@ -517,13 +515,13 @@ def stage_mixed_gate(ns=(6, 8, 10), qs=(2, 3)):
 def stage_mixed_rate(ns=(6, 7, 8, 9), q=2, T=40):
     """ The per-LAYER decay of both mixed readouts, measured, not assumed.
 
-    `PATTERN 11`: the asymptotic regime has to have appeared before a slope is
+    The asymptotic regime has to have appeared before a slope is
     read.  Two things come out that a per-period reading would hide.  The
     relative readout is a STAIRCASE -- it drops by `lambda_1` on one layer of
     the period and by exactly `1.0` on the other.  The additive readout drops
     by exactly `p - r` on one layer and by `(p - r) cos^2(pi/n)` on the other.
     Both products are `lambda_1` per period, so the two readouts share one rate
-    and split it differently between the half-layers.  `PATTERN`'s local-rate
+    and split it differently between the half-layers.  The local-rate
     diagnostic per LAYER is unusable on either.
     """
     p, r = K.gate_weights(q)
@@ -589,7 +587,7 @@ def depth_to_reach_gates(A, n, q, eps):
 
 
 def stage_slope(amp_rows, add_rows, q=2, eps=1e-2):
-    """ `PATTERN 22-23`: the recorded number is `6.36` layers per site for
+    """ Slope in layers per site: the recorded number is `6.36` layers per site for
     `relative_strong` at `q = 2`, `eps = 1e-2`, over `n = 6, 8, 10`, and it was
     a fit with nothing behind it.  Reproduce it from the amplitude, then say
     what it does over a wider range.
@@ -646,13 +644,12 @@ def stage_slope(amp_rows, add_rows, q=2, eps=1e-2):
                              slope_add_gates_per_site=(Ga1 - Ga0)/(n1 - n0),
                              gates_per_site_lo=Ga0/n0, gates_per_site_hi=Ga1/n1))
     # `slope_asymptote_2lnq_over_lnmu_inf` -- REMOVED.  It was written here
-    # unassserted and with no derivation filed in working_notes.md or
+    # unassserted and with no derivation in
     # theory.tex; the measured layers/site sequence (6.50 -> 5.91 over
     # n=6..16, still falling) does not visibly approach it -- a naive
     # 1/n-linear extrapolation of the same five points lands near 5.4, well
-    # below it.  Flagged in working_notes.md rather than carried
-    # here looking checked.  This is the exact failure PATTERN.md's callers
-    # were warned about: a field added because "the structure is sharp enough
+    # below it.  It is left out rather than carried
+    # here looking checked.  This is a known failure mode: a field added because "the structure is sharp enough
     # to pin as a relation" is not thereby verified.
     return dict(rows=out, rows_additive=outa)
 
@@ -705,7 +702,7 @@ def stage_phase(ns=(7, 8, 9, 10), q=2, T=41):
 
 
 def stage_ablate(ns=(6, 8, 10, 12), qs=(2, 3), T=30):
-    """ `PATTERN 23`: ablate before fitting, one approximation off at a time.
+    """ Ablate before fitting, one approximation off at a time.
 
     The additive-weak form here is `imported relative-weak amplitude` times
     `R(n,q)`.  Two approximations, so two ablations: (i) the imported amplitude
@@ -799,7 +796,7 @@ def main():
             cycle_phase='t0 = 0, the even half-layer first, as in '
                         'ensemble.layers. At even n the other phase reads '
                         'HIGHER -- see stage_phase.'),
-        status='[V] measured / [D] where noted in working_notes.md',
+        status='[V] measured / [D] where noted',
         cost_seconds=round(time.time() - t0, 2),
         stages=out)
     path = os.path.join(HERE, 'reference', 'forms.json')

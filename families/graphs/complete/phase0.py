@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-`PATTERN.md` Phase 0 and Phase 0b for `graphs/complete`.
+Independent gate and deliberate corruptions ("Phase 0" and "Phase 0b") for
+`graphs/complete`.
 
 Phase 0 gates the production route against an INDEPENDENT construction; Phase 0b
 feeds that gate two deliberate corruptions and records the margin by which each
@@ -14,33 +15,29 @@ THE INDEPENDENT CONSTRUCTION IS NOT WRITTEN HERE.  It is
 closed-form edge kernel, no closed-form Haar reference, and it propagates the
 full `q^(4n)` two-copy operator rather than a label vector, so a depth-2
 comparison is a real test of A5/Markovianity rather than a restatement of it
-(`PATTERN.md` section 0.1).  It already ships `edge_averaged(n)` -- the layer
+Its file already ships `edge_averaged(n)` -- the layer
 spec for exactly this family -- so nothing new is written on the oracle side.
 
 THE FIRST CORRUPTION FOR THIS FAMILY IS `uniform_random_matching`.
-`PATTERN.md` Phase 0b names "an edge-averaged mixture over the same edges" as
-the wrong-layer-rule corruption; on `graphs/complete` edge-averaging is the
-RIGHT rule, so that corruption is a no-op here (the same holds on
+The obvious wrong-layer-rule corruption, "an edge-averaged mixture over the
+same edges", is no corruption on `graphs/complete`, where edge-averaging is the
+RIGHT rule (the same holds on
 `graphs/path`).
 The wrong rule on THIS connectivity is `uniform_random_matching`, i.e.
 `perfect_matching`: same `K_n`, same edges, one matching per layer instead of
 one edge.  That is the same-graph-therefore-same-family error the taxonomy
 exists to prevent, in the direction that is live here.
 
-EXEMPTIONS, written down rather than skipped (`PATTERN.md` rule 17):
-  * *Phase 0 is exempt from section 0.6 item 6 (carry the deviation, reproject
-    every step): it compares whole kernels entrywise, so there is no reference
-    row to deviate from and no tail being read.*
+Phase 0 compares whole kernels entrywise, so it has no reference row to deviate
+from and no tail being read, and therefore no deviation gauge or reprojection.
 
-COST, predicted before running (rule 16).  The oracle holds one `q^(4n)`
+COST, predicted before running.  The oracle holds one `q^(4n)`
 float64 operator per label and does `depth * |mixture|` twirls on it:
 `0.5 MB` at `n = 4`, `134 MB` at `n = 6`.  So the oracle comparison runs at
 `n = 4` only -- `16 labels * 6 edges * (1+2+3) depths = 576` twirl-passes over
 0.5 MB -- and `n = 6, 8` are corruption-margin records against the
 already-gated production route.  `stage_predict` states this before anything
-runs and covers EVERY stage, which is the fix for the failure recorded in
-`families/graphs/path/phase0.py` (the prediction modelled one stage and a
-different stage blew the cap).
+runs and covers EVERY stage.
 """
 
 import json
@@ -64,7 +61,7 @@ sys.path.insert(0, os.path.join(_ROOT, 'tests'))
 import test_independent_kernel as oracle                           # noqa: E402
 
 
-#: `PATTERN.md` Phase 0: the tolerance scales with the size of the object.
+#: The tolerance scales with the size of the object.
 TOL_MULTIPLE = 64.0
 
 #: Seconds per (twirl-pass x MB of oracle state).  Taken from the `graphs/path`
@@ -126,7 +123,7 @@ def production_kernel(n, q, sector, depth=1, gatesets=None, transpose=False):
 
     `K[b, a] = K^T(b, a)`; row `b` is the probability vector `R_b`.  The delta
     start and the readout are spelled out rather than hidden, because which
-    index is which is section 0.6 item 1 and getting it wrong is invisible to
+    index is which matters, and getting it wrong is invisible to
     every diagonal readout.
 
     `transpose=True` is CORRUPTION 2 and lives here so the corrupted route
@@ -330,7 +327,7 @@ def stage_teeth(verbose=True):
 def main():
     t0 = time.time()
     plan, est = stage_predict()
-    print('PREDICT (PATTERN.md rule 16) -- oracle cost, every stage:')
+    print('PREDICT -- oracle cost, every stage:')
     for r in plan:
         print(f'  n={r["n"]} q={r["q"]} depths={r["depths"]}: state '
               f'{r["oracle_state_mb"]} MB, {r["oracle_twirls"]} twirl-passes')

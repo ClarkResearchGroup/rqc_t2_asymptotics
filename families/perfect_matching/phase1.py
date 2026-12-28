@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-`PATTERN.md` Phase 1 for `perfect_matching`, weak relative error: a trustworthy
+For `perfect_matching`, weak relative error: a trustworthy
 exact curve, and how far in `n` it reaches.
 
     python -m families.perfect_matching.phase1 floorplateau
@@ -14,8 +14,7 @@ not a formula; it is an exact curve reaching far enough for asymptotic
 behaviour to be visible, gated so that "exact" is a checked property rather
 than a label on the route.
 
-ORDER.  `floorplateau` runs FIRST, before any curve is kept.  `PATTERN.md`
-section 1.1: exact data that has not passed floor-and-plateau is not exact
+ORDER.  `floorplateau` runs FIRST, before any curve is kept.  Exact data that has not passed floor-and-plateau is not exact
 data, and 1.2's slopes will fit, agree, and be wrong on a curve with a
 surviving stationary component.
 """
@@ -38,10 +37,10 @@ OUT = HERE/'reference'/'phase1.json'
 CODE_VERSION = 1
 GENERATED_BY = 'families/perfect_matching/phase1.py'
 
-#: The `eps` levels `PATTERN.md` section 1.1 asks for depth-to-reach at.
+#: The `eps` levels at which depth-to-reach is recorded.
 LEVELS = (1e-1, 1e-2, 1e-3)
 
-#: Weak relative error is the same-sign sector alone (`PATTERN.md` section 0.1).
+#: Weak relative error is the same-sign sector alone.
 SECTOR = 'same'
 
 
@@ -65,8 +64,7 @@ def write(rows, stage):
 def parity_lambda2(n, q, gatesets):
     """ `lambda_2` **within each parity block** of the same-sign kernel.
 
-    The block restriction is not an optimisation -- `PATTERN.md` section A/G1:
-    the same-sign kernel has TWO stationary distributions, one per parity block,
+    The block restriction is not an optimisation -- the same-sign kernel has TWO stationary distributions, one per parity block,
     so the second-largest eigenvalue of the unrestricted kernel is `1` and not
     the gap.  Returns `(lam_even, lam_odd)`.
 
@@ -98,7 +96,7 @@ def crossing_depth(depths, values, level):
     """ The fractional depth at which the curve first drops below `level`.
 
     Fractional, by linear interpolation in `log eps` -- residuals in this
-    project are quoted in LAYERS OF DEPTH (`PATTERN.md` section 2.3), so a
+    project are quoted in LAYERS OF DEPTH, so a
     depth rounded to an integer throws away most of the precision the curve
     has.
     """
@@ -112,7 +110,7 @@ def crossing_depth(depths, values, level):
 
 # ------------------------------------------------------------------ stages
 def stage_floorplateau():
-    """ `PATTERN.md` section 1.1's gate, and its section 0.6 item 6 ablation.
+    """ The floor-and-plateau gate, and the reprojection ablation.
 
     Three routes on the same instance:
 
@@ -176,7 +174,7 @@ def stage_floorplateau():
 def stage_curve():
     """ The exact weak-relative-error curve, all `2^n` rows, `n = 4, 6, 8`.
 
-    Records, per `PATTERN.md` section 1.1 and 2.1: the curve, depth-to-reach
+    Records the curve, depth-to-reach
     each `eps` level, the argmax label WITH ITS TIE COUNT, and -- because it is
     a family theorem rather than a general one -- the diagonal-collapse
     residual, tested rather than assumed.
@@ -193,7 +191,7 @@ def stage_curve():
         weights = np.bitwise_count(np.arange(1 << n, dtype=np.int64))
 
         # TWO collapse residuals, because the difference between them is a trap
-        # I fell into.  The theorem (`PATTERN.md` section 0.2) is an equality
+        # I fell into.  The theorem is an equality
         # between two GLOBAL maxima:  max_{b,a} |u| = max_b |u(b,b)|.  The
         # ROWWISE statement -- that each row's max sits on its own diagonal --
         # is a strictly stronger claim, is not the theorem, and is FALSE here by
@@ -243,7 +241,7 @@ def stage_weightcheck():
     The PM layer is a uniform mixture over ALL matchings of `K_n`, so the
     ensemble is invariant under every site permutation and the row functional
     should depend on `b` only through its Hamming weight.  That is
-    `PATTERN.md` section 1.3's exchangeability, and it is what licenses
+    exchangeability, and it is what licenses
     carrying `n+1` rows instead of `2^n` -- the difference between reaching
     `n = 8` and reaching `n = 10` inside the cap.
 
@@ -284,7 +282,7 @@ def stage_reach():
 
     Uses one representative row per Hamming weight, licensed by
     `stage_weightcheck`, and gates against `stage_curve` on the `n = 8`
-    overlap -- `PATTERN.md` section 1.3: agreement on an empty overlap is not
+    overlap: agreement on an empty overlap is not
     agreement.
     """
     rows = []

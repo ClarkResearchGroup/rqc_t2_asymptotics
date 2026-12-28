@@ -27,8 +27,7 @@ solver, and layer generators get duplicated across modules.  Here the menu is
 
 DEPENDENCY DIRECTION.  `shared/` must not import `families/`.  So this module
 holds the grid and the *dotted module path* of each family, and imports it
-lazily on request; the family module is what supplies the callables
-(`CONVENTIONS.md` section 3).  A family therefore appears here as one row of a
+lazily on request; the family module is what supplies the callables.  A family therefore appears here as one row of a
 table, and adding one is a data change plus a family folder -- never an edit to
 a solver.
 
@@ -172,7 +171,7 @@ ALIASES = {
     'perfect_matching': ('complete', 'uniform_random_matching'),
 }
 
-#: The names a family module must expose, per `CONVENTIONS.md` section 3, plus
+#: The names a family module must expose, plus
 #: `LAYER_RULE`.
 #:
 #: **`LAYER_RULE` is required and has no default.**  A family that has not
@@ -276,8 +275,8 @@ def load(cell, require=REQUIRED):
     The one place `shared/` reaches into `families/`, and it does so lazily and
     by data, so the static dependency direction stays one-way.
 
-    The interface check is not ceremony.  `CONVENTIONS.md` section 3 fixes what
-    a family supplies precisely so the shared layer can be written against a
+    The interface check is not ceremony.  What
+    a family supplies is fixed precisely so the shared layer can be written against a
     contract rather than against whichever family happened to exist first --
     which is how solvers end up with perfect matchings
     baked in.  A family missing `routes()` in particular means no recorded value
@@ -305,7 +304,7 @@ def load(cell, require=REQUIRED):
     missing = [a for a in require if not hasattr(mod, a)]
     if missing:
         raise AttributeError(
-            f'{name} does not supply {missing}, which CONVENTIONS.md section 3 '
+            f'{name} does not supply {missing}, which the family interface '
             f'requires of every family.')
     declared = getattr(mod, 'LAYER_RULE', None)
     if declared is not None and declared != cell[1]:

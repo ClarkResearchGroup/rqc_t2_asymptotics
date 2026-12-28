@@ -4,11 +4,11 @@
 Parallel driver over `(n, seed)` jobs for `graphs/random_regular`
 `additive_strong` max-over-sites campaigns.
 
-Launches each `(n, seed)` job as a SEPARATE OS PROCESS (per
-`optimizations.md`'s F-rr-speed-2: the chain is single-threaded, so a
+Launches each `(n, seed)` job as a SEPARATE OS PROCESS (the chain is
+single-threaded, so a
 process-per-seed parallel map costs zero numerical change and gives close
 to linear speedup on up to 6 concurrent workers), each itself wrapped in
-`timeout 600` (the project's per-run wall cap). Two routes:
+`timeout 600` (a per-run wall cap). Two routes:
 
   - `exact_maxsite`: `exact_addstrong.py --maxsite-job --n <n> --seed <seed>`
     -- writes its OWN file, `results/exact_maxsite/n<n>_seed<seed>.json`

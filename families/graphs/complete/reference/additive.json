@@ -2851,7 +2851,7 @@
     "g_out": 0.044806404095480756,
     "D": 0.6275695174496064,
     "A": "sqrt(n) c * E_pi|u_1| -> sqrt(2(1-q^-2)n/pi)",
-    "C_over_A": "not computable by a licensed route (PATTERN.md C 2.3b, open)"
+    "C_over_A": "not computable by a licensed route (open)"
    },
    "mixed": {
     "r": 2,
@@ -2862,7 +2862,7 @@
     "g_out": 0.044806404095480756,
     "D": 0.6275695174496064,
     "A": "C(n)[lam_e^T - lam_o^T]/lam_e^T, not a constant over any accessible window",
-    "C_over_A": "not computable by a licensed route (PATTERN.md C 2.3b, open)"
+    "C_over_A": "not computable by a licensed route (open)"
    }
   },
   {
@@ -2875,7 +2875,7 @@
     "g_out": 0.03317905416175704,
     "D": 0.9046052846218323,
     "A": "sqrt(n) c * E_pi|u_1| -> sqrt(2(1-q^-2)n/pi)",
-    "C_over_A": "not computable by a licensed route (PATTERN.md C 2.3b, open)"
+    "C_over_A": "not computable by a licensed route (open)"
    },
    "mixed": {
     "r": 2,
@@ -2886,7 +2886,7 @@
     "g_out": 0.03317905416175704,
     "D": 0.9046052846218323,
     "A": "C(n)[lam_e^T - lam_o^T]/lam_e^T, not a constant over any accessible window",
-    "C_over_A": "not computable by a licensed route (PATTERN.md C 2.3b, open)"
+    "C_over_A": "not computable by a licensed route (open)"
    }
   },
   {
@@ -2899,7 +2899,7 @@
     "g_out": 0.017821913658177646,
     "D": 0.9607817256432881,
     "A": "sqrt(n) c * E_pi|u_1| -> sqrt(2(1-q^-2)n/pi)",
-    "C_over_A": "not computable by a licensed route (PATTERN.md C 2.3b, open)"
+    "C_over_A": "not computable by a licensed route (open)"
    },
    "mixed": {
     "r": 2,
@@ -2910,7 +2910,7 @@
     "g_out": 0.017821913658177646,
     "D": 0.9607817256432881,
     "A": "C(n)[lam_e^T - lam_o^T]/lam_e^T, not a constant over any accessible window",
-    "C_over_A": "not computable by a licensed route (PATTERN.md C 2.3b, open)"
+    "C_over_A": "not computable by a licensed route (open)"
    }
   },
   {
@@ -2923,7 +2923,7 @@
     "g_out": 0.00915736714985993,
     "D": 0.9819699639064733,
     "A": "sqrt(n) c * E_pi|u_1| -> sqrt(2(1-q^-2)n/pi)",
-    "C_over_A": "not computable by a licensed route (PATTERN.md C 2.3b, open)"
+    "C_over_A": "not computable by a licensed route (open)"
    },
    "mixed": {
     "r": 2,
@@ -2934,7 +2934,7 @@
     "g_out": 0.00915736714985993,
     "D": 0.9819699639064733,
     "A": "C(n)[lam_e^T - lam_o^T]/lam_e^T, not a constant over any accessible window",
-    "C_over_A": "not computable by a licensed route (PATTERN.md C 2.3b, open)"
+    "C_over_A": "not computable by a licensed route (open)"
    }
   }
  ]

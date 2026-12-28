@@ -36,7 +36,7 @@ STAGES (each under the 600 s cap; run separately):
     big    n = 24 (LPS X^{5,3}, Cayley sym_*): Aut-lumped folded blocks and the
            exact profile.
     prism, rr, star, tree, clique   family-specific reach; see each function.
-    starcw the two test functions of prop:stargap, star/theory_working_notes.tex.
+    starcw the two test functions of prop:stargap, star/derivations.tex.
     tower  the growing-degree Cayley towers: inputs of (E), Perron law at n = 24.
 
 Usage:  python walsh_consequences.py --stage {core,depth,wall,big,prism,rr,star,starcw,tree,clique,tower}

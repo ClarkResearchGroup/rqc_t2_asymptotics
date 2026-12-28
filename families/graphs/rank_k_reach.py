@@ -162,8 +162,8 @@ def stage_deflation(family, n=10, q=2, ks=(60,), verbose=True):
     Without the stationary deflation, roundoff reintroduces the `pi` component
     that `w_0` is orthogonal to exactly, Lanczos returns a Ritz value of `1.0`,
     and `1.0**T = 1.0` -- so the reconstructed `eps_a(T)` FLATTENS TO A CLEAN
-    CONSTANT at large `T` and passes a plateau test.  That is the failure
-    `PATTERN.md` 0.6 item 6 is about, arriving through a different door.
+    CONSTANT at large `T` and passes a plateau test, the same failure an
+    unreprojected deviation propagation has.
     """
     rows = []
     deep = np.array([2000, 5000, 20000])
@@ -395,7 +395,7 @@ def assemble(family):
             'notions are read at.'),
         status='[V]',
         eps_unit='2*TVD (l1 over the whole row, the diamond-norm distance)',
-        depth_unit='layers; one layer is ONE gate on graphs/* (PATTERN.md 0.7), '
+        depth_unit='layers; one layer is ONE gate on graphs/*, '
                    'so T equals the circuit-size variable s and T/n is gates '
                    'per site',
         eps_targets=list(EPS_TARGETS),

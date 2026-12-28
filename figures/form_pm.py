@@ -8,7 +8,7 @@ away from the row it illustrates without the accessor drifting first.
 
     python figures/form_pm.py
 
-THE CONVENTIONS, which are settled and are not each drawing function's choice
+THE CONVENTIONS, which are not each drawing function's choice
 to make.  `figstyle.py` says why for the three that were arrived at by getting
 them wrong first; the rest:
 
@@ -76,8 +76,7 @@ DEPTH_LAB = r'$T$   (layers)'
 #:                   argmax 0 and ties 2 at n = 6, 8, 10, 12, 14, and n = 4 an
 #:                   exception with argmax a weight-2 label and ties 6.
 #:                   NOT off `phase13.json`'s `argmax_h`, which reaches n = 80
-#:                   but is the RELATIVE readout: PATTERN.md sec C 2.1 and
-#:                   `mixed_chain.py`'s label-claim verifier both say a
+#:                   but is the RELATIVE readout: `mixed_chain.py`'s label-claim verifier says a
 #:                   dominant-row claim proved for one functional does not
 #:                   transfer to another, and the two disagree at n = 4 (the
 #:                   relative argmax there ties 1, the additive one ties 6).
@@ -93,7 +92,7 @@ DEPTH_LAB = r'$T$   (layers)'
 #:                   `support_audit.json` add q = 3 at n = 8, 10, 12.
 #:
 #: These two rows are kept SEPARATE even though they now share a range:
-#: PATTERN.md sec C 2.1 forbids one inheriting the other's, and they are
+#: neither inherits the other's range: they are
 #: different claims that happen to have been run to the same size.
 #: The sizes at which each claim is actually checked, as a SET rather than a
 #: ceiling: the strong rows are checked at 4,6,8,10,12,14 and not at 16, so a

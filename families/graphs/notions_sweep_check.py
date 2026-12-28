@@ -42,7 +42,7 @@ NOTIONS = ('anticoncentration', 'relative_weak',
 COLOUR = {'anticoncentration': '#1f77b4', 'relative_weak': '#2ca02c',
           'additive_weak': '#d62728', 'additive_strong': '#9467bd'}
 
-#: Published asymptotic `-ln(lam) * n / g` from `notes/superseded/all_families.tex`, for
+#: Published asymptotic `-ln(lam) * n / g`, for
 #: the reference line. These are LARGE-n values; the finite-n data is not
 #: expected to sit on them, and the panel title reports both so the gap is
 #: visible rather than argued about.

@@ -1633,14 +1633,14 @@
    "resource": "float64 dynamic range of the ANSWER",
    "n_wall": 518,
    "log_range_nats": 709.78,
-   "note": "raises DynamicRangeExceeded; not a memory wall, and not the 2^n x 2^n array PATTERN.md section D names -- half A removes that one"
+   "note": "raises DynamicRangeExceeded; not a memory wall, and not the 2^n x 2^n array -- half A removes that one"
   },
   {
    "q": 3,
    "resource": "float64 dynamic range of the ANSWER",
    "n_wall": 327,
    "log_range_nats": 709.78,
-   "note": "raises DynamicRangeExceeded; not a memory wall, and not the 2^n x 2^n array PATTERN.md section D names -- half A removes that one"
+   "note": "raises DynamicRangeExceeded; not a memory wall, and not the 2^n x 2^n array -- half A removes that one"
   }
  ]
 }

@@ -42,7 +42,7 @@ the missing negative control for the same-sign collapse **and** the first
 non-vacuous confirmation of `lem:palindrome` (2) -- even-`T` collapse checked at
 a rank where it could have failed and did not.
 
-CONVENTIONS.md section 6 tier 3 asks for exactly this ("the deliberately
+Test tier 3 asks for exactly this ("the deliberately
 non-family counterexample ensemble that shows which identities are general and
 which are not"), and it is the one thing the correctness audit named as absent.
 

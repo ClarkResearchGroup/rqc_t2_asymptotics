@@ -3,16 +3,12 @@
 """
 The MIXED sector's dominant eigenvector on `graphs/cycle`, in closed form.
 
-THIS IS THE OBJECT THREE CELLS OF THIS FAMILY WERE STOPPED ON.  `README.md`
-recorded `relative_strong`, `additive_strong` and `measurable_strong` as
-PARTIAL with one sentence in common -- *"what is missing is the mixed sector's
-dominant eigenvector"*.  It is missing no longer, it is EXACT rather than
-asymptotic, and it has no fitted constant.
+It is what `relative_strong`, `additive_strong` and `measurable_strong` need on
+this family.  It is EXACT rather than asymptotic, and it has no fitted constant.
 
-HOW IT WAS GOT, AND WHY THE OLD PROHIBITION DID NOT APPLY.  `working_notes.md`
-records the sector similarity `M K_same M^-1 = K_mixed` with `M = m^(x)n`,
-`m = [[1,-1],[q+1,q-1]]`, verified to `5.9e-16`, and then declines to use it:
-`cond(M) = 2.618^n`, so a NUMERICAL transport of `u_1^same` is worthless by
+HOW IT IS OBTAINED.  The sector similarity is `M K_same M^-1 = K_mixed` with
+`M = m^(x)n`, `m = [[1,-1],[q+1,q-1]]` (verified to `5.9e-16`).  Since
+`cond(M) = 2.618^n`, a NUMERICAL transport of `u_1^same` is worthless by
 `n = 20`.  That objection is about floating point and about nothing else.  Done
 SYMBOLICALLY it is free, because `M` is diagonal-ish on characters:
 
@@ -60,14 +56,14 @@ WHAT IT BUYS, ALL DERIVED, NONE FITTED (`limits()`):
     E_pi[(u_1^mix)^2] -> n^2 / (2 s^2),        s = (q-1)/(q+1)
     c_1(b*)          -> 2 pi^2 q^2 / (q-1)^4 * q^(2n) / n^4
 
-The argmax is DERIVED and not swept (`PATTERN` 14): every coefficient
+The argmax is DERIVED and not swept: every coefficient
 `q^m sin(pi m/n)` is strictly positive for `1 <= m <= n-1`, so `u_1^mix` is
 maximised by maximising every `N_m` at once, and a live label with `k >= 1`
 non-identity sites has `N_m = sum_gaps (g - m + 1)^+ <= n - m`, with equality
 iff `k = 1`.  Ties: `n` labels, ONE orbit, at every `n` and `q`.  The minimum is
 `beta/2 = O(1)` at the all-non-identity label, so `max |u_1|` is the max and not
-the min -- checked, since a signed argmax that is secretly the min is exactly
-the shape `PATTERN` 14 warns about.
+the min -- checked, since a signed argmax that is secretly the min is an easy
+mistake.
 
 The one functional that is NOT closed form is `E_pi|u_1^mix|`, and it is not a
 gap in the method: see `stage_l1` -- it does not converge.
@@ -313,8 +309,8 @@ def apply_function_mixed(u, n, q):
     `11 -> delta_11`.  So on an edge, every pair state but `11` receives the
     SAME value `w0 u(00) + w1 u(01) + w1 u(10)`, and `11` keeps `u(11)`.
 
-    `PATTERN` 5's direction trap, and this family is on record as its worst
-    case: gated against the dense kernel as a whole object in
+    The transposed applier is the direction trap, and this family is on record as
+    its worst case: gated against the dense kernel as a whole object in
     `stage_eigenequation`, never on a diagonal.
     """
     w1 = 1.0/(q*q + 1.0)
@@ -413,7 +409,7 @@ def stage_pointwise(ns=(4, 6, 8, 10, 11), qs=(2, 3, 4), verbose=True):
 
     `lambda_1` is SIMPLE in this sector (unlike the same-sign one, where the
     momentum doublets sit at the top of the other parity block), so the rank-1
-    cut is between eigenspaces and `PATTERN` 16 is satisfied by a gap and not
+    cut is between eigenspaces, closed by a gap and not
     by a hope.  `spectrum.close_multiplet` owns the tolerance; no copy here.
     """
     out = []
@@ -449,15 +445,15 @@ def stage_pointwise(ns=(4, 6, 8, 10, 11), qs=(2, 3, 4), verbose=True):
 
 
 def stage_argmax(ns=(6, 8, 10, 12, 14, 16), qs=(2, 3), verbose=True):
-    """ `PATTERN` 14: the dominant label DERIVED, then gated exhaustively.
+    """ The dominant label DERIVED, then gated exhaustively.
 
     Derivation: all `c_m > 0`, and a live label with `k` non-identity sites has
     `N_m = sum_gaps (g-m+1)^+ <= n-m`, equality iff `k = 1`.  So `b*` is the
     single-zero orbit at EVERY `n` and `q`, not on a swept range, ties `n`
     labels / 1 orbit.  The sweep here is a gate on the derivation, not its
     source -- and it checks the MAX OF |u|, since the minimum `beta/2` is the
-    other candidate and a signed argmax that is secretly the min is the exact
-    failure `PATTERN` 14 is about.
+    other candidate and a signed argmax that is secretly the min is the failure
+    guarded against.
     """
     out = []
     for q in qs:
@@ -479,7 +475,7 @@ def stage_argmax(ns=(6, 8, 10, 12, 14, 16), qs=(2, 3), verbose=True):
             #: `n = 6, q = 2` that is label `47`, not `b_star(6) = 62`.
             #: Asserting the INDEX would have failed on a correct answer;
             #: what is claimed is "exactly one non-identity site", with the
-            #: tie count in the unit `PATTERN` 14 asks for.
+            #: tie count in labels.
             rec['passed'] = bool(rec['zeros_at_argmax'] == 1 and ties == n
                                  and rec['u_max_rel'] < 1e-12
                                  and abs(rec['u_min']/rec['u_min_predicted']
@@ -533,7 +529,7 @@ def stage_moments(ns=(6, 9, 12, 15), qs=(2, 3), verbose=True):
 
 
 def stage_limits(ns=(16, 32, 48, 60), qs=(2, 3, 4, 5), verbose=True):
-    """ `PATTERN` 11 on the two limits that HAVE appeared.
+    """ The two limits that HAVE appeared.
 
     Both approach from below like `1 - O(1/n)` and both are derived, so the
     test is that the ratio moves toward 1 monotonically, not that it is 1.
@@ -563,8 +559,8 @@ def stage_limits(ns=(16, 32, 48, 60), qs=(2, 3, 4, 5), verbose=True):
 def stage_l1(ns=(16, 32, 64, 128, 256, 512), qs=(2, 3), verbose=True):
     """ `E_pi|u_1^mix|` DOES NOT CONVERGE, and that is the result of this stage.
 
-    `PATTERN` 11 says to check the asymptotic regime has appeared before
-    reading anything off it.  Here it has not, and the reason is structural.
+    Check that the asymptotic regime has appeared before reading anything off
+    it.  Here it has not, and the reason is structural.
     `Var(u)` is `Theta(n^2)` but is carried entirely by arcs of length
     `Theta(n)`, i.e. by configurations of probability `q^-n`; the BULK
     fluctuation of `u` comes from identity-runs of length `O(log n)` and is
@@ -606,7 +602,7 @@ def stage_l1(ns=(16, 32, 64, 128, 256, 512), qs=(2, 3), verbose=True):
 
 
 def stage_teeth(verbose=True):
-    """ `PATTERN` 23's ablations, one approximation off at a time.
+    """ Ablations, one approximation off at a time.
 
       (a) `beta = 0`          -- the back-reaction dropped, and IN THIS SECTOR
           THE EIGENVALUE EQUATION DOES NOT CATCH IT.  That is not a weak test,

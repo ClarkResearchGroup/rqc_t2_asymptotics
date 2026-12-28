@@ -56,8 +56,7 @@ ratio `(m,k)`, not only on `n`.
 - `lumped.py`: exact chain reduced by the symmetry `S_k^m`; `(k+1)^m` states for
   `b = 0`, `2k (k+1)^(m-1)` for a single-0 label.
 - `exact_addstrong.py`: dense `2^n` reference, `n <= 20`.
-- `theory.tex`: spectral gap. `theory_working_notes.tex`: symmetry and construction.
-- `optimizations.md`: numerical methods. `working_notes.md`: chronological record.
+- `theory.tex`: spectral gap.
 
 ## Running
 

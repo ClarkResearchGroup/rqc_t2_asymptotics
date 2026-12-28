@@ -3,9 +3,8 @@
 """
 General routes over `2^n`: the rank-`k` Krylov route for the `l1` readout.
 
-`CONVENTIONS.md` section 2 reserves this module for "general routes over 2^n:
-histories, dense eigh, ARPACK + certified bracket", and
-`shared/numerics.py::symmetrise_reversible` names it explicitly as the home for
+This module holds general routes over `2^n` (histories, dense eigh, ARPACK with
+a certified bracket).  `shared/numerics.py::symmetrise_reversible` names it as the home for
 "subspace iteration with Rayleigh--Ritz in the stationary inner product --
 never forming the symmetrised matrix".  Both of those routes are here.
 
@@ -65,8 +64,8 @@ import numpy as np
 
 #: Krylov dimension used by the demo drivers.  Not a default on any function
 #: here: `k` is the whole accuracy knob, so it is a REQUIRED argument and a
-#: caller states it (`CONVENTIONS.md`, "a required argument is better than a
-#: default and is not a check").
+#: caller states it (a required argument is better than a
+#: default).
 SUGGESTED_K = 40
 
 
@@ -900,7 +899,7 @@ def exact_l1_curve(matvec, pi, b, tmax, stop=0.0):
     this repo is gated against on the overlap.
 
     The reprojection `w -= w.sum()*pi` is an exact no-op in exact arithmetic and
-    is not one in floating point (`PATTERN.md` 0.6 item 6); deleting it gives a
+    is not one in floating point; deleting it gives a
     curve that flattens to a clean constant and passes a plateau test.
     """
     pi = np.asarray(pi, float)

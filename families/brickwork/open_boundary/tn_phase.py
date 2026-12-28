@@ -15,11 +15,10 @@ WHAT IS NEW HERE RELATIVE TO `phase1.py`, in one line each:
   * `n` goes to 128 rather than 12, and the cost is LINEAR in `n` rather than
     `4^n` -- the whole all-label route's reach is one point of this sweep.
   * `eps` goes to `1e-8` rather than `1e-5`, because the deviation gauge moves
-    the floor off `2^n eps_mach`.  `phase1.py`'s written-down exemption from
-    `PATTERN.md` 0.6 item 6 is discharged here rather than carried further.
-  * the paper's `f(n, q, eps)` is checked against the data -- the open question
-    in `theory_working_notes.tex` asking whether the paper's semi-empirical
-    `f` has been checked against this data.
+    the floor off `2^n eps_mach`.  `phase1.py`'s exemption from carrying the
+    deviation and reprojecting every step does not apply here.
+  * the paper's `f(n, q, eps)` is checked against the data -- i.e. whether the paper's semi-empirical
+    `f` agrees with this data.
 
 WHAT IS NOT NEW, AND MUST NOT BE READ AS NEW.  This route reports `eps_diag` at
 ONE label.  It is `relative_weak` only under the diagonal collapse and the

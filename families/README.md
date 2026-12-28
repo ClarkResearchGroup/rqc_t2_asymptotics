@@ -75,15 +75,13 @@ rules.
 |---|---|
 | `README.md` | definition, results, assumptions, how to run |
 | `theory.tex` | the statement of results, with derivations and accuracy checks |
-| `theory_working_notes.tex` | longer derivations, structural facts, open questions |
-| `working_notes.md` | working record, including dead ends |
-| `optimizations.md` | what the code does to be fast, and why it works |
+| `derivations.tex` | longer derivations, structural facts, open questions (`graphs/star` and `graphs/hypercube` only) |
 | `ensemble.py` and other `.py` | the family's code |
 | `reference/` | stored values that the documents and tests use |
 | `results/` | raw run outputs; not in git |
 
 Not every folder has every file, and `perfect_matching` keeps its documents in
-`docs/`. Where the working notes and `theory.tex` differ, `theory.tex` is
+`docs/`. Where `derivations.tex` and `theory.tex` differ, `theory.tex` is
 current.
 
 `results/` folders hold raw outputs that are not in git, so a script that reads
@@ -92,6 +90,3 @@ them needs the producing script run first. The values the documents use are in
 `results/exact_weekend_2026-10-16/`, which is tracked. `brickwork/exact_results/`
 holds tracked exact data as well.
 
-Comments in the code cite `PATTERN.md`, `CONVENTIONS.md`, `ORDERING.md` and similar
-files. These are process documents, kept unmaintained in
-[`notes/process/`](../notes/process/).

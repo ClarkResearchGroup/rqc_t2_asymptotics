@@ -16,15 +16,14 @@ does four things and they are deliberately separate:
      sizes where the leader claim can still be tested rather than assumed.
   3. `paper_model` -- `f(n, q, eps) = alpha (ln n - ln eps) + beta` with the
      closed forms of Belkin, Allen, Clark (arXiv:2510.23726),
-     eq. `brickwork_alpha` / `brickwork_beta`.  The open chain's
-     `theory_working_notes.tex` asks, among its open questions, whether *"the
-     paper's semi-empirical f ... has [been] checked against this data"*; this
+     eq. `brickwork_alpha` / `brickwork_beta`.  An open question was whether
+     the paper's semi-empirical f agrees with this data; this
      is the function that checks it.
   4. `rtol_agreement` -- the accuracy statement at sizes with no dense
      reference.  A truncated route that reports a number without reporting how
      it moves when the truncation is tightened has not said what it knows.
 
-DEPTHS ARE IN LAYERS EVERYWHERE, as in `curves.py`.  `PATTERN.md` section 0.7's
+DEPTHS ARE IN LAYERS EVERYWHERE, as in `curves.py`.  The
 gates-per-layer factor is `(n-1)/2` open and `n/2` periodic and is applied by
 the caller.
 
@@ -342,8 +341,8 @@ def competitor_labels(n, ens=None, max_walls=2):
 
     **Declared reach: `n <= ~110` at `max_walls = 2`**, where the weight-2 part
     alone (`n(n-1)/2`) reaches the ceiling; past that it RAISES rather than
-    quietly returning a subset, per `CONVENTIONS.md` section 6's "validity is a
-    code state".  **Cost, so nobody discovers it by waiting:** the set is
+    quietly returning a subset, since validity is a
+    code state.  **Cost, so nobody discovers it by waiting:** the set is
     `O(n^2)` curves, so at `n = 32` it is ~530 curves and a few minutes, and at
     `n = 64` it is ~2100 curves and well over an hour.  It is affordable at the
     bottom of the range this route reaches and not at the top -- it does NOT

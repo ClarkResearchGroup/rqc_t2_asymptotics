@@ -53,8 +53,6 @@ depth" (arXiv:2011.12277). The spectral gap `6/(5n)` agrees with Brown and Viola
 ## Files
 
 - `theory.tex`: the formulas, their derivations and their accuracy.
-- `theory_working_notes.tex`, `working_notes.md`: longer derivations and the research log.
-- `optimizations.md`: how the exact computations are made fast.
 - `ensemble.py`: definition of the layer.
 - `chains.py`: the exact reduced chains. `gate.py`, `phase0.py`: their checks
   against the full `2^n` and independent computations.

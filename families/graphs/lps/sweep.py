@@ -4,7 +4,7 @@
 Sweep query labels `b` over Aut(X^{5,3})-orbits with large stabiliser, testing
 whether highly symmetric labels dominate additive_strong / relative_weak.
 
-Owned by this script only; does not import or modify `lumped.py`, `orbits.py`
+Does not modify `lumped.py`, `orbits.py`
 or `autgroup.py` -- it imports from them.  Writes one JSON per (b, sector) to
 `results/sweep_b<hex>_<sector>.json`, plus `results/sweep_summary.json`.
 

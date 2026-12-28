@@ -1,5 +1,5 @@
 """
-`graphs/complete`'s MIXED-sector dominant eigenspace (`PATTERN.md` 2.5b), tied
+`graphs/complete`'s MIXED-sector dominant eigenspace, tied
 down where each claim can fail.
 
 Five claims, each here because it has a specific way of being wrong that
@@ -12,7 +12,7 @@ nothing else in the repo would catch:
    `2^n` kernel -- the only object that can catch it.
 
 2. **The form is pointwise right down to the extremal live shell**, `|a| = n-2`
-   -- which is `PATTERN.md` 2.5b's done-when and the criterion an `L2` or
+   -- which is the pass condition, and the criterion an `L2` or
    bulk-only check cannot supply.
 
 3. **The continuum tilt `1/(1-y)` is NOT good enough** -- a negative test.  It
@@ -28,10 +28,10 @@ nothing else in the repo would catch:
 5. **Nothing may be read off the individual eigenvectors** -- a negative test
    with teeth.  A `1e-13` perturbation moves each mode's mass at the trap by
    `O(1)` while the projector's diagonal there does not move.  The available
-   error is exactly the one `PATTERN.md` 0.3 warns about: quoting a per-mode
+   error is exactly that: quoting a per-mode
    number from a degenerate space.
 
-`CONVENTIONS.md` section 6: tier 1 (exact oracle at small `n`) and tier 3
+Test tiers: tier 1 (exact oracle at small `n`) and tier 3
 (negative tests).  `n <= 8` for the dense gate, `n <= 128` on the `O(n)` chain;
 the file runs in about a second.
 """
@@ -154,7 +154,7 @@ def test_per_mode_numbers_are_basis_dependent_but_the_projector_is_not():
     re-solve: each mode's `L2(pi)` mass at the trap shell moves by `O(1)`,
     while the projector's diagonal there does not move at all.  Anything quoted
     per mode out of this cluster is a property of the solver's arbitrary
-    choice (`PATTERN.md` 0.3)."""
+    choice."""
     # n = 64 (q = 2), where the pair's splitting is at the float64 floor
     # (3e-16) and a 1e-13 perturbation rotates the plane freely.  At n = 24 the
     # splitting is 5.4e-6 and the SAME test passes trivially -- the masses move

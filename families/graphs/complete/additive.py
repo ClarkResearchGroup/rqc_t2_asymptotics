@@ -1,33 +1,28 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-`PATTERN.md` section C for `graphs/complete`: `additive_weak` and
-`additive_strong`, and by `prop:meas` at `k = 2` the two `measurable_*` notions
-with them.
+`additive_weak` and `additive_strong` for `graphs/complete`, and by `prop:meas`
+at `k = 2` the two `measurable_*` notions with them.
 
 THE UNIT, FIRST, BECAUSE IT IS WHERE THIS NOTION IS MOST OFTEN GOT WRONG.
 Every number in this file is `eps_a = 2 max_b TVD_b`, the diamond-norm
-distance, NOT the TVD.  `perfect_matching` recorded a TVD under
-`notion='additive_weak'` and was short by ~1.2 layers at small `n` for weeks.
-`readouts.definition_gate` already gates this family's `eps_a` against
-`shared.notions.row_functionals` on the dense `2^n` route (worst 3.9e-15,
-`n = 6, 8`, both sectors), so the convention here is the project's and not
-mine.  `PATTERN.md` section 0.7's `Err` is the OTHER one -- `Err = max_b TVD`,
-half of this -- and the factor reaches a reported number.
+distance, NOT the TVD.  `readouts.definition_gate` gates this family's `eps_a`
+against `shared.notions.row_functionals` on the dense `2^n` route (worst
+3.9e-15, `n = 6, 8`, both sectors).  The other normalisation,
+`Err = max_b TVD`, is half of this.
 
-WHAT IS NEW HERE AND WHAT IS INHERITED.
+WHAT IS COMPUTED HERE AND WHAT IS INHERITED.
 
   inherited, gated elsewhere: the kernel (`phase0.py`), the lumped route
   (`gate.py`), `lambda_1` per parity block (`spectral.py`), the closed-form
-  dominant eigenvector `u_1` (`eigenvector.py`, `PATTERN.md` 2.5b), the
+  dominant eigenvector `u_1` (`eigenvector.py`), the
   `chi^2` bridge and the `eps_r`/`eps_a` definition gate (`readouts.py`).
 
-  new: the ADDITIVE argmax as its own claim (2.1-2.2), the additive
-  amplitude by floor-and-plateau (Phase 1), and the amplitude DERIVED from
-  `u_1` by the route section C 2.3-2.5 actually specifies (2.5/2.7).
+  computed here: the ADDITIVE argmax as its own claim, the additive
+  amplitude by floor-and-plateau, and the amplitude DERIVED from `u_1`.
 
 THE DERIVATION, IN FOUR LINES, BECAUSE IT IS THE POINT OF THE FILE.
-Section C's rank-`r` estimate is `eps_a = 2 lambda_1^T max_b ||(sum_{i<=r}
+The rank-`r` estimate is `eps_a = 2 lambda_1^T max_b ||(sum_{i<=r}
 u_i(b) u_i)^+||_{L1(pi)}`.  At `r = 1` the bracket is a SCALAR times a fixed
 vector, and `<pi, u_1> = 0` forces `||u_1^+||_{L1(pi)} = ||u_1^-||_{L1(pi)} =
 (1/2) E_pi|u_1|`, so
@@ -42,18 +37,18 @@ so `E_pi|u_1| -> sqrt(2/pi)` and
 
     eps_a(T)  ->  sqrt( 2 (1 - q^-2) n / pi ) * lambda_1(n)^T             [D]
 
-Three levels, introduced ONE AT A TIME (rule 1) and each checked against the
+Three levels, introduced ONE AT A TIME and each checked against the
 exact curve before the next: (i) rank-1 truncation with the exact numerical
 `u_1`; (ii) the closed-form `u_1`; (iii) the Gaussian limit.  The erf closure
-of section C Phase 1 is then an ABLATION rather than an input -- it is a third
-approximation (section C 2.8) and this route does not use it.
+is then an ABLATION rather than an input -- it is a third approximation and
+this route does not use it.
 
-WHY THE SIGN RULE IS ABSENT.  Section 0.4's free check ("an estimate above the
-truth is a bug") is NOT available on an `l1` readout: there is no expansion of
-`||w_T||_1` as a non-negative spectral sum.  Section C 2.3b asks for `C/A` in
-its place and `C` is not obtainable by any route this project licenses -- that
-is a named open hole in `PATTERN.md`, not a detail, and `stage_conditioning`
-reports what can be reported instead.
+WHY THE SIGN RULE IS ABSENT.  The free check "an estimate above the truth is a
+bug" is NOT available on an `l1` readout: there is no expansion of
+`||w_T||_1` as a non-negative spectral sum.  The ratio `C/A` of the truncation
+remainder to the amplitude would be needed in its place, and `C` is not
+computed by any route here; `stage_conditioning` reports what can be reported
+instead.
 """
 
 import json
@@ -92,14 +87,14 @@ def tvd_rows(n, q, sector, tmax):
     `eps_r < 1e-5` and pads the rest of the grid with that row's last value;
     for a max over rows that is safe at the depths where every row is still
     live and WRONG afterwards, because a frozen row overtakes a live one.  It
-    is what would produce a spurious `h = n/4 + 1` additive argmax
-    (`working_notes.md`): at the mixed-sector depth where
+    is what would produce a spurious `h = n/4 + 1` additive argmax:
+    at the mixed-sector depth where
     `eps_r = 1e-2` -- which is `T ~ n^2` there, far past where the light rows
     had stopped -- the padded table reported `h = 6, 7, 9, 11, 13, 17` where
     the truth is `h = n-1` by a factor of `5.3e3` to `2.5e4`.
 
     Every row here is propagated to the same `tmax` in the deviation gauge with
-    the reprojection (`PATTERN.md` 0.6 item 6), so the max is over live rows at
+    the reprojection, so the max is over live rows at
     every depth on the grid.
     """
     V = np.zeros((n + 1, tmax))
@@ -140,9 +135,9 @@ def log_pi_label(n, h, q, sector):
     return float(lp[i] - Z), float(lp.max() - Z)
 
 
-# ------------------------------------------------- 2.1-2.2 the additive argmax
+# ------------------------------------------------- the additive argmax
 def stage_argmax(ns, q=2, verbose=True):
-    """ `PATTERN.md` section C 2.1-2.2: the additive argmax **in its own
+    """ The additive argmax **in its own
     right**, with tie counts and `pi(argmax)/pi_max`.
 
     THE TIE COUNT'S UNIT IS QUERY WEIGHTS, and both units are reported.  There
@@ -153,7 +148,7 @@ def stage_argmax(ns, q=2, verbose=True):
     is not pedantry: a route that picks a representative from a symmetry orbit
     is picking, not measuring.
 
-    `pi(argmax)/pi_max` is section 0.6 item 6's coordinate, and here it says
+    `pi(argmax)/pi_max` is reported because here it says
     something the label alone does not: in the same-sign sector the additive
     argmax sits at the TOP of the reference measure (ratio 1), while in the
     mixed sector it sits at `~(q^2-1)^(1-n)`, exponentially deep in the tail --
@@ -247,7 +242,7 @@ def additive_amplitude(n, q, sector='same', h=0, windows=((1e-4, 1e-1),
                                                           (1e-9, 1e-6))):
     """ `B(n)` = the plateau of `eps_a(T)/lambda_1^T` for one query row.
 
-    `PATTERN.md` 1.1: exact data is data that has passed floor-and-plateau.
+    Exact data is data that has passed floor-and-plateau.
     Two windows on purpose -- the shallow one is the deliverable's band and
     sits inside this family's elbow (`D(1) = O(1/n)`, so the handover depth is
     `~2.2x` the depth-to-reach-1e-3); the deep one is what the form is worth.
@@ -297,7 +292,7 @@ def stage_plateau(ns, qs=(2, 3), verbose=True):
             # The gate is `1e-4`; the FINDING is the trend under it, which is
             # the elbow closing -- 2.3e-5 at n=16 down to 3.8e-8 at n=128 at
             # q=2.  A window that has not flattened is not exact data
-            # (`PATTERN.md` 1.1), and the shallow window is reported beside it
+            # (the shallow window is reported beside it
             # precisely because it has NOT flattened: it is the deliverable's
             # band and it sits inside this family's elbow.
             assert w[1e-6]['spread'] < 1e-4, \
@@ -335,11 +330,11 @@ def stage_derived(ns, qs=(2, 3), verbose=True):
     Level (i) rank-1 truncation with the EXACT numerical `u_1`; level (ii) the
     closed-form `u_1`; level (iii) the Gaussian limit `E_pi|u_1| -> sqrt(2/pi)`
     and `max_b|u_1| -> sqrt(n) c`.  Level (iv) is the erf CLOSURE, carried here
-    only as the ablation section C 2.8 asks for -- it is not on the derivation
+    only  as an ablation -- it is not on the derivation
     path.
 
     Residuals are quoted in LAYERS, the deliverable's currency:
-    `ln(B_hat/B) / ln(1/lambda_1)`.  Section 0.4's sign check is unavailable on
+    `ln(B_hat/B) / ln(1/lambda_1)`.  The sign check is unavailable on
     this readout and is deliberately not run.
     """
     out = []
@@ -364,7 +359,7 @@ def stage_derived(ns, qs=(2, 3), verbose=True):
             # `A = max_b u_1(b)^2` on the diagonal.  So the closure replaces
             # `E_pi|u_1|` by `sqrt(2/pi)` and changes nothing else.  Carried
             # with the EXACT `max_b|u_1|` so that it isolates exactly that one
-            # substitution (section C 2.8: the closure is a third
+            # substitution (the closure is a third
             # approximation, and this is it, alone).
             levels['erf_closure'] = umax*np.sqrt(2/np.pi)
             g = np.log(1.0/lam)
@@ -523,8 +518,8 @@ def stage_mixed_conditioning(cases=((32, 2), (64, 2), (32, 5), (64, 5)),
 def stage_mixed(ns, qs=(2, 3), verbose=True):
     """ `additive_strong` = the max over sectors, and the mixed sector is it.
 
-    THE FINDING IS THAT THE SHAPE IS NOT `amplitude x lambda^T`.  Mixed is
-    `PATTERN.md` 0.3's third case here: `lambda_1(mixed) = lambda_1(same,even)`
+    THE FINDING IS THAT THE SHAPE IS NOT `amplitude x lambda^T`.  Mixed has
+    `lambda_1(mixed) = lambda_1(same,even)`
     and `lambda_2(mixed) = lambda_1(same,odd)` exactly, so the cluster's inner
     splitting IS the parity-block splitting, `Theta(q^-n)` -- `7.2e-4` at
     `n = 16`, `3.1e-8` at `32`, `7.8e-13` at `48`, float64 noise by `64`.  The
@@ -535,7 +530,7 @@ def stage_mixed(ns, qs=(2, 3), verbose=True):
         eps_a^mixed(T)  =  lambda_1(n)^T * b(n) * (T - T_0(n))
 
     over every accessible depth (`T << 1/delta = Theta(q^n)`).  That is exactly
-    the shape `PATTERN.md` 2.3 names for an unresolved cluster,
+    the shape of an unresolved cluster,
     `lambda^T (delta + c eps T)`, and its local-rate signature
     `rho(T) = lambda (1 + 1/(T - T_0))` is checked here as an INDEPENDENT
     identity rather than as a fit: it is a one-line prediction with no freedom
@@ -710,11 +705,11 @@ def stage_strong_max(ns, q=2, verbose=True):
     return out
 
 
-# ------------------------------------------------ section C 2.3b, as far as it goes
+# ------------------------------------------------ the ratio C/A, as far as it goes
 def stage_conditioning(ns, q=2, verbose=True):
-    """ Section C 2.3b asks for `C/A` beside every number this notion
-    produces, and `C` is NOT OBTAINABLE by a route this project licenses --
-    that is a named open hole in `PATTERN.md`, not a detail
+    """ The quantity wanted beside every number this notion produces is `C/A`,
+    and `C`, the truncation remainder, is not computed by any route here; no
+    proxy is substituted.  So: report `A`, report the rank `r` and the
     to substitute a proxy for.  So: report `A`, report the rank `r` and the
     `g_out(r)` that justifies it, and say plainly what is missing.
 
@@ -737,7 +732,7 @@ def stage_conditioning(ns, q=2, verbose=True):
                              g_out=g_out_same, D=float(D_same),
                              A='sqrt(n) c * E_pi|u_1| -> sqrt(2(1-q^-2)n/pi)',
                              C_over_A='not computable by a licensed route '
-                                      '(PATTERN.md C 2.3b, open)'),
+                                      '(open)'),
                    mixed=dict(r=2, lambda_1=lam_e, lambda_2=lam_o,
                               g_in=float(lam_e - lam_o)/lam_e,
                               lambda_next=below, g_out=g_out_mixed,
@@ -745,7 +740,7 @@ def stage_conditioning(ns, q=2, verbose=True):
                               A='C(n)[lam_e^T - lam_o^T]/lam_e^T, not a '
                                 'constant over any accessible window',
                               C_over_A='not computable by a licensed route '
-                                       '(PATTERN.md C 2.3b, open)'))
+                                       '(open)'))
         out.append(rec)
         if verbose:
             print(f'  n={n:>4}: same r=1 g_out={g_out_same:.5f} D={D_same:.4f}'
@@ -759,15 +754,10 @@ def main():
     here = os.path.dirname(os.path.abspath(__file__))
     os.makedirs(os.path.join(here, 'reference'), exist_ok=True)
     path = os.path.join(here, 'reference', 'additive.json')
-    # PREDICT (rule 16), derived from the stage list rather than written by
-    # hand (Phase 0's "enumerate the stages, then cost each one").  The unit is
-    # a sparse matvec on an (h+1)(n-h+1)-state orbit chain, ~5 nnz per state.
-    # THE RATE IS RE-MEASURED ON THIS FAMILY AND ON THIS LOOP (Phase 0: do not
-    # transplant a cost constant).  The first version of this line carried
-    # 3e6 state-depths/s from a dense-matvec loop and predicted 99 s against a
-    # measured 10.1 s -- 9.8x high, which `shared.budget` calls a defect in the
-    # cost model and which is reported rather than quietly corrected.  The
-    # measured rate for THIS loop is ~3e7/s.
+    # PREDICT, derived from the stage list rather than written by hand.  The
+    # unit is a sparse matvec on an (h+1)(n-h+1)-state orbit chain, ~5 nnz per
+    # state.  The rate is measured on this family and this loop (~3e7
+    # state-depths/s); do not transplant a cost constant.
     def rows_cost(ns_, mult):
         return sum(mult*n*sum((h + 1)*(n - h + 1) for h in range(n + 1))
                    for n in ns_)
@@ -796,7 +786,7 @@ def main():
     try:
         print('\n2.1-2.2 -- the ADDITIVE argmax, its own claim, both sectors')
         res['argmax'] = stage_argmax(ARG)
-        print('\n   the same table at q = 3 (rule 21: vary q before adding '
+        print('\n   the same table at q = 3 (vary q before adding '
               'digits -- a dominant-label claim checked at one q is a claim '
               'about that q)')
         res['argmax_q3'] = stage_argmax(ARG3, q=3)

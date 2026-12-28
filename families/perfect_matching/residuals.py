@@ -3,8 +3,7 @@
 """
 Depth residuals AT TWO TARGETS, with their sign, and the handover depth between.
 
-TWO WRITEUP CONVENTIONS, BOTH DECIDED AFTER `docs/theory/theory.tex` WAS WRITTEN, AND THIS
-IS THE FILE THAT SUPPLIES THE NUMBERS FOR THEM.
+Two writeup conventions, for which this file supplies the numbers.
 
 **1. A one-signed residual belongs with the formula, not in an error bar.**  An
 error bar says "could be either way".  A residual measured negative at every
@@ -14,7 +13,7 @@ the depth residual `T_formula - T_exact` is NEGATIVE, so the formula reaches any
 target sooner than the truth and **under-reports the depth a design needs.**  A
 reader who trusts it stops the circuit early and certifies a design that is not
 one.  (First stated on `graphs/complete`; the same sign holds here, and the
-mechanism is section 0.4's: on a quadratic readout no truncation can exceed the
+mechanism is that on a quadratic readout no truncation can exceed the
 truth, so the estimated error curve sits BELOW the exact one and crosses `eps`
 EARLIER.  `anticon.py::stage_ladder` already asserts that direction rung by
 rung; this file quotes what it costs.)
@@ -32,15 +31,15 @@ the same row.
 band, one above the handover depth.**  Quoting only the in-band number blames
 the fits for the elbow; quoting only the deep number advertises an accuracy
 nobody can use.  The gap between them IS the elbow, reported rather than
-argued about.  Targets used here: `eps = 1e-2` (the middle of `PATTERN.md`
-1.1's `[1e-3, 1e-1]` band) and `eps = 1e-8`.
+argued about.  Targets used here: `eps = 1e-2` (the middle of the
+ `[1e-3, 1e-1]` band) and `eps = 1e-8`.
 
 `stage_handover` is what makes the second target legitimate rather than
 arbitrary: it measures the depth at which a rank-1 model is within 1% of the
-exact curve, DIRECTLY FROM THE CURVE.  That is deliberate.  The section 0.3
+exact curve, DIRECTLY FROM THE CURVE.  That is deliberate.  The
 formula `ln(R_1/eta)/ln(lambda_1/lambda_2)` needs `R_1 = sum_{i>1} c_i / c_1`,
 and `c_1` here is the squared eigenvector component at `k = 0`, the extreme
-tail of `pi` -- exactly the pointwise amplitude that section 0.3 says an
+tail of `pi` -- exactly the pointwise amplitude that an
 `L2`-accurate eigenvector cannot certify.  Measured from the eigensolve it
 comes out at `1e13` (`n=128`) and `1e22` (`n=200`), where the accessible
 precision at the tail component is a few digits.  The curve does not have that
@@ -76,7 +75,7 @@ GENERATED_BY = 'families/perfect_matching/residuals.py'
 AFFINE_C, AFFINE_D = 2.159056, -4.0911
 #: The derived amplitude of the same row, with nothing fitted.
 GAMMA2 = 2.159339733
-#: In band (PATTERN.md 1.1 asks for `[1e-3, 1e-1]`) and above the handover.
+#: In the `[1e-3, 1e-1]` band and above the handover.
 TARGETS = (1e-2, 1e-8)
 
 
@@ -178,13 +177,13 @@ def stage_handover(sizes=(64, 128, 256, 512, 1024), q=2, eta=0.01):
     """ The depth above which a rank-1 model is within `eta` of exact.
 
     Reported so the deep target can be stated as "above the handover" rather
-    than as "large depth" -- `PATTERN.md` section 0.3 is explicit that an
+    than as "large depth" -- an
     unquantified "large depth" is how a fit gets taken inside the elbow.
 
     The rank-1 model is fitted at the far end of the curve (the last depth
     above the ratio gauge's `1e-13` floor) and then walked BACKWARDS, so the
     handover is where the model stops working rather than where the fit was
-    made.  `PATTERN.md` section 0.6 item 6: the floor is quoted with the
+    made.  The floor is quoted with the
     plateau, never alone.
     """
     tok = cap.predict('residuals.handover: 5 sizes to n=1024', 35.0,

@@ -269,28 +269,28 @@
  },
  "graphs/hypercube": {
   "anticoncentration": {
-   "basis": "The lower bound on the depth is proved (prop:hcperron). The upper bound assumes that the leading mode alone sets the depth at the all-zero label, which is not proved. Exact data n <= 32. theory_working_notes.tex, sec:hcperron.",
+   "basis": "The lower bound on the depth is proved (prop:hcperron). The upper bound assumes that the leading mode alone sets the depth at the all-zero label, which is not proved. Exact data n <= 32. derivations.tex, sec:hcperron.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 0.8333333333333334,
    "kind": "poly",
-   "provenance": "families/graphs/hypercube/theory_working_notes.tex, sec:hcperron, prop:hcperron: c_1(0)/n -> 3/4",
-   "remark": "Finite-size correction (formal): R_m = n(1-lambda_1) = 6/5 - (12/25)/m + O(m^-2) with m = log2 n adds (ln 2/3) p = 0.231 p gates per site, where p is the amplitude exponent; exact data at reachable n lie above the form (families/graphs/hypercube/theory_working_notes.tex, sec:hcperron).",
+   "provenance": "families/graphs/hypercube/derivations.tex, sec:hcperron, prop:hcperron: c_1(0)/n -> 3/4",
+   "remark": "Finite-size correction (formal): R_m = n(1-lambda_1) = 6/5 - (12/25)/m + O(m^-2) with m = log2 n adds (ln 2/3) p = 0.231 p gates per site, where p is the amplitude exponent; exact data at reachable n lie above the form (families/graphs/hypercube/derivations.tex, sec:hcperron).",
    "status": "derived"
   },
   "r": 1.2,
   "r_exact": "6/5",
   "spectral_gap": {
-   "basis": "n(1-lambda_1) -> 6/5 from both sides: theory/gap_lower_bound.tex, thm:glsharp; theory_working_notes.tex, prop:hclimit.",
+   "basis": "n(1-lambda_1) -> 6/5 from both sides: theory/gap_lower_bound.tex, thm:glsharp; derivations.tex, prop:hclimit.",
    "status": "proved"
   },
   "spectral_gap_native": "1{-}\\lambda_1=\\tfrac1n\\big(\\tfrac65-\\tfrac{12}{25\\log_2 n}+O(\\log^{-2}n)\\big)",
   "spectral_gap_unit": "per layer",
   "strong_additive": {
-   "basis": "The constant 1.282 comes from a mean-field estimate and is not tested at reachable n (exact data n <= 32). Proved: the coefficient is at least 0.979. theory_working_notes.tex, sec:hctunnel and thm:hcsandwich.",
+   "basis": "The constant 1.282 comes from a mean-field estimate and is not tested at reachable n (exact data n <= 32). Proved: the coefficient is at least 0.979. derivations.tex, sec:hctunnel and thm:hcsandwich.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 1.282,
    "kind": "given",
-   "provenance": "families/graphs/hypercube/theory_working_notes.tex, sec:hctunnel: (1 + p_b + q)/r = 1.5382/1.2; theory/gap_lower_bound.tex, sec:glsweep",
+   "provenance": "families/graphs/hypercube/derivations.tex, sec:hctunnel: (1 + p_b + q)/r = 1.5382/1.2; theory/gap_lower_bound.tex, sec:glsweep",
    "remark": "Exact dense results at n = 32 reach depth 445.26 (eps = 1e-3) and 668.93 (eps = 1e-6). Transporting the complete-graph form (1.25 ln n) predicts 424.5 and 646.6. The finite-size accounting is in sec:hctunnel.",
    "status": "estimate",
    "unsure": "Large-n form at fixed eps, for depths well below the tunnelling time between the even and odd sectors. The constant 1.282 = (1 + p_b + q)/r, with r = 6/5, p_b = 0.5307 and q = 0.0076 (not the local dimension), rests on a mean-field estimate and is not tested at reachable n."
@@ -310,7 +310,7 @@
    "form": "n",
    "gates_per_site_leading_coeff": 1.1552453009332422,
    "kind": "expo",
-   "provenance": "theory/gap_lower_bound.tex, cor:glstrongrel: T ln(1/lambda_1) = n ln 4 - ln(3n) + ln theta(n) + ln(1/eps), theta -> 1; families/graphs/hypercube/theory_working_notes.tex, sec:hcperron",
+   "provenance": "theory/gap_lower_bound.tex, cor:glstrongrel: T ln(1/lambda_1) = n ln 4 - ln(3n) + ln theta(n) + ln(1/eps), theta -> 1; families/graphs/hypercube/derivations.tex, sec:hcperron",
    "remark": "Finite-size correction (formal): 1.155 n + 0.462 n/log2 n + ..., from R_m = 6/5 - (12/25)/m.",
    "status": "proved"
   },
@@ -319,8 +319,8 @@
    "form": "ln n",
    "gates_per_site_leading_coeff": 0.4166666666666667,
    "kind": "poly",
-   "provenance": "families/graphs/hypercube/theory_working_notes.tex, sec:hcperron, prop:hcperron: amplitude/sqrt(n) -> sqrt(3/(2 pi)) = 0.691",
-   "remark": "Finite-size correction (formal): R_m = n(1-lambda_1) = 6/5 - (12/25)/m + O(m^-2) with m = log2 n adds (ln 2/3) p = 0.231 p gates per site, where p is the amplitude exponent; exact data at reachable n lie above the form (families/graphs/hypercube/theory_working_notes.tex, sec:hcperron).",
+   "provenance": "families/graphs/hypercube/derivations.tex, sec:hcperron, prop:hcperron: amplitude/sqrt(n) -> sqrt(3/(2 pi)) = 0.691",
+   "remark": "Finite-size correction (formal): R_m = n(1-lambda_1) = 6/5 - (12/25)/m + O(m^-2) with m = log2 n adds (ln 2/3) p = 0.231 p gates per site, where p is the amplitude exponent; exact data at reachable n lie above the form (families/graphs/hypercube/derivations.tex, sec:hcperron).",
    "status": "derived"
   },
   "weak_measurable": {
@@ -329,7 +329,7 @@
    "gates_per_site_leading_coeff": 0.4166666666666667,
    "kind": "poly",
    "provenance": "same leading term as weak additive",
-   "remark": "Finite-size correction (formal): R_m = n(1-lambda_1) = 6/5 - (12/25)/m + O(m^-2) with m = log2 n adds (ln 2/3) p = 0.231 p gates per site, where p is the amplitude exponent; exact data at reachable n lie above the form (families/graphs/hypercube/theory_working_notes.tex, sec:hcperron).",
+   "remark": "Finite-size correction (formal): R_m = n(1-lambda_1) = 6/5 - (12/25)/m + O(m^-2) with m = log2 n adds (ln 2/3) p = 0.231 p gates per site, where p is the amplitude exponent; exact data at reachable n lie above the form (families/graphs/hypercube/derivations.tex, sec:hcperron).",
    "status": "derived"
   },
   "weak_relative": {
@@ -337,8 +337,8 @@
    "form": "ln n",
    "gates_per_site_leading_coeff": 0.8333333333333334,
    "kind": "poly",
-   "provenance": "families/graphs/hypercube/theory_working_notes.tex, sec:hcperron: the worst label is the all-zero one at n = 8, 16, 32, with the anticoncentration amplitude",
-   "remark": "Finite-size correction (formal): R_m = n(1-lambda_1) = 6/5 - (12/25)/m + O(m^-2) with m = log2 n adds (ln 2/3) p = 0.231 p gates per site, where p is the amplitude exponent; exact data at reachable n lie above the form (families/graphs/hypercube/theory_working_notes.tex, sec:hcperron).",
+   "provenance": "families/graphs/hypercube/derivations.tex, sec:hcperron: the worst label is the all-zero one at n = 8, 16, 32, with the anticoncentration amplitude",
+   "remark": "Finite-size correction (formal): R_m = n(1-lambda_1) = 6/5 - (12/25)/m + O(m^-2) with m = log2 n adds (ln 2/3) p = 0.231 p gates per site, where p is the amplitude exponent; exact data at reachable n lie above the form (families/graphs/hypercube/derivations.tex, sec:hcperron).",
    "status": "derived"
   }
  },
@@ -420,7 +420,7 @@
   "r": 0.75,
   "r_exact": "3/4",
   "spectral_gap": {
-   "basis": "theory_working_notes.tex, prop:stargap.",
+   "basis": "derivations.tex, prop:stargap.",
    "status": "proved"
   },
   "spectral_gap_native": "1{-}\\lambda_1=\\tfrac{3}{4n}",
@@ -444,7 +444,7 @@
    "status": "numerical"
   },
   "strong_relative": {
-   "basis": "Initial deviation 4^n/3 decaying at the gap rate. The amplitude of the slowest mode is not separated from finite-size corrections; exact depths (n <= 40) rise towards the formula, reaching 0.92 of it. theory_working_notes.tex.",
+   "basis": "Initial deviation 4^n/3 decaying at the gap rate. The amplitude of the slowest mode is not separated from finite-size corrections; exact depths (n <= 40) rise towards the formula, reaching 0.92 of it. derivations.tex.",
    "form": "n",
    "gates_per_site_leading_coeff": 1.8483924814931874,
    "kind": "expo",

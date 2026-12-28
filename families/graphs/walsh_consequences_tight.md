@@ -3,10 +3,11 @@
 `theory/gap_lower_bound.tex` rewrites the one-layer label kernel `K` in the basis
 of subset-parity (Walsh) functions. There its non-unit block `W_T` is
 non-negative, so `lambda_1` is a Perron root and can be bounded from both sides.
-This note records what that gives for the families in this folder, and the Cayley
-towers. Numbers come from `walsh_consequences.py`. `R = n(1-lambda_1)`, `q = 2`
-unless stated. **[D]** proved; *exact*: float64 on the exact operator, no fit;
-*formal*: order by order; *numerical*: stable but unproved.
+This note records what that gives for the families in this folder, including the
+Cayley towers (the symmetric-group families `sym_*` in `cayley/`). Numbers come
+from `walsh_consequences.py`. `R = n(1-lambda_1)`, `q = 2` unless stated.
+**[D]** proved; *exact*: float64 on the exact operator, no fit; *formal*: order
+by order; *numerical*: stable but unproved.
 
 All 77 small-`n` cases agree with the theorems (48 against the dense kernel, 29
 through the Walsh blocks alone), as do the larger runs.

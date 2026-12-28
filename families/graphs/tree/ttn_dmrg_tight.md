@@ -2,6 +2,8 @@
 
 Code `ttn_dmrg.py`, test `tests/test_tree_ttn_dmrg.py`.
 
+mu_n = (n−1)(1−λ1). A1(v) = f1(b_v) E_pi|f1| is the prefactor of the slowest mode f1 (normalised to E_pi f1² = 1) at the query label b_v, which is non-identity only at site v. TTN = tree tensor network; chi = bond dimension.
+
 **Method.** H = sum_e (I − D^{1/2} K_e D^{−1/2}), E1 = mu_n. The slow mode is swap-symmetric, giving one isometry per height and a symmetric (S) or root-antisymmetric (A) root tensor; both ground states are exact in every basis. Levels are updated by two-site problems on a root-to-leaf spine, with E_pi|f1| ≈ 2 E_pi[max(−f1,0)] by Monte Carlo (s.e. 0.2%).
 
 **Validation.** At n=7,15, E1 and ln A1 match ED to 1e-13 and 3e-7. At q=2, n=31, f1(b_root) matches the reference to 1e-6. At q=3, n=31, the reference leaf value 10.589 is the S+A pair amplitude, not S-only (10.392).
@@ -44,4 +46,6 @@ ln A1 comes from exponentially small tails of psi's norm (psi(b_v)^2 is 5e-7, 5e
 
 The n=31 values are from chi=8 (psi-only readout there was 0.7 off); they agree with chi=16 and the trusted values within the theta Monte Carlo error (±0.007), and m_n matches `mn_exact` to 1e-4.
 
-**n ≥ 63 fails at a precision floor, not truncation.** (⊗Tq) multiplies psi's absolute error (≥1e-12 from Lanczos) by up to sigma_max(Tq)^n (9e4 at q=2, n=63) against a Q scale in psi units of Zc ≈ 3e-7, 1e-11, 1e-14 (q=2,3,4); the marginals come out negative and theta, m_n are nonsense. The native Q-gauge DMRG (`gauge='Q'`, non-Hermitian) sidesteps this conversion but is still experimental: exact at n=7, accurate to 1e-4 at n=15 (chi=16), yet already drifting to spurious Galerkin eigenvalues (E=0.612 or 0.0055) at n=31 under both right-only and left+right density matrices. Suspected cause: S=∅ and S=V are not exactly in the upper-environment basis. Reaching n ≥ 63 needs a working Q-gauge solver (see `ttn_qgauge_tight.md`).
+**n ≥ 63 fails at a precision floor, not truncation.** (⊗Tq) multiplies psi's absolute error (≥1e-12 from Lanczos) by up to sigma_max(Tq)^n (9e4 at q=2, n=63) against a Q scale in psi units of Zc ≈ 3e-7, 1e-11, 1e-14 (q=2,3,4); the marginals come out negative and theta, m_n are nonsense. The native Q-gauge DMRG (`gauge='Q'`, non-Hermitian) sidesteps this conversion but is still experimental: exact at n=7, accurate to 1e-4 at n=15 (chi=16), yet already drifting to spurious Galerkin eigenvalues (E=0.612 or 0.0055) at n=31 under both right-only and left+right density matrices. Suspected cause: S=∅ and S=V are not exactly in the upper-environment basis.
+
+A separate native Q-gauge solver (`ttn_qsolve.py`) puts both states in the basis exactly and works to n = 31 (there, at q=2, Q(root∉S) and m_n match the exact values to 1e-4). It also fails at n = 63: E1 converges, but the readouts are wrong. They are ratios between two regions of subset space whose weights differ by about q^−n, below double precision in any single product gauge (a rescaling of Q by one factor per site).

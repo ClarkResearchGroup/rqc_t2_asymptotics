@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-`PATTERN.md` Phase 0 and Phase 0b for `graphs/star`.
+Validation gates for `graphs/star` (Phase 0 and Phase 0b).
 
 Phase 0 gates the production route against an INDEPENDENT construction
 (`tests/test_independent_kernel.py`, which propagates the full `q^(4n)`
@@ -10,23 +10,17 @@ reference with production).  Phase 0b feeds that gate deliberate corruptions and
 records the margin by which each is caught, on the full kernel and on the
 diagonal alone.
 
-PHASE 0b's NAMED CORRUPTION IS INERT ON THIS FAMILY TOO, AND FOR A NEW REASON.
-The document says to feed the gate "the wrong layer rule -- an edge-averaged
-mixture over the same edges".  Edge-averaging IS this family's rule, so that is
-a no-op.  `graphs/path` reported the same defect and substituted
-`alternating_disjoint` on the same connectivity (its `brickwork` sibling).  That
-substitution is **not available here**: the star has matching number 1, so
-`alternating_disjoint` on a star is a single deterministic gate, and
-`families/README.md`'s grid has no such family.  The live confusion for a star is
-instead the **sweep** -- all `n-1` spokes applied as a sequential product in one
-layer, `n-1` gates per layer instead of 1 -- which is exactly the
-gates-per-layer hazard of `PATTERN.md` section 0.7 in the shape this
-connectivity makes available.  That is corruption (a) below.
+The usual Phase 0b corruption, an edge-averaged mixture over the same edges, is
+a no-op here because edge-averaging IS this family's rule, and the star has
+matching number 1, so `alternating_disjoint` is a single deterministic gate.
+The live confusion for a star is instead the sweep -- all `n-1` spokes applied
+as a sequential product in one layer, `n-1` gates per layer instead of 1 (a
+gates-per-layer error).  That is corruption (a) below.
 
-EXEMPTIONS, written down rather than skipped (`PATTERN.md` section 0.8 rule 5):
+EXEMPTIONS:
 
-  * *Phase 0 is exempt from section 0.6 item 6 (carry the deviation, reproject
-    every step): it compares whole kernels entrywise, so there is no reference
+  * *Phase 0 is exempt from the rule to carry the deviation and reproject
+    every step: it compares whole kernels entrywise, so there is no reference
     row to deviate from and no tail being read.*
 
 Run: python families/graphs/star/phase0.py
@@ -92,9 +86,8 @@ def dense_kernel(n, q, sector, depth, gatesets=None, transpose_applier=False,
 
 # --------------------------------------------------------------- the stages
 def stage_predict(n_gate, depths, sectors, q=2):
-    """ `PATTERN.md` Phase 0: estimate the cost before running anything, and
-    cover EVERY stage -- `graphs/path` blew the cap by predicting only the
-    stage it was thinking about. """
+    """ Estimate the cost before running anything, and
+    cover EVERY stage . """
     lines = []
     total = 0.0
     L = 1 << n_gate

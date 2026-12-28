@@ -21,8 +21,7 @@ for the relations.
     measurable_strong     = additive_strong, at k=2 only
 
 NINE NOTIONS.  Five base notions, four of them carrying a weak and a strong
-version.  `theory/convergence_notions.tex` section 2.1 and `CONVENTIONS.md`
-section 5
+version.  `theory/convergence_notions.tex` section 2.1
 fixes these identifiers.
 
 THIS MODULE NEVER BUILDS A KERNEL.  It takes `K` and `H` and returns numbers.
@@ -70,7 +69,7 @@ layer-kernel construction and the depth loop are all removed to other modules;
 the support mask is chosen by the caller's declared reference kind;
 `assert_haar_structure`, `assert_haar_reference`, `assert_support_gap`,
 `assert_max_not_pinned_to_tolerance` and the structural-zero check are new; and
-the identifiers follow `CONVENTIONS.md` section 5.
+the identifiers are the ones listed above.
 """
 
 import numpy as np
@@ -97,13 +96,12 @@ TIE_TOL = 1e-12
 #: entry.  `_support_mask` applies it only when the caller declares
 #: `reference='traced'`; a `closed_form` reference gets the exact test `H > 0`.
 #:
-#: WHY IT IS NOT THE DEFAULT ANY MORE, and this is a live bug that was found
-#: rather than reasoned about.  `PATTERN.md` section 0.6 item 2 prescribes a
-#: relative test **because a reference row computed from traces places its exact
+#: WHY IT IS NOT THE DEFAULT.  A
+#: relative test is right only when **a reference row is computed from traces, which places its exact
 #: zeros at +/-1e-17** -- a bare `> 0` on such a row manufactured
-#: `eps_r = 1.078` on an ensemble whose true value is exactly 0.  The same
-#: paragraph says, of the other case, "closed-form references have exact zeros
-#: and are safe".  Taking the rule off the wrong half of that paragraph is what
+#: `eps_r = 1.078` on an ensemble whose true value is exactly 0.  Closed-form
+#: references have exact zeros
+#: and are safe.  Applying the relative test to them is what
 #: produced three fake results for the star family: at n=40 the mask kept **363 of 414**
 #: same-parity orbits, the leader label moved, a same-sign collapse appeared to
 #: break at n~52, and a published claim appeared to be refuted -- with nothing
@@ -135,7 +133,7 @@ PINNED_MARGIN = 100.0
 #: The smallest positive float64 a reference entry can carry.  A CLOSED-FORM
 #: reference is masked with `H > 0` -- no tolerance anywhere -- but its own
 #: nonzero values underflow to exactly `0.0` past some size, and those labels
-#: are then dropped by the same `H > 0`.  `PATTERN.md` 0.6 item 2 calls this a
+#: are then dropped by the same `H > 0`.  This is a
 #: THIRD branch: correct provenance, expired test.  This constant is what
 #: `assert_max_not_pinned_to_tolerance` compares against on the closed-form
 #: branch, and its whole value is that it is NOT `SUPPORT_TOL` -- a guard
@@ -322,7 +320,7 @@ def assert_haar_reference(H, n, q, sector, tol=1e-12, reference=None):
                 f'non-zero here -- so this reference does NOT have exact '
                 f'zeros and the `H > 0` support test would admit its roundoff. '
                 f'It looks traced. Declare reference="traced" and take the '
-                f'relative test (PATTERN.md 0.6 item 2), or find out why a '
+                f'relative test, or find out why a '
                 f'closed form has fuzzy zeros.')
     d = float(np.abs(np.asarray(H, float) - want).max())
     if d > tol:
@@ -424,7 +422,7 @@ def _support_mask(H, reference):
             f'Pass reference="traced" if H was computed from traces -- its '
             f'zeros are at 1e-17 and those entries are ROUNDOFF, which the '
             f'exact test would admit (a spurious eps_r = 1.078 in an earlier implementation). '
-            f'These are the two halves of PATTERN.md 0.6 item 2 and this '
+            f'These are the two halves of one trap and this '
             f'project has now been wrong in both directions.')
     raise ValueError(
         f'reference={reference!r}: say which kind of Haar reference you hold, '
@@ -509,8 +507,8 @@ def assert_max_not_pinned_to_tolerance(pi_ratio, what, tol=SUPPORT_TOL,
 
     `tol=UNDERFLOW_FLOOR`, the CLOSED-FORM branch -- **this is the live one.**
     That branch masks with `H > 0`, which has no tolerance in it, so a winner
-    deep in the tail is expected physics (`PATTERN.md` 0.3: "the worst label is
-    by construction in the tail of `pi`") and asserting against `SUPPORT_TOL`
+    deep in the tail is expected physics (the worst label is
+    by construction in the tail of `pi`) and asserting against `SUPPORT_TOL`
     there would refuse the correct answer.  What is NOT expected physics is a
     winner sitting on the *double range*: past the size where the closed form's
     own small values underflow, `H > 0` silently drops them, and the max is
@@ -537,7 +535,7 @@ def assert_max_not_pinned_to_tolerance(pi_ratio, what, tol=SUPPORT_TOL,
     WHAT IT CANNOT FIRE ON, either way: a row whose max is `0` (`pi_ratio` is
     filtered on `value > 0` by the caller), and any reference whose argmax is
     simply deep in the tail without being near a representability limit -- that
-    is `PATTERN.md` 0.3's expected case and refusing it would be the bug.
+    is the expected case and refusing it would be the bug.
     """
     r = float(np.min(np.abs(np.asarray(pi_ratio, float))))
     if 0.0 < r <= margin*tol:
@@ -1073,7 +1071,7 @@ def _measurable_from_additive(value):
 
     The certifying SDP takes ~9 minutes and therefore breaks this project's
     120s cap; it is inherited as a recorded external certification and is not
-    re-run here (`CONVENTIONS.md` section 4).
+    re-run here.
     """
     return value
 
@@ -1188,7 +1186,7 @@ def notions_at_depth(kernels, n, q, haar=None, period_kernels=None,
         # the diagnostic that caught the star family's three fake results, and
         # it is reported on every max in this module so that complying with the
         # rule costs a family nothing.  It is REPORTED, never asserted on, for the
-        # closed-form reference: PATTERN.md 0.3 says the worst label is by
+        # closed-form reference: the worst label is by
         # construction in the tail of `pi`, so a small value here is expected
         # physics and only a value PINNED TO A TOLERANCE is a symptom.
         out[f'pi_at_arg_additive_{s}'] = float(

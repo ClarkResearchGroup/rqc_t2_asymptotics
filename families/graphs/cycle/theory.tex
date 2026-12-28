@@ -192,11 +192,25 @@ attains the maximum at every $n\ge6$.
 
 Each formula comes from an expansion in small $\varepsilon$ or large $n$ along
 one order of limits; that it holds along other paths is an assumption. The
-derivations of the spectrum, both dominant eigenvectors and the amplitudes are in
-\texttt{theory\_working\_notes.tex} and \texttt{working\_notes.md}, and in the
+derivations of both dominant eigenvectors and the amplitudes are in the
 headers of \texttt{eigenvector.py}, \texttt{mixed\_eigenvector.py},
-\texttt{additive.py} and \texttt{relative\_strong.py}. The fixed-$\varepsilon$
-strong additive form is derived here.
+\texttt{additive.py} and \texttt{relative\_strong.py}. The spectrum and the
+fixed-$\varepsilon$ strong additive form are derived here.
+
+\subsection{The spectrum}
+
+In the same-sign sector, on the characters $\chi_A(a)=(-1)^{|A\cap a|}$ an edge gate leaves $\chi_A$
+unchanged if $A$ contains both ends or neither, and otherwise maps it to $c$
+times the sum of the two characters with both ends in, or out. Call a bond where
+membership in $A$ changes a \emph{domain wall}: the number $k$ of walls is even,
+and walls hop one bond with weight $c$ or annihilate in pairs, so the kernel is
+block triangular in $k$. A parity block, $s=+1$ even and $s=-1$ odd, is spanned
+by $\chi_A$ with $0\notin A$, and a hop that flips site $0$ carries a factor
+$s$. Each diagonal block is $k$ hard-core particles hopping on the ring, that
+is, free fermions whose momenta obey $e^{ipn}=-s$ (the sign includes
+$(-1)^{k-1}$ for carrying a fermion around). The eigenvalues are
+$1-\sum_{p\in W}(1-2c\cos p)/n$ over momentum sets $W$ of even size, and the
+largest non-unit one is \eqref{eq:rate}.
 
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
 

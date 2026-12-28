@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Amplitude forms for graphs/hypercube (PATTERN 18-21, 25): the exact spectral
+Amplitude forms for graphs/hypercube: the exact spectral
 amplitude A(n) in eps(T) ~ A lambda_1^T at the label of each table row, the
 K_n-analogue ("mean-field") prediction for it, their ratio, and the finite-n
 accuracy of T_pred = ln(A_pred/eps)/ln(1/lambda_1) against exact T_reach.
 
-Q_m, n = 2^m, edge_averaged (1 layer = 1 gate), q = 2.  Readouts as in
-pattern_walk_tight.md: L1 = sum_a|w_T(a)| (= 2 TVD), rel = max_a|w_T|/pi,
+Q_m, n = 2^m, edge_averaged (1 layer = 1 gate), q = 2.  Readouts:
+L1 = sum_a|w_T(a)| (= 2 TVD), rel = max_a|w_T|/pi,
 diag = |w_T(b)|/pi(b).
 
 ROWS AND LABELS
@@ -21,11 +21,11 @@ ROUTES (every number written carries one)
   'exact_lumped_spectral'  eigenpairs of the pi-symmetrised Aut(Q_m)-lumped
         (b = 0) or Stab(v)-lumped (single-zero) chain: dense eigh (N <= 4500) or
         Lanczos (n = 32, tol 1e-12), residuals recorded.  Amplitudes are read
-        off the eigenvectors AT THE LABEL (PATTERN 18), never fitted to a curve.
+        off the eigenvectors AT THE LABEL, never fitted to a curve.
   'kn_weight_chain'  the K_n chain at the SAME n: same sector lumped by weight
         (b = 0 is S_n-fixed), mixed sector lumped by (a_v, weight of the rest).
         Its top same-sector mode is also the V_w Rayleigh optimum on Q_m
-        (thm:gbweight), so it is "the weight mode" of PATTERN 19 with the
+        (thm:gbweight), so it is "the weight mode" with the
         K_n tilt included.
   'affine_weight_mode'  f = |a| - E|a| (the V_1 trial), c(0) = (E|a|)^2/Var|a|.
   'similarity'  the mixed single-zero spectral weight of a same-sector mode,
@@ -38,7 +38,7 @@ ROUTES (every number written carries one)
   Exact curves (T_reach) are READ from results/exact_dense/*.json (n <= 16),
   results/lumped_aut_n32.json and results/lumped_stab_n*_mixed.json.
 
-STAGES (each run separately, each well under the 120 s cap; n = 32 ~ 40-70 s):
+STAGES (each run separately, n = 32 ~ 40-70 s):
   --stage same  --n N --parity P   same-sector top modes, b = 0 amplitudes, K_n
                                    overlap expansion, Corr(|a|, f_1)
   --stage kn                       K_n chains at n = 4..1024 (same b = 0, mixed)
@@ -194,7 +194,7 @@ def label_readouts(F, lam, Pi, b, idx):
 
 
 def spectral_curves(F, lam, Pi, b, idx, T):
-    """ Rank-|idx| curves with the MEMBERS' eigenvalues (PATTERN 17). """
+    """ Rank-|idx| curves with the MEMBERS' eigenvalues. """
     fb = F[b, idx]
     D = F[:, idx] * fb[None, :] * Pi[:, None]
     lam = np.asarray(lam)[idx]
@@ -408,7 +408,7 @@ def stage_same(n, parity):
                n_gap=float(n * (1 - ev[0])), E_weight=Ew, Var_weight=Vw,
                corr_weight_f1=rho, corr2_weight_f1=rho * rho,
                route='exact_lumped_spectral (Aut-invariant sector; class top only '
-                     'conditionally at n=32, F-hc-13)')
+                     'conditionally at n=32)')
     # K_n weight modes at the same n, same parity
     ks, Mk, Pk = kn_same_weight_chain(n, parity)
     evk, Fk, _, _ = sym_eig(Mk, Pk)
@@ -661,7 +661,7 @@ def stage_reach():
     A32 = th / (n * pib)
     lam32 = O['same']['32']['even']['lam'][0]
     mixed['32'] = dict(
-        status='CONDITIONAL: class tops Aut-invariant (F-hc-13); mixed top pair = '
+        status='CONDITIONAL: class tops Aut-invariant; mixed top pair = '
                '{even top, odd top} by prop:mixedparity; amplitude only, no exact mixed curve at n=32',
         theta=th, parts=parts, A_cluster=A32,
         A_Kn_closed=(1 / (n * pib)) * (1 - KN_KAPPA / n),
@@ -678,7 +678,7 @@ def stage_reach():
         'rescaled by (lambda_1^Q/lambda_1^K)^T) and on lambda_1^Q(32) = Aut-invariant even top. '
         'UNTESTED where it matters: the n=8,16 depth agreement (+1.5%, -1.4%) is an amplitude '
         'ratio 0.86, 1.21 at the crossing, and K_n is not in its tunnelling regime there '
-        '(stage tunnel, F-hc-37). Expected direction of the error: exact T ABOVE this.')
+        '(stage tunnel). Expected direction of the error: exact T ABOVE this.')
     # theta(n) from the same route at n <= 16 (Aut tops) for comparison
     for nn in (8, 16):
         th2 = 0.0
@@ -748,7 +748,7 @@ def stage_tunnel():
         out['q'][str(n)] = r
     lq = O['same']['32']['even']['lam'][0] - O['same']['32']['odd']['lam'][0]
     out['q']['32'] = dict(splitting=lq, splitting_x_2n=lq * 2.0 ** 32,
-                          status='CONDITIONAL: Aut-invariant tops = class tops (F-hc-13); '
+                          status='CONDITIONAL: Aut-invariant tops = class tops; '
                                  'mixed pair = {even, odd} tops (prop:mixedparity)')
     ns = ('8', '16', '32')
     out['split_ratio_Q_over_K'] = {n: out['q'][n]['splitting'] / out['kn'][n]['splitting'] for n in ns}
@@ -774,7 +774,7 @@ def stage_tunnel():
         est[str(e)] = dict(T_Kn_transport=t0, T_est_range=[t_lo, t_hi],
                            shift_gates=[t_lo - t0, t_hi - t0])
     out['n32_estimate'] = dict(
-        status='APPROXIMATE, CONDITIONAL: F-hc-13 (splitting from Aut tops); member-A ratio Q/K at '
+        status='APPROXIMATE, CONDITIONAL: class tops = Aut tops (splitting from Aut tops); member-A ratio Q/K at '
                'n=32 assumed within the n=8,16 member ratios and sqrt(theta_Q/theta_K)(32); '
                'linear regime (dT ~ 3e-5, checked on K_n: b_formula = measured to 1e-3); '
                'Q and K_n share T0. Q curve ~ R x (K_n curve on Q rate).',
@@ -789,7 +789,7 @@ def stage_tunnel():
 
 # ------------------------------------------------------------------ table draft
 DRAFT = os.path.join(_HERE, 'reference', 'table_entry_draft.json')
-SEC = 'families/graphs/hypercube/theory_working_notes.tex sec:hcamp'
+SEC = 'families/graphs/hypercube/derivations.tex sec:hcamp'
 
 
 def stage_draft():
@@ -814,11 +814,11 @@ def stage_draft():
         '32, 64; exact). The n = 8, 16 depth agreement of the K_n curve on Q_m\'s rate (+1.5%%, -1.4%%) '
         'is an amplitude ratio Q/K at the crossing of %.2f, %.2f (exact): below 1 then above 1, not agreement. '
         'The only n = 32 handle points the other way: pair splitting Q/K = %.2f, %.2f, %.2f (n = 8, 16, '
-        '32; n = 32 conditional on F-hc-13), and splitting x 2^n has local exponent %.2f on Q_m against '
+        '32; n = 32 conditional on class tops = Aut tops), and splitting x 2^n has local exponent %.2f on Q_m against '
         '%.2f on K_n (derived 3/2, which is what makes b ~ sqrt n) over n = 16 -> 32. In the linear '
         'regime b = splitting x member L1 amplitude / lambda (K_n n = 32: %.3f against measured %.3f), '
         'so b_Q/b_K(32) ~ %.2f-%.2f and exact T(1e-3) at n = 32 is expected %.0f-%.0f gates ABOVE the '
-        '%.1f transport prediction (approximate, conditional: F-hc-13, member-amplitude ratio, shared '
+        '%.1f transport prediction (approximate, conditional: class tops = Aut tops, member-amplitude ratio, shared '
         'T_0). If Q_m\'s exponent persisted the coefficient would be ~(3/2 + %.2f)/1.2 = %.2f: one '
         'doubling, NOT a claim. Downgrade to partial if hc_p32 lands >= 15 gates above %.1f. No n = 32 '
         'mixed curve here (Stab chain ~46 GB). The next Stab-visible modes approach the pair: '
@@ -856,13 +856,13 @@ def stage_draft():
     theta = {n: mx[n]['theta'] for n in ('8', '16', '32')}
     gaps = {n: dict(even=O['same'][n]['even']['n_gap'], odd=O['same'][n]['odd']['n_gap'])
             for n in ('4', '8', '16', '32')}
-    common_r = ('r = 6/5 is [GUARD] (theory_working_notes.tex sec:hcdeficit): only '
+    common_r = ('r = 6/5 is [GUARD] (derivations.tex sec:hcdeficit): only '
                 'n(1-lambda_1) < 6/5 is [D], so p/r with r = 6/5 is a LOWER bound on the '
                 'coefficient of the spectral depth formula given the amplitude power (on T_reach '
                 'itself only for the diag rows, prop:hcposlb), with equality iff the GUARD holds; '
                 'exact n(1-lambda_1) = 0.869, 0.789, 0.984, 1.059 at n = 4..32.')
     unsure = {
-        'spectral_gap': common_r + ' MERGE BLOCKER (F-hc-38): generate_table.py render_gap_cell '
+        'spectral_gap': common_r + ' MERGE BLOCKER: generate_table.py render_gap_cell '
                         'ignores UNSURE and build_data_json skips spectral_gap, so this reason would '
                         'be dropped and the cell would print 1.20 with no star. Do not merge the '
                         'hypercube column until the gap cell is starred and the reason reaches '
@@ -872,7 +872,7 @@ def stage_draft():
                        'plus a measured trend only: c_1(0)/n = %.3f, %.3f, %.3f, %.3f (n = 4..32, exact '
                        'lumped spectral); ratio to K_n at the same n %.3f, %.3f (n = 16, 32), '
                        'no approach to 1 visible. Pointwise at the extremal label, so the L2 '
-                       'overlap does not certify it (PATTERN 18).' % (
+                       'overlap does not certify it.' % (
                            amp['4']['c1'] / 4, amp['8']['c1'] / 8, amp['16']['c1'] / 16,
                            amp['32']['c1'] / 32, amp['16']['c1_over_Kn_same_n'],
                            amp['32']['c1_over_Kn_same_n']),
@@ -887,8 +887,8 @@ def stage_draft():
         'strong_additive': common_r + tunnel_txt,
         'strong_relative':
             common_r + ' Amplitude A = [(4^n-1)/(3n)] theta(n) is [D] (prop:hcsim, exact given the '
-                       'class tops are Aut-invariant: verified n = 8, 16; conditional at n = 32, '
-                       'F-hc-13); base 4 needs theta = e^{-o(n)}: theta = %.3f, %.3f, %.3f '
+                       'class tops are Aut-invariant: verified n = 8, 16; conditional at n = 32); '
+                       'base 4 needs theta = e^{-o(n)}: theta = %.3f, %.3f, %.3f '
                        '(n = 8, 16 exact; 32 conditional). Given that, coefficient >= ln4/(6/5) is [D] '
                        '(positivity, A6 + A1\'\'), = iff the GUARD.' % (
                            theta['8'], theta['16'], theta['32']),
@@ -950,7 +950,7 @@ def stage_draft():
                         status='bound [D] (prop:hcbounds(a)); limit 6/5 [GUARD]',
                         measured_n_times_gap=gaps,
                         measured_note='exact class tops n <= 16; n = 32 = Aut-invariant top '
-                                      '(class top only conditionally, F-hc-13)'),
+                                      '(class top only conditionally)'),
         DATA=data, UNSURE=unsure,
         preview={m: dict(gates_per_site_leading_coeff=v, form=f) for m, (v, f) in lead.items()},
         amplitudes_exact=amp, theta_strong_relative=theta,
@@ -970,7 +970,7 @@ def stage_draft():
                 strong_additive_T_Kn_curve_on_Qm_rate=mx['32']['strong_additive_T_pred_Kn_curve_on_Qm_rate'],
                 strong_additive_expected_direction='exact ABOVE the K_n-transport value',
                 strong_additive_T_estimate=e32)),
-        merge_blocker='F-hc-38: generate_table.py drops UNSURE for spectral_gap (no star, no '
+        merge_blocker='generate_table.py drops UNSURE for spectral_gap (no star, no '
                       'table_data.json reason); fix there before merging this column.')
     os.makedirs(os.path.dirname(DRAFT), exist_ok=True)
     with open(DRAFT, 'w') as f:

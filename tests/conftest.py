@@ -6,7 +6,7 @@ GREENFIELD, NOT A PORT.  The earlier implementation had tests but no harness: it
 its own `q`, tolerances and label generators, and slow paths are gated by ad-hoc
 environment variables.  This file exists so we do not reproduce that.
 
-Per `CONVENTIONS.md` Section 6 this carries, from the first test:
+This carries, from the first test:
   - `q` and tolerance fixtures in ONE place;
   - a seeded RNG, so a failure is reproducible;
   - cache isolation, so a test never reads a value another test wrote;

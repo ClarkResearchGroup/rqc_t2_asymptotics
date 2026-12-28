@@ -5,22 +5,21 @@ ALL NINE NOTIONS, BOTH SECTORS, for `graphs/star` -- the piece `phase1.py`
 leaves out.
 
 `phase1.py` runs the same-sign sector only, which is the whole of
-`relative_weak` by definition (`PATTERN.md` 0.1) and covers four of the nine.
+`relative_weak` by definition and covers four of the nine.
 The other five need the mixed sector: `relative_strong` and `additive_strong`
 are maxima over both sectors, `measurable_strong` follows from `additive_strong`
-at `k = 2`, and the two spectral gaps are one computation (`PATTERN.md` A G2).
+at `k = 2`, and the two spectral gaps are one computation.
 Nothing here is an approximation.
 
 WHAT THIS FILE ADDS THAT IS NOT BOOKKEEPING -- one result and one declaration.
 
-**`relative_strong` does not hit `PATTERN.md` section D's memory wall on this
-family, and the reason is the automorphism group.**  Section D says the mixed
-half of that notion is a max over `4^n` label PAIRS with no dominant-pair
-theorem, so the only route is exhaustive evaluation of the whole `2^n x 2^n`
+**`relative_strong` does not hit the generic memory wall on this family, and
+the reason is the automorphism group.**  In general the mixed half of that
+notion is a max over `4^n` label PAIRS with no dominant-pair theorem, so the only route is exhaustive evaluation of the whole `2^n x 2^n`
 array, and the wall is memory.  On the star that array is `S_1 x S_{n-1}`
 -invariant, so the pair max collapses to `2n` distinct rows times
 `2(h+1)(n-h)` orbits -- `O(n^3)` numbers, not `4^n`.  The reduction is legal for
-a RATIO readout here because `pi` is constant on orbits (`PATTERN.md` 1.3: kernel
+a RATIO readout here because `pi` is constant on orbits (kernel
 lumpability alone is not enough), so `R_b/pi_b` is orbit-constant and the ratio
 of class MASSES equals the ratio of per-label values, multiplicities cancelling.
 So this family computes `relative_strong` exactly at `n = 28` where the dense
@@ -106,9 +105,9 @@ def compose(same, mixed):
     return out
 
 
-#: Relative half of the gate tolerance.  `PATTERN.md` Phase 0 prescribes an
+#: Relative half of the gate tolerance.  An
 #: ABSOLUTE tolerance, `a small multiple of row_functional_floor(n) = 2^n *
-#: eps_mach`, and justifies it on the ENTRYWISE kernel residual (`3.0e-15` at
+#: eps_mach`, is justified on the ENTRYWISE kernel residual (`3.0e-15` at
 #: `n = 4`, `1.9e-14` at `n = 6`).  That is the right scale for a kernel entry
 #: or a TVD, both `O(1)`.  **It is the wrong scale for the relative-error
 #: notions, whose size in the pre-asymptotic regime is `~1/pi_min ~ 3^n.**
@@ -149,7 +148,7 @@ def stage_gate(ns=(6, 8, 10), q=2, depths=(1, 2, 3, 4, 5, 6)):
     THE GAP THIS CLOSES: `phase1.stage_verify` gates three same-sign notions.
     Nothing had gated the five that need the mixed sector, so every number this
     file produces would otherwise rest on a route checked in one sector only --
-    and `PATTERN.md` 2.4 is explicit that a fact established in one sector does
+    and a fact established in one sector does
     not transfer to the other.
     """
     rows = []
@@ -187,7 +186,7 @@ def stage_gate(ns=(6, 8, 10), q=2, depths=(1, 2, 3, 4, 5, 6)):
                 worst_rel = max(worst_rel, rec['drel_' + k])
                 if d > gate_tolerance(n, v):
                     over.append(k)
-                # what the PATTERN.md-as-written absolute rule would have said,
+                # what the purely absolute rule would have said,
                 # recorded so the defect above stays visible in the data rather
                 # than only in this file's prose
                 if d > 64.0*N.row_functional_floor(n):
@@ -214,7 +213,7 @@ def stage_gate(ns=(6, 8, 10), q=2, depths=(1, 2, 3, 4, 5, 6)):
 
 
 def stage_gaps(ns, q=2):
-    """ `spectral_gap_weak` per `PATTERN.md` A G1 + G3, and G2's theorem stated
+    """ `spectral_gap_weak` with the weak/strong gap identity (G2) stated
     as a theorem rather than counted as a check.
 
     G1: restrict to each closed class before indexing.  Same-sign has TWO parity
@@ -262,7 +261,7 @@ def stage_curves(ns, q=2, eps=(1e-1, 1e-2, 1e-3), outpath=None):
         # DEPTH BUDGET, and the strong notions need a different one from the
         # weak.  `phase1.py` uses `20n + 40`, which is ~12 relaxation times and
         # is right for a notion that starts at `O(1)`.  `relative_*` starts at
-        # `~3^n` (`PATTERN.md` B: the depth-0 multiplicative error is `~3^n` at
+        # `~3^n` (the depth-0 multiplicative error is `~3^n` at
         # `q = 2`), so with `1 - lambda_1 = (1 - q^-2)/n` the depth to reach a
         # fixed `eps` is `~ n(n ln 3 + ln(1/eps))/0.75 = O(n^2)`, not `O(n)`.
         # Using `20n + 40` silently returns `None` for `relative_strong` from
@@ -287,7 +286,7 @@ def stage_curves(ns, q=2, eps=(1e-1, 1e-2, 1e-3), outpath=None):
         # to ~`1e-100`, so `_winning_sector`'s `max(|m|, |s|, 1.0)` tolerance
         # calls the two sectors a `tie` -- reported as "the sectors tie from
         # n = 24" when what tied was two numbers below every floor.  Same
-        # hazard as `PATTERN.md` rule 11 for argmax labels, one step removed:
+        # hazard as for argmax labels below the floor, one step removed:
         # a WINNER is an argmax over sectors and inherits the rule.
         for notion, keys in (
                 ('relative_strong', ('strong_sector_relative',
@@ -365,8 +364,7 @@ def main():
     # PINNED REFERENCE, its own file rather than a new key inside the existing
     # `reference.json` -- that one is curated and pinned against a different
     # set of routes, and merging into it would make one file's provenance
-    # depend on two scripts.  `CONVENTIONS.md` 7 allows one file per family per
-    # set of values.  Only the GATED sizes go in: a reference value that was
+    # depend on two scripts.  Only the GATED sizes go in: a reference value that was
     # never compared against the dense route is a result, not a reference.
     ref = {
         'family': 'graphs/star', 'q': q, 'code_version': 1,

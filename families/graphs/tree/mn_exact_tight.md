@@ -1,5 +1,7 @@
 # m_n, theta, Q-hat, A1 on the tree (q=2)
 
+Q is the quasi-stationary distribution of the dual chain on site subsets S (`dual_qsd.py`); Q̂(v) = Q(v∉S); m_n, theta and A1 are defined in `ttn_dmrg_tight.md`. N = sqrt(E_pi f²) is the norm of the unnormalised slow mode f(b) = Q(S ⊆ I(b)) − phi0, with I(b) the identity sites of label b.
+
 Route A: full enumeration (`dual_qsd`, `qsd_markov`), exact. Route B: Stab(v)-lumped two-pass Lanczos (`mn_exact.py --stage lanczos`); agrees with A to 1e-10 at n=7,11,15, at every vertex depth. "Leaf" = first max-depth vertex (3, 7, 7, 15, 15, 15).
 
 | n | m_n | theta | Q̂(root) | Q̂(leaf) | A1(root) | A1(leaf) | ln A1(leaf) | status |

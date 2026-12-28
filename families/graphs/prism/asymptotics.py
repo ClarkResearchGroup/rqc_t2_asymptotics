@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Asymptotic-form guesser for `graphs/prism` `additive_strong` (PATTERN.md).
+Asymptotic-form guesser for `graphs/prism` `additive_strong`.
 
 Reads:
   - families/graphs/prism/results/exact_addstrong.json   (n=6..16, both sectors)
@@ -10,13 +10,13 @@ Reads:
     `T_reach_by_r`), owned by families/graphs/lps -- read-only here.
 
 Does NOT solve anything new: it reads what the two drivers already produced
-and (a) picks the true dominant mode `lambda_1(n)` per sector (PATTERN 15:
-"first eigenvalue with amplitude at the label" -- the multiplet-safe legal
+and (a) picks the true dominant mode `lambda_1(n)` per sector (the
+first eigenvalue with amplitude at the label: the multiplet-safe legal
 rank whose `T_reach_by_r` has converged, not necessarily `lam[0]`), (b) fits
-`n(1-lambda_1)` against a few closed-form candidates (PATTERN 2, step 2 in
-the procedure), (c) extracts the amplitude `A(n)` from the exact eps(T) curves by
+`n(1-lambda_1)` against a few closed-form candidates,
+(c) extracts the amplitude `A(n)` from the exact eps(T) curves by
 regressing at *fixed* slope `ln(lambda_1)` over the flattest available
-window (PATTERN 11, 18-19), and (d) tests power-law vs exponential growth of
+window, and (d) tests power-law vs exponential growth of
 `A(n)`.
 
 Writes families/graphs/prism/results/asymptotics.json (gitignored).
@@ -51,7 +51,7 @@ def load_rank_sweeps():
 
 
 def true_lambda1(row, tol=0.15):
-    """PATTERN 15: the first eigenvalue *with amplitude at the label* --
+    """The first eigenvalue *with amplitude at the label* --
     not necessarily lam[0]. Diagnosed from T_reach_by_r convergence: a
     top-of-list degenerate cluster that is `illegal` at rank 1 (splits the
     multiplet) can still carry ~zero *net* amplitude at this particular
@@ -82,7 +82,7 @@ def true_lambda1(row, tol=0.15):
 
 def flat_window(Ts, ln_eps, ln_l1, tol=1e-4, min_pts=3):
     """Local rate (ln_eps[i+1]-ln_eps[i])/(T[i+1]-T[i]) flat to `tol`
-    against ln_l1, largest-T end of the run (PATTERN 11). Falls back to the
+    against ln_l1, largest-T end of the run. Falls back to the
     best (smallest-residual) window of size `min_pts` if nothing is flat to
     `tol` -- flagged in the caller.
     """

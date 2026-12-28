@@ -52,15 +52,14 @@ target error `eps`, are in [theory.tex](theory.tex).
 - Belkin, Allen and Clark (arXiv:2510.23726) give a semi-empirical
   `f(n,q,eps)`. It equals the `eps -> 0` limit at fixed `n` of the mode sum here.
   At large `n` with `ln(1/eps) = o(n^2)` we find a depth larger by
-  `ln(pi^2/8)/ln((q^2+1)/(2q))` layers, 0.94 at `q = 2`; see
-  [wall_band_notes.md](wall_band_notes.md).
+  `ln(pi^2/8)/ln((q^2+1)/(2q))` layers, 0.94 at `q = 2`; see the table of paths
+  in the accuracy section of [theory.tex](theory.tex).
 
 ## Files
 
 - `theory.tex`: formulas, derivations and accuracy checks.
 - `wall_band.py`: the mode sums and closed forms; checks them against the exact
   data and rewrites `reference/asymptotics.json`.
-- `wall_band_notes.md`: the one-domain-wall calculation behind `wall_band.py`.
 - `ensemble.py`: layer cycle, assumption predicates and the closed-form gap.
 - `phase0.py`, `phase1.py`: check the propagator; exact curves for small `n`.
 - `spectrum.py`: checks the product form of the period spectrum, `n = 4..12`.
@@ -68,8 +67,7 @@ target error `eps`, are in [theory.tex](theory.tex).
 - `tn_phase.py`, `tn_leader.py`: matrix-product-state curves up to `n = 256`;
   maximum over all labels at small `n`.
 - `reference/`: the stored values the documents use.
-- `theory_working_notes.tex`, `working_notes.md`, `optimizations.md`: working
-  record and implementation notes.
+
 Shared code is one level up: [../README.md](../README.md).
 
 ## Running

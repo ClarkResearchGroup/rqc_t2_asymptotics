@@ -83,7 +83,7 @@ That is a real gap, not bookkeeping: a cheaper same-sign route would close it,
 and the shape of one is visible -- `stab_chain.py`'s `(j,i)` orbit chain is
 `O(n^4)` in the worst `h` and its census recursion is sector-independent; only
 `_edge_law` and `orbit_reference` are mixed-specific.  Nobody has built the
-same-sign twin, so nobody may assume its answer.  See `docs/working_notes.md`.
+same-sign twin, so nobody may assume its answer.
 """
 
 import json
@@ -556,7 +556,7 @@ def dense_grid(notion, which='strong'):
 def _compare(got, want, tol, what, bad):
     """ Relative agreement on the overlap; appends to `bad` and returns
     `(cells, worst, where)`.  Refuses an EMPTY overlap loudly -- agreement on
-    an empty overlap is not agreement (`PATTERN.md` 1.3). """
+    an empty overlap is not agreement. """
     cells, worst, where = 0, 0.0, None
     for k in sorted(set(got) & set(want)):
         a, b = float(got[k]), float(want[k])
@@ -586,7 +586,7 @@ def gate(notion, tol=1e-11, _same_scale=1.0):
     was written for: **the mixed sector wins every cell by at least `1.148`,
     so a factor-2 unit error on the SAME-SIGN input is invisible to the max**
     and checks 1 and 2 both pass on it.  A gate that only compared the max
-    would be exactly `PATTERN.md` 0.8's check that does not check.  Measured:
+    would be exactly a check that does not check.  Measured:
     with `_same_scale = 0.5` (the same-sign side read as `TVD` instead of
     `2 TVD` -- the live defect in this family twice) check 1 sees `0.0` and
     check 3 sees `0.5`.  `_same_scale` exists ONLY for that control, which
@@ -678,7 +678,7 @@ def stage_gate():
             raise AssertionError(
                 f'{notion}: halving the same-sign input did not make the gate '
                 f'refuse. A gate never seen to fail has not been shown to be '
-                f'a gate (PATTERN.md 0.8 rule 4).')
+                f'a gate.')
     write(rows, 'gate')
 
 

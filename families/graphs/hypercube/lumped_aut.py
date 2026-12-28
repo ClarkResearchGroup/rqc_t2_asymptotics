@@ -13,7 +13,7 @@ labels at every depth and propagates EXACTLY on the orbit chain
     M[O, O'] = sum_{a' in O'} K(rep_O, a')            (mass-carrying)
 
 by  m_{t+1} = m_t M  (row vector times M).  No representative-valued
-recursion anywhere (`PATTERN 10`).  Deviation gauge (`PATTERN 12`): the vector
+recursion anywhere.  Deviation gauge: the vector
 carried is  d_t = m_t - Pi,  Pi_O = |O| pi(rep_O), and it is re-projected
 (d -= (sum d) Pi) every step.  Readouts, all exact for the b=0 row:
 
@@ -56,7 +56,7 @@ per-byte lookup tables  tab[j, x, g] = image of byte j equal to x under g
 (uint32, (n/8) x 256 x |G| entries = 15 MB at n = 32); the images of a label
 are the bitwise OR of one table row per byte, vectorised over g.
 
-STAGES (separate processes at n = 32, each well inside the 600 s cap; at
+STAGES (separate processes at n = 32; at
 n <= 16 `--stage all` runs them in one process):
     enum   canonical labels (orbit minima) of one parity class + stabiliser
            sizes.  Asserts: orbit count = Burnside; sum of orbit sizes =
@@ -750,7 +750,7 @@ def class_top_status(n, parity, lam1=None):
                     '"Aut-invariant top", or as "class top, conditional".  The '
                     'comparison at small n is mixed: Aut-invariant top = class top at '
                     'n = 4 even and at n = 8, 16 both parities, but NOT at n = 4 odd '
-                    '(F-hc-19), so "Aut-symmetric at n <= 16" is not a clean induction.')
+                    '(they differ), so "Aut-symmetric at n <= 16" is not a clean induction.')
     elif lam1 is None:
         s = head + (f'no comparison with the class top {ref:.10g} was made for this '
                     f'record (n = {n}, parity {parity}).')
@@ -763,7 +763,7 @@ def class_top_status(n, parity, lam1=None):
         s = head + (f'at n = {n}, parity {parity} it does NOT equal the class top: '
                     f'Aut-invariant top {lam1:.10g} < class top {ref:.10g} '
                     '(spectrum.json, exact), so the class-top mode has no Aut-invariant '
-                    'eigenvector; quote lam1 as "Aut-invariant top" only (F-hc-19).')
+                    'eigenvector; quote lam1 as "Aut-invariant top" only.')
     if parity == 0:
         s += (' For the b = 0 row it is unconditional: b = 0 is fixed by the whole '
               'group, so lam1 is the top mode visible there.')
@@ -1111,8 +1111,8 @@ def _gates_n16(workdir):
             max_rel_diff(dj['curve']['L1'][:tt], rl1)
 
     out['status'] = ('[V] verified numerically: reduced (Aut-lumped) route vs the '
-                     'generic dense 2^n route on a non-empty overlap (n = 16; '
-                     'CONVENTIONS section 11), plus exact Fraction arithmetic'
+                     'generic dense 2^n route on a non-empty overlap (n = 16), '
+                     'plus exact Fraction arithmetic'
                      if ok else '[FAILED] see the per-comparison `passed` flags')
     out['passed'] = bool(ok)
     return out
@@ -1138,7 +1138,7 @@ def _gates_n32(path):
     return dict(
         status=('[V] port vs an independent implementation of the SAME Aut-lumped '
                 'route; certifies the port, NOT the lumping.  Generic-route overlap '
-                'at n = 32 pending hc_z32 (F-hc-9).' if ok else
+                'at n = 32 pending hc_z32.' if ok else
                 '[FAILED] see `comparison` and the `passed` flag'),
         what_it_certifies='the port. Both implementations share the Aut-lumped '
                           'factorisation, the byte-table min-image canonicaliser, '

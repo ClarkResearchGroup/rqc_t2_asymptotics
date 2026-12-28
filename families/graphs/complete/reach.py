@@ -127,7 +127,7 @@ from families.graphs.complete import spectral                      # noqa: E402
 #: Depth of the shallow all-`h` sweep, as a multiple of `n`.  MEASURED, per
 #: sector, not chosen: the mixed sector's cluster separates from the rest of
 #: the spectrum in `~2n` layers and the same-sign sector needs `6n` at
-#: `n <= 128` and `8n` at `n = 192` (`working_notes.md`).  A `Tp` too small is
+#: `n <= 128` and `8n` at `n = 192`.  A `Tp` too small is
 #: not an error -- it returns more survivors, never fewer.
 TP_MULT = {'mixed': 3, 'same': 8}
 
@@ -161,7 +161,7 @@ def lambda_global(n, q, sector, k=3):
     `n = 6, 8`, both sectors.
 
     Sparse, on the symmetrised chain `S_ij = sqrt(W_ij W_ji)` built from the
-    kernel and never from `pi` (`PATTERN.md` 2.5).  0.14 s at `n = 192`,
+    kernel and never from `pi`.  0.14 s at `n = 192`,
     1.4 s at `n = 384`; the dense `eigh` `spectral.class_spectrum` uses would
     be a `9409 x 9409` factorisation at `n = 192`.
     """
@@ -438,7 +438,7 @@ def main():
     path = os.path.join(here, 'reference', 'reach.json')
     ns = [int(x) for x in sys.argv[1:]] or [32, 48, 64, 80, 96, 128, 192]
     LAM = [n for n in (48, 96, 192, 256) if n <= max(ns)]
-    # PREDICT (rule 16).  The sweep is the only term that matters: (n+1) rows
+    # PREDICT.  The sweep is the only term that matters: (n+1) rows
     # of O(n^2) states, 9 nonzeros each, to depth Tp = 3n (mixed) or 8n (same).
     # Rate measured on this loop at n=128/192/256, 1.9e7 state-depths/s.
     sweep = sum((TP_MULT[s]*n)*sum((h + 1)*(n - h + 1) for h in range(n + 1))

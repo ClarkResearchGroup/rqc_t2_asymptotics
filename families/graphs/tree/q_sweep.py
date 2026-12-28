@@ -4,7 +4,7 @@
 q-dependence of the tree's additive_strong depth (T_reach) and spectral gap,
 to test q-dependent closed forms for mu(q) against.  Uses shape_lumped.curve
 (exact) and spectral.run (ARPACK) unmodified -- this file only drives them
-and records results.  See q_sweep.md for the report.
+and records results.
 
 Every job is capped at 600s wall via curve(..., budget=CAP) / a hard
 subprocess timeout for spectral; an over-cap job is recorded with

@@ -31,7 +31,7 @@ Sources, and what each accessor below reads from them:
   families/graphs/tree/results/pattern_series.json
       `series['mixed/single_zero']`, n=4..27, field `gap_mu_n` =
       `(n-1)(1-lambda_1)` (ARPACK top mode, Ritz-matched).  `rate_data`'s q=2
-      row (mixed and same sector coincide exactly per `scaling_tight.md`, so
+      row (mixed and same sector coincide exactly, so
       this ONE curve stands for both) and `amplitude_data`'s `mu(n)`.
 
   families/graphs/tree/results/spectral/spectral_n{n}_mixed_site{v}.json
@@ -39,11 +39,11 @@ Sources, and what each accessor below reads from them:
       at the probed site.  `amplitude_data`'s rank-1 markers, n=7,11,15,23
       (root+leaf) and n=24 (leaf only -- no root run stored at n=24).
 
-  families/graphs/tree/mu_series.md
+  Series coefficients and mu(q) values
       Hand-transcribed here (not re-parsed): the n=31/63-converged series
       coefficients c2=-2, c3=+2, c4=-2.91 in
           mu(q) = 1 - p - 2p^2 + 2p^3 - 2.91p^4,   p = q/(q^2+1),
-      and the four `exploration/q_sweep.md` / `mu_series.md` "exact" mu(q) values at
+      and four "exact" mu(q) values at
       q=2,3,4,8 used as the muq figure's exact points.
 
   families/graphs/tree/walk_fpp.py
@@ -77,12 +77,12 @@ QS = (2, 3, 4, 8)
 NS_QSWEEP = (7, 11, 15, 23, 31)
 NS_SPECTRAL_SITE0 = (7, 15, 23)
 
-#: mu_series.md route 3 (n=31,63 wall-count truncation, agreeing to 4 sig
+#: From the n=31,63 wall-count truncation, agreeing to 4 sig
 #: figs -- "n-convergence saturated by n=31").  NOT fitted to any curve
 #: plotted here; an independent small-p expansion.
 SERIES_COEFFS = dict(c2=-2.0, c3=2.0, c4=-2.91)
 
-#: q_sweep.md / mu_series.md's n=31/63-converged best estimate of
+#: n=31/63-converged best estimate of
 #: mu(q) = lim_n (n-1)(1-lambda_1).  Hand-transcribed (documented here, not
 #: re-derived); finite-n values (`rate_data`) approach these from below.
 MU_EXACT = {2: 0.33777405, 3: 0.55230701, 4: 0.67173073, 8: 0.84970774}  # TTN-DMRG n=255 (tree/ttn_dmrg_tight.md)
@@ -335,7 +335,7 @@ def muq_exact():
 def amplitude_data(q=2):
     """ln(A_eff) = mu(n) T(n)/(n-1) - ln(1e3), q=2, root and argmax-leaf
     probes, plus the EXACT rank-1 amplitude ln(A1) at the same (n, site),
-    from `reference/amplitude.json` (`mn_exact_tight.md`/`amp_reconcile_tight.md`
+    from `reference/amplitude.json` (`mn_exact_tight.md`
     -- exact enumeration n<=15, converged lumped Lanczos n=23,24,31; NOT the
     old `spectral.py` `contrib_l1`, whose Ritz vectors are unconverged near
     the clustered top of the spectrum). Also returns the q=3 leaf exact ln(A1)

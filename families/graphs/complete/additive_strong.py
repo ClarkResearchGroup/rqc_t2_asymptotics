@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-`additive_strong`'s DEPTH LAW, general `q` -- landing as code the closed form
-derived in `working_notes.md` ("additive_strong's leading
-gates/site coefficient, confirmed against exact data to n=4096") so the
-number is EMITTED rather than remembered, and sweeping it over `q` for the
+`additive_strong`'s DEPTH LAW on `graphs/complete`, general `q`, evaluated and
+swept over `q` so that the number is EMITTED rather than remembered. This gives
+this family's last two forms:
 first time. This gives this family's last two forms:
 `additive_strong` itself, and `measurable_strong` with it by `prop:meas` at
 `k = 2` (`additive.py`'s header docstring names the reduction; not re-derived
@@ -210,7 +209,7 @@ Q_LIST = (2, 3, 4, 5)
 
 
 def stage_depth_law(ns=N_GRID, qs=Q_LIST, eps_list=EPS_LIST, verbose=True):
-    """ The general-`q` version of `working_notes.md`'s `q=2` table: for each
+    """ For each
     `q`, run the exact mixed-sector curve (`additive.mixed_curve`) once per
     `n` and read off `T_exact` at every `eps` on the grid from the SAME
     curve (`phase1.depth_to_reach`), so the `eps` sweep costs nothing extra.
@@ -221,7 +220,7 @@ def stage_depth_law(ns=N_GRID, qs=Q_LIST, eps_list=EPS_LIST, verbose=True):
       * `C_eps_spread`: `(max C - min C)/mean C` across `eps_list` at fixed
         `n` -- `O1`'s `eps`-dependence, which is real (module docstring);
       * `successive_doubling_slopes`: at the PRIMARY `eps` (the middle of
-        `eps_list`, matching `working_notes.md`'s `q=2` choice), the slope of
+        `eps_list`, the `q=2` choice), the slope of
         `C(n) ln(n)` between consecutive doublings -- reads the asymptote off
         the data without assuming it (rule: flatness, not closeness). Should
         converge to `K(q)`.
@@ -372,7 +371,7 @@ def main():
     here = os.path.dirname(os.path.abspath(__file__))
     os.makedirs(os.path.join(here, 'reference'), exist_ok=True)
     path = os.path.join(here, 'reference', 'additive_strong.json')
-    # PREDICT (rule 16). Cost is dominated by `additive.mixed_curve`, one
+    # PREDICT. Cost is dominated by `additive.mixed_curve`, one
     # sparse-matvec chain of ~40n depth steps per (n,q); measured directly
     # rather than modelled, because the rate this family's own additive.py
     # measured (~3e7 state-depths/s) is for a DIFFERENT loop (the full

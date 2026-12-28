@@ -3,17 +3,16 @@
 """
 Spectral input for graphs/hypercube (Q_m, n = 2^m qubits, edge_averaged layer,
 q = 2): the per-sector, per-parity spectrum of the ONE-LAYER label kernel K and
-the spectral weight of each eigenspace at the argmax labels, for PATTERN 5-7 and
-13-18.
+the spectral weight of each eigenspace at the argmax labels.
 
-CONVENTIONS (PATTERN 5).  K[b, a] = Prob(label b -> label a) after ONE layer
+CONVENTIONS.  K[b, a] = Prob(label b -> label a) after ONE layer
 (= one uniformly random edge = one gate).  ROWS carry probability.  The
 deviation row after T layers is  w_T = e_b K^T - pi_b  (a row vector times a
 matrix power), and  L1(T) = sum_a |w_T(a)| = 2 TVD.  Label integer a: site i is
 bit n-1-i, matching shared.kernels.apply_layer.  The hypercube's qubits
 ARE its vertices, so label bit n-1-v belongs to vertex v.
 
-BLOCKS (PATTERN 6-7).  same-sign (2,0): two parity blocks (|a| even / odd),
+BLOCKS.  same-sign (2,0): two parity blocks (|a| even / odd),
 each its own ergodic class with its own pi (unit eigenvalue once per block).
 mixed (1,1): ONE block = every label except the absorbing all-ones label
 (identity Pauli); unit eigenvalue once in the block, and once more from the
@@ -33,8 +32,7 @@ orthogonal projector P_E = sum_{i in E} v_i v_i^T, label b:
     A_L1     = sum_a |w_E(a)|    L1 norm of the E-part: the coefficient of
                                  lam_E^T in L1(T) when E is the only mode left
     A_rel    = max_a |w_E(a)|/pi(a)    same for rel(T) = max_a |w_T|/pi
-All are basis-free (functions of P_E only), so safe inside a multiplet
-(PATTERN 16).  An eigenspace with c_E ~ 1e-30 is NOT visible at b (not fixed by
+All are basis-free (functions of P_E only), so safe inside a multiplet.  An eigenspace with c_E ~ 1e-30 is NOT visible at b (not fixed by
 Stab(b)); the visible/invisible split is reported with the gap between them.
 
 ROUTES (every number carries one).
@@ -61,7 +59,7 @@ fourier, arpack, summary).  Measured wall (4 threads, this laptop):
   arpack   ~12 s   top 40 of each 2^16 block, gated against fourier
   summary  0 s     compact tables from the other keys
 
-NOT a PATTERN-derived number: AMP_REL_FLOOR (1e-6, taken from the tree family's
+CHOSEN THRESHOLDS: AMP_REL_FLOOR (1e-6, taken from the tree family's
 pattern_run.py), DEGEN_TOL (1e-9, sized by the spreads/gaps printed in the JSON),
 VISIBLE_C (1e-20; at n=16 mixed single-zero the noise floor of c_E is ~1e-20 so
 the visible/invisible split there is NOT clean -- D, kappa_C, lambda_next use
@@ -164,7 +162,7 @@ def block_defs(n, sector):
 def eigh_block(B, pi):
     """ Symmetrise a reversible row-stochastic block and diagonalise.
 
-    S is built from the KERNEL (geometric mean sqrt(B_ij B_ji), PATTERN 2.5:
+    S is built from the KERNEL (geometric mean sqrt(B_ij B_ji):
     no pi ratios) and cross-checked against D^{1/2} B D^{-1/2}.  Returns
     lam (descending), V (columns orthonormal, symmetrised gauge), diagnostics.
     """
@@ -255,7 +253,7 @@ def spectral_row(lam, V, pi, bi, T, modes=None):
     return np.sqrt(pi / pi[bi]) * (V[:, nz] @ c)
 
 
-#: PATTERN 15's amplitude floor, same value and meaning as
+#: The amplitude floor, same value and meaning as
 #: families/graphs/tree/pattern_run.AMP_REL_FLOOR: a mode "has amplitude at the
 #: label" iff its L1 contribution at T=0 exceeds this fraction of L1(0).
 AMP_REL_FLOOR = 1e-6
@@ -267,9 +265,9 @@ def analyze_label(lam, V, pi, bi, ntop=30, tol=DEGEN_TOL, Tref=None, Tref_rel=No
     Two notions of "has weight at the label", both reported:
       visible      c_E > VISIBLE_C  (structural: E meets the Stab(b)-fixed
                    subspace; invisible ones sit at ~1e-27..1e-32 numerically)
-      significant  A_L1(E) > AMP_REL_FLOOR * L1(0)   (PATTERN 15's floor)
+      significant  A_L1(E) > AMP_REL_FLOOR * L1(0)   (the amplitude floor)
     lambda_1 is the top VISIBLE level; D(r) and lambda_next use the
-    SIGNIFICANT ones, cut at cluster boundaries (PATTERN 16).
+    SIGNIFICANT ones, cut at cluster boundaries.
     """
     cl = clusters_of(lam, tol)
     sqp = np.sqrt(pi / pi[bi])
@@ -323,7 +321,7 @@ def analyze_label(lam, V, pi, bi, ntop=30, tol=DEGEN_TOL, Tref=None, Tref_rel=No
                     g_out=float(1 - ln_ / sig[0]['value']),
                     A_L1_next_over_top=float(sig[r_c]['A_L1'] / sig[0]['A_L1']))
         rec['D_by_cluster_cut'] = Ds
-        # PATTERN 24 handover depth, as families/graphs/tree/pattern_run.handover_depth:
+        # Handover depth, as families/graphs/tree/pattern_run.handover_depth:
         # s = ln(R_r / eta) / ln(lambda_1 / lambda_{r+1}), R_r = A_L1 of the first
         # discarded cluster over the summed A_L1 of the kept ones, eta = 0.01.
         ho = {}

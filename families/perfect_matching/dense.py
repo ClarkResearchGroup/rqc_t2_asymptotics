@@ -8,28 +8,26 @@ application of the layer.
 `shared/solvers.py`.**  It lives here only because `shared/solvers.py` does not
 exist yet and `shared/` is kept family-independent.  Nothing below
 mentions perfect matchings: it takes a gate-set mixture and a depth and returns
-a kernel, so `CONVENTIONS.md` section 1's second boundary test ("would a second
+a kernel, so the second boundary test for shared code ("would a second
 family re-implement it?") answers yes and the destination is settled.  Promoting
-it should be a move, not a rewrite.  See `docs/working_notes.md`.
+it should be a move, not a rewrite.
 
 CONVENTION, and it is the one that produces wrong numbers silently.  `K[b, a]`
 is the ROW convention: row `b` is a probability vector, the transfer acts on the
 right, `R_{t+1} = R_t K`.  `shared.kernels.apply_layer` is the applier that
 carries rows and this file does not transpose it.  Every diagonal readout is
 blind to the difference (`diag(M^t) = diag((M^T)^t)`), so a transposed route
-passes every relative-error check and then produces a meaningless TVD
-(`PATTERN.md` section 0.6 item 1).
+passes every relative-error check and then produces a meaningless TVD.
 
 WHAT THIS ROUTE IS FOR.  It exists to be obviously correct, not fast: it
-materialises all `2^n` columns and applies the layer literally.  `PATTERN.md`
-section 1.1 puts its reach at `n ~ 12` for a general family; for this one the
+materialises all `2^n` columns and applies the layer literally.  The usual reach
+of such a route is at `n ~ 12` for a general family; for this one the
 binding cost is the `(n-1)!!` matchings in the mixture, not `2^n`.  It is the
 Phase 0 subject, not a production route.
 
 NOT THE DEVIATION ROUTE.  This propagates `R_b` directly, which is a
 catastrophic cancellation for any deep-tail readout: `R_b` and `pi` agree to
-`1e-12` by depth ~25, and the direct route dies near depth 35
-(`PATTERN.md` section 0.6 item 6).  That is acceptable here and only here,
+`1e-12` by depth ~25, and the direct route dies near depth 35.  That is acceptable here and only here,
 because Phase 0 compares whole kernels at depth <= 8 rather than reading an
 amplitude out of a tail.  Phase 1 needs the deviation gauge with reprojection;
 do not reach for this function there.

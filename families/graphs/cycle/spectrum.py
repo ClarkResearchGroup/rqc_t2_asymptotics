@@ -21,7 +21,7 @@ the set of EXCITED modes -- domain walls -- and `|W|` is even because a wall on
 a ring has no end to fall off, which is the whole difference from `graphs/path`.
 `sum_k eps_k = 1` for both boundary conditions, so `W = {}` gives the unit
 eigenvalue and each block carries exactly one: the same-sign kernel has unit
-multiplicity 2, as `PATTERN.md` section A G2 requires.
+multiplicity 2.
 
 VERIFIED, not conjectured: `stage_spectrum` compares this against the dense
 `2^n` route eigenvalue by eigenvalue.  Range `n = 4..12`, `q = 2, 3`, both
@@ -37,11 +37,9 @@ condition is `|W|` even at every `n`, which is also the form in which it is a
 statement about walls.  The two are the same identity and only one of them is
 uniform in `n`.
 
-WHAT THIS REPLACES.  `working_notes.md` records three properties of
-`graphs/path` measured FALSE here -- parity blocks not isospectral, "the
-free-fermion subset-sum spectrum fails", multiplicities not all even.  All three
-were correct measurements and all three are explained by this one structure
-rather than refuting it:
+THE SAME STRUCTURE EXPLAINS THREE DIFFERENCES FROM `graphs/path` -- parity
+blocks not isospectral, no free-fermion subset-sum spectrum, multiplicities not
+all even:
 
   * the blocks are not isospectral because they are DIFFERENT boundary
     conditions on the same ring;
@@ -51,8 +49,8 @@ rather than refuting it:
     non-degenerate momenta `theta = 0` and (at even `n`) `theta = pi`, whose
     excitations are unpaired.
 
-So `graphs/path` machinery still does not import -- but the refutation was of
-the path's PARAMETERS, not of the free-fermion picture.
+So `graphs/path` machinery does not import -- but what fails is
+the path's PARAMETERS, not the free-fermion picture.
 
 CONSEQUENCES IN CLOSED FORM (see `lambda_1`, `lambda_2`, `g_out_1`).  The
 dominant block is always parity 0, because the modes nearest `theta = pi` are
@@ -71,13 +69,13 @@ whole of the ~1.8x gap ratio measured against `graphs/path`: with
 coincidence, and it is the "walls come in even numbers" mechanism showing up as
 a number.
 
-By the sector similarity (`PATTERN.md` section A G2) the mixed sector has the
+By the sector similarity the mixed sector has the
 identical spectrum with identical multiplicities, so everything here is
 `spectral_gap_strong` as well as `spectral_gap_weak`.
 
 WHAT THIS DOES NOT GIVE.  Eigenvectors, and therefore amplitudes.  The levels
-are a spectrum; `PATTERN.md` section 0.3's warning that an `L2`-accurate
-eigenvector cannot certify a pointwise amplitude is untouched by any of this.
+are a spectrum; an `L2`-accurate
+eigenvector cannot certify a pointwise amplitude, and none of this changes that.
 """
 
 import itertools
@@ -100,7 +98,7 @@ from families.graphs.cycle import ensemble                         # noqa: E402
 
 
 #: Same multiple, same floor, as `phase0.py`.  Quoting one tolerance in two
-#: places is the point (`PATTERN.md` Phase 0).
+#: places is the point.
 TOL_MULTIPLE = 64.0
 
 
@@ -196,7 +194,7 @@ def block_spectrum_closed_form(n, q, parity):
 def lambda_1(n, q):
     """ The same-sign subdominant eigenvalue, in class, max over parity blocks.
 
-    `PATTERN.md` section 0.6 item 7's indexing: `lambda_0 = 1` is the Haar mode
+    Indexing: `lambda_0 = 1` is the Haar mode
     and this is `lambda_1`, the SUBDOMINANT one, which a Markov textbook calls
     `lambda_2`.  Multiplicity 1.
     """
@@ -215,7 +213,7 @@ def lambda_2(n, q):
 
 def g_out_1(n, q):
     """ `1 - lambda_2/lambda_1` -- the number every other notion's rank step
-    needs (`PATTERN.md` section A G3).
+    needs.
 
     DECAYS LIKE `n^-3`: the leading term is `8 pi^2 c / n^3`.  See
     `stage_gout`, which is the step that records this as measured rather than
@@ -246,7 +244,7 @@ def dense_kernel(n, q, sector, gatesets=None):
 def block_spectrum_dense(n, q, parity, gatesets=None):
     """ The same eigenvalues from the dense route, plus the leakage residual.
 
-    Symmetrised FROM THE KERNEL, never from `pi` (`PATTERN.md` section 2.5):
+    Symmetrised FROM THE KERNEL, never from `pi`:
     `sqrt(K_ij K_ji)` is a geometric mean of two probabilities each known to
     full relative accuracy and cannot overflow, where `sqrt(pi_i/pi_j) K_ij`
     multiplies entries by ratios that are `e^O(n)`.  The sign is carried
@@ -300,7 +298,7 @@ def stage_spectrum(ns=NS, qs=QS, verbose=True):
 
 
 def stage_teeth(verbose=True):
-    """ `PATTERN.md` rule 15: break the gate on purpose.
+    """ Break the gate on purpose.
 
     Three corruptions, each a thing somebody would actually write:
 
@@ -366,12 +364,12 @@ def stage_teeth(verbose=True):
 
 
 def stage_gout(ns=tuple(range(4, 25)), q=2, verbose=True):
-    """ `PATTERN.md` section A G3 and section 2.4: report `lambda_2/lambda_1`,
+    """ Report `lambda_2/lambda_1`,
     not only the gap, and check its `n`-dependence.
 
     Past `n = 12` these are closed-form values, gated below 12 by
     `stage_spectrum`.  The provenance is carried in the row
-    (`PATTERN.md` section 0.8 rule 2): `[V]` where the dense route checked it,
+    (`[V]` where the dense route checked it,
     `[D]` where only the closed form did.
     """
     c = q/(q*q + 1.0)

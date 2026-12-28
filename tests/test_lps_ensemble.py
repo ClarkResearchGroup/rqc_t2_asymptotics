@@ -3,8 +3,8 @@ Tests for `families/graphs/lps/ensemble.py`: the LPS Cayley graph `X^{p,r}`
 itself, and its `edge_averaged` layer.
 
 Promotes the "VERIFIED, not just implemented" ad hoc claim in the module
-docstring to a checked-in test (`PATTERN.md`'s do-not-let-a-claim-stay-a-
-docstring rule).  Covers the `(p,r)` pairs `(13,5), (5,13), (5,17), (13,17)`
+docstring to a checked-in test (do not let a claim stay only in a
+docstring).  Covers the `(p,r)` pairs `(13,5), (5,13), (5,17), (13,17)`
 (all `r = 1 mod 4`) plus `(5,3)` (`r = 3 mod 4`, exercising the general
 quaternion-algebra generator embedding in `_generator_matrices`) with
 everything the docstring measures: vertex count, regularity, connectivity,

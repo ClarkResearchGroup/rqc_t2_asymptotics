@@ -155,7 +155,7 @@ def maxsite_row(mod, n, seed, sector, tmax=TMAX, time_budget=580.0):
     """ MAX-OVER-SITES `T_reach(1e-3)`, batched: propagate the `n` single-zero
     deviation rows (one per site, `single_zero_label(n, site)` for
     `site = 0..n-1`) TOGETHER as a trailing batch axis through
-    `shared.kernels.apply_layer` (PATTERN mirrored from
+    `shared.kernels.apply_layer` (pattern mirrored from
     `families/graphs/argmax_check.py`'s `method_a`: the applier already
     supports a batch axis, so this is the SAME layer rule call as the
     single-column route, not a second copy of it).

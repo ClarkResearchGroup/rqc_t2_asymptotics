@@ -1,7 +1,7 @@
 # walk_fpp: single-leaf, union-bound, and shared-path front models
 
 Code: `walk_fpp.py`. Front = biased birth-death walk, up rate a=q^2/(q^2+1),
-down rate b=1-a, time in ring units (front_chain.md), so quantiles compare
+down rate b=1-a, time counted in gates per edge (`front_chain.py`), so quantiles compare
 directly to exact T/(n-1). Exact data (not
 tracked): `results/q_sweep/q{q}_n{n}_mixed_{leaf,root}.json` (`T_reach_0_001`; `T_final`/`eps_final` log-interpolated
 to an exact eps=1e-4 crossing).
@@ -48,8 +48,9 @@ real tail) — but has the smallest all-q mean bias (+3.4%/+5.4%).
 | 31 | 20.13 | 35.15 | 38.10 | 39.66 |
 
 r=0 (bare Exp(a)) undershoots badly; r=2->3->4 still adds 3-5% per step,
-matching front_chain.md's slow tail-rate convergence in truncation depth.
-r=3 is the headline value; r=infinity sits somewhat above r=4.
+matching the slow convergence of the tail rate in truncation depth
+(`front_chain.py`).
+r=3 is the value used; r=infinity sits somewhat above r=4.
 
 ## Large-h asymptotics (Model B, root probe, eps=1e-3)
 
@@ -68,6 +69,6 @@ derived rate is the branching-random-walk velocity v* = inf_s [ln2 +
 ln phi(s)]/s (phi the MGF of the edge law): v*(2) = 6.45, v*(8) = 2.84 at
 r=infinity, 6.00/2.82 at r=3. The measured increments above sit just below
 v*(r=3) and are still rising toward it (smoothing_tight.md); the
-formula c(q) = 2(q^2+1)/(q^2-1) + ln2/mu(q) uses the wrong rate
+heuristic formula c(q) = 2(q^2+1)/(q^2-1) + ln2/mu(q) uses the wrong rate
 (hole-relaxation mu(q), not the walk's own tail); its numeric match is
 coincidental, not derived.

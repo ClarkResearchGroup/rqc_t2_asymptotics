@@ -1,6 +1,7 @@
 # mu(q): exact small-p series to p^16
 
-mu(q) = lim_n (n-1)(1-lambda_1) = sum c_k p^k, p = q/(q^2+1). Code `mu_series_exact.py` (series), `mu_series_exact_check.py` (checks), `mu_series_exact_collect.py` (tables); output (not tracked) `results/museries/`; the coefficients are stored in `reference/mu_series.json`.
+mu(q) = lim_n (n-1)(1-lambda_1) = sum c_k p^k, p = q/(q^2+1). A *wall* is an
+edge whose end labels differ (`theory.tex` defines the wall operator). Code `mu_series_exact.py` (series), `mu_series_exact_check.py` (checks), `mu_series_exact_collect.py` (tables); output (not tracked) `results/museries/`; the coefficients are stored in `reference/mu_series.json`.
 
 **Result [EXACT, rational arithmetic].**
 
@@ -8,9 +9,9 @@ mu(q) = lim_n (n-1)(1-lambda_1) = sum c_k p^k, p = q/(q^2+1). Code `mu_series_ex
 |---|---|---|---|---|---|---|---|---|---|---|
 | c_k | 1 | -1 | -2 | 2 | -3 | 3/2 | -1/12 | -325/72 | -19/144 | 36575/2592 |
 
-c10..c16 = -1638053/25920, 118120147/1166400, -4897836553/46656000, -1094880259153/8398080000, 109508788183159/235146240000, -1032634808656181749/1481421312000000, -203232407616765770029/207398983680000000 (about -63.2, 101.3, -105.0, -130.4, 465.7, -697.1, -979.9). The TTN fits (c6 = -0.085(5), c7 = -4.5(1)) agree.
+c10..c16 = -1638053/25920, 118120147/1166400, -4897836553/46656000, -1094880259153/8398080000, 109508788183159/235146240000, -1032634808656181749/1481421312000000, -203232407616765770029/207398983680000000 (about -63.2, 101.3, -105.0, -130.4, 465.7, -697.1, -979.9). The fits to tensor-network (TTN) values (c6 = -0.085(5), c7 = -4.5(1)) agree.
 
-**Method.** Perturbation theory in Fractions for the LEFT eigenvector of the wall operator, lumped by tree automorphisms. A left vector spreads only by flipping a vertex next to an existing wall, so its order-m correction lives exactly within m such flips; nothing is truncated. On a tree without leaves the only reachable single-wall state is the root-edge orbit, so the problem is nondegenerate. Finite h uses degenerate Bloch PT. K=16 needs 7.1e5 orbits, 330 s.
+**Method.** Perturbation theory in Fractions for the LEFT eigenvector of the wall operator, states related by tree automorphisms merged ("lumped"). A left vector spreads only by flipping a vertex next to an existing wall, so its order-m correction lives exactly within m such flips; nothing is truncated. On a tree without leaves the only reachable single-wall state is the root-edge orbit, so the problem is nondegenerate. Finite h uses degenerate Bloch PT. K=16 needs 7.1e5 orbits, 330 s.
 
 **Saturation in height** (h = leaf depth, n = 2^(h+1)-1). c_k(h) equals the infinite-tree value exactly once h >= floor(k/2)+1. Shown for every k <= 11 over h = 2..11, and for c12, c13 over h = 6..8; c14..c16 are infinite-tree values only. (Plausibly Wigner's 2n+1 rule: leaves are h flips from the root, and c_k needs eigenvectors only to order ~k/2.) Example: c6(h=2,3,4,5) = -36, -3/4, -1/12, -1/12.
 
@@ -23,8 +24,7 @@ c10..c16 = -1638053/25920, 118120147/1166400, -4897836553/46656000, -10948802591
 
 ## Search for a closed form
 
-Guess-and-check searches, and the hierarchy below. Scripts in `exploration/`:
-`guess_cf_*`, `guess_ode_*`, `guess_var_*`, `guess_lvl_*`, `guess_rflip_*`.
+Guess-and-check searches, and the hierarchy below.
 
 **No closed form found.**
 - **Continued fractions.** The S-, J- and Thiele fractions of μ, 1/μ and their
@@ -39,7 +39,7 @@ Guess-and-check searches, and the hierarchy below. Scripts in `exploration/`:
   after its first appearance (at k = 2ℓ). This is perturbation structure, not
   exp/log.
 
-**Why (E/D).**
+**Why (E = exact, D = derived).**
 - The nearest singularity in p is a pair of square-root branch points at
   p = −0.287 ± 0.343i. There the slow 1-wall level collides with the 2-wall
   level (exceptional point; truncated infinite-tree operator, m ≤ 10 flips).

@@ -45,9 +45,9 @@ whole reach of the exact route, `n <= 16`, `A_mix n^3/q^n` reads
 
     THE `q^n/n^3` LAW IS PRE-ASYMPTOTIC AND ITS CONSTANT DOES NOT EXIST.
 
-`PATTERN` 11 is the bullet that catches this and it catches it only if the
-check is run OUTSIDE the range the exact route reaches, which is exactly what
-a closed form is for.  `stage_exponent` brackets the exponent instead of
+It only shows if the check is run OUTSIDE the range the exact route reaches,
+which is exactly what a closed form is for.  `stage_exponent` brackets the
+exponent instead of
 choosing one, and no constant is fitted anywhere in this file.
 """
 
@@ -82,13 +82,13 @@ MEASURABLE_PROVENANCE = (
     'measurable_strong = additive_strong exactly, at k=2 only (prop:meas, '
     'Proposition 3 of an earlier note, separately certified by a '
     'tester SDP that takes ~9 min and is therefore inherited rather than '
-    're-run -- CONVENTIONS.md section 4). It FAILS at k >= 3.')
+    're-run). It FAILS at k >= 3.')
 
 
 def A_mix_closed(n, q, samples=200000, seed=0):
     """ `A_mix = u_1(b*) E_pi|u_1| / E_pi[u_1^2]`, the rank-1 `l1` identity.
 
-    `PATTERN` 18's amplitude, in the `l1` readout: `K^T(b,.) - pi` is
+    The amplitude in the `l1` readout: `K^T(b,.) - pi` is
     `lambda^T pi(a) u_1(a) u_1(b)` at rank 1, so its `l1` norm is
     `lambda^T |u_1(b)| E_pi|u_1|` with `u_1` normalised to `E_pi[u_1^2] = 1`.
     Maximised over `b` at `b*`, and `2 max TVD` IS that `l1` norm.
@@ -193,14 +193,14 @@ def stage_which_sector(ns=(6, 8, 10, 12, 14, 16), qs=(2, 3), verbose=True):
 
 
 def stage_additive(ns=(6, 8, 10, 12, 14), qs=(2, 3), verbose=True):
-    """ `PATTERN` 25's verification box for `additive_strong`: the derived
+    """ Verification box for `additive_strong`: the derived
     amplitude against the EXACT depth curve, at every `n` the exact route
     reaches.
 
     The comparison is against the plateau of `eps_a(T)/lambda_1^T` and the
     plateau's own SPREAD is quoted beside it, because that spread -- not the
-    formula -- is what limits the agreement here.  `working_notes.md` records
-    the mixed top as a continuum with no stabiliser filter, so the spread runs
+    formula -- is what limits the agreement here.
+    The mixed top is a continuum with no stabiliser filter, so the spread runs
     `6e-9` at `n = 6` to `1e-1` at `n = 16`; a formula that agreed to better
     than the spread would be evidence of a shared bug, not of accuracy.
     """
@@ -253,8 +253,8 @@ def stage_additive(ns=(6, 8, 10, 12, 14), qs=(2, 3), verbose=True):
                 #: whole table.  At `q = 3, n = 14` the spread reads `0.115`
                 #: and the deviation `0.154`, so the spread UNDER-states the
                 #: curve's error by `1.34x` there; that is recorded rather
-                #: than absorbed, and it is the row `working_notes.md` already
-                #: calls NOT DETERMINED.
+                #: than absorbed, and at this point the value is
+                #: NOT DETERMINED.
                 rec['tests'] = 'the exact curve, not the closed form'
                 rec['deviation_over_spread'] = float(
                     abs(rec['ratio'] - 1)/max(deep['spread'], 1e-30))
@@ -272,7 +272,7 @@ def stage_additive(ns=(6, 8, 10, 12, 14), qs=(2, 3), verbose=True):
 
 
 def stage_exponent(ns=(16, 32, 64, 128, 256, 512), qs=(2, 3), verbose=True):
-    """ `PATTERN` 11 applied where it bites: the exponent is BRACKETED, not
+    """ The exponent is BRACKETED, not
     chosen, and the elbow is located.
 
     Three columns, all of `A_mix`:
@@ -320,7 +320,7 @@ def stage_exponent(ns=(16, 32, 64, 128, 256, 512), qs=(2, 3), verbose=True):
 
 
 def stage_erf_price(ns=(8, 16, 32, 48, 60), qs=(2, 3), verbose=True):
-    """ `PATTERN` 21: the `erf`/CLT closure declared, priced, and REFUSED here.
+    """ The `erf`/CLT closure declared, priced, and REFUSED here.
 
     The closure is exactly the substitution `E_pi|u_1| -> sqrt(2/pi)` on the
     NORMALISED eigenvector, i.e. `E_pi|u_1| -> sqrt(2/pi) sqrt(E_pi[u_1^2])`.
@@ -375,7 +375,7 @@ def stage_erf_price(ns=(8, 16, 32, 48, 60), qs=(2, 3), verbose=True):
 def stage_relative_amplitude(ns=(6, 8, 10, 12), qs=(2, 3), verbose=True):
     """ `relative_strong`'s amplitude, closed, against the recorded projector.
 
-    `c_1(b*) = u_1(b*)^2/E_pi[u_1^2]` -- `PATTERN` 19's ratio exactly: a
+    `c_1(b*) = u_1(b*)^2/E_pi[u_1^2]` : a
     POINTWISE numerator and a CLASS-WIDE denominator, with all the
     `n`-dependence in the denominator's sum over the whole class.
 
@@ -385,9 +385,9 @@ def stage_relative_amplitude(ns=(6, 8, 10, 12), qs=(2, 3), verbose=True):
     transport of a same-sign closed form).  Agreement to `1e-12` is therefore a
     gate and not a tautology.
 
-    THE ORBIT-MASS QUESTION IS ANSWERED.  `working_notes.md` records
-    `c_1(b*) |O| pi_b(b)` as `0.4305, 0.2592, 0.1604, 0.1038` at `n = 6..12`
-    with the remark *"below the bound and decaying, with no constant to
+    THE ORBIT-MASS QUESTION IS ANSWERED.  The series
+    `c_1(b*) |O| pi_b(b)` reads `0.4305, 0.2592, 0.1604, 0.1038` at `n = 6..12`,
+    "below the bound and decaying, with no constant to
     recognise"*.  The constant is now recognisable because the decay is
     derived:
 
@@ -424,7 +424,7 @@ def stage_relative_amplitude(ns=(6, 8, 10, 12), qs=(2, 3), verbose=True):
                        cut_rank_note=('lambda_1 is SIMPLE in this sector '
                                       '(mixed_eigenvector.stage_pointwise), '
                                       'so r=1 is a cut BETWEEN eigenspaces '
-                                      '-- PATTERN 16 / lem:cutbasis'))
+                                      '-- lem:cutbasis'))
             if (n, q) in ref:
                 rec['c1_at_b_projector'] = ref[(n, q)]['c1_at_b']
                 rec['projector_rel'] = float(abs(
@@ -463,13 +463,13 @@ def stage_relative_depth(ns=(8, 10, 12, 14), qs=(2, 3),
     UNDER-states the depth by `1` to `10` layers, growing with `n` -- and
     under-stating a depth is the direction that certifies a design that has not
     been certified.  It is not a defect in `c_1(b*)`, which agrees with the
-    projector to `1e-13`: it is `PATTERN` 22's depth test.  `eps = 1e-3` is
+    projector to `1e-13`: it is a matter of depth.  `eps = 1e-3` is
     reached BEFORE the handover depth, where the curve still sits above its own
     asymptote (positive contamination from the `lambda_2` doublet), so the
     exact depth is later than the rank-1 form predicts.  Run deeper and the
     residual shrinks toward zero at every `n`: that is the discriminating
     check, and it is why this stage sweeps `eps` down to `1e-9` instead of
-    quoting one `eps`.  `PATTERN` 24's handover depth is reported per row
+    quoting one `eps`.  The handover depth is reported per row
     (`handover_T`), against `ln(1/eps)/ln(1/lambda_1)`, so a reader can see
     which side of it a given `eps` sits on.
     """
@@ -508,7 +508,7 @@ def stage_relative_depth(ns=(8, 10, 12, 14), qs=(2, 3),
                 rec['layers_leading'] = rec['T_leading'] - Te
                 rec['relative_layers_derived'] = \
                     float(rec['layers_derived']/Te)
-                #: PATTERN 24: quoted with the denominator it actually has,
+                #: quoted with the denominator it actually has,
                 #: `ln(lambda_1/lambda_{r+1})`, never `g_out(r)`.
                 l2 = spectrum.lambda_2(n, q) if hasattr(spectrum, 'lambda_2') \
                     else None
@@ -573,7 +573,7 @@ def stage_measurable(ns=(6, 8, 10), qs=(2,), verbose=True):
 
 
 def stage_labelsum(ns=(8, 10, 12), qs=(2, 3), verbose=True):
-    """ `PATTERN` 19 / `rem:labelsumscope` on the RING -- the case flagged
+    """ `rem:labelsumscope` on the RING -- the case flagged
     UNCHECKED.  This stage checks it, hypothesis by hypothesis.
 
     The remark says the label-sum machinery is free everywhere for
@@ -656,7 +656,7 @@ def stage_labelsum(ns=(8, 10, 12), qs=(2, 3), verbose=True):
 
 
 def stage_teeth(verbose=True):
-    """ `PATTERN` 23, on the DELIVERABLES rather than on the eigenvector.
+    """ Ablations on the DELIVERABLES rather than on the eigenvector.
 
       (a) `E_pi|u_1| -> sqrt(2/pi)` (the `erf` closure) -- priced in
           `stage_erf_price`; asserted here to move `A_mix` by more than the
@@ -733,7 +733,7 @@ def run(verbose=True):
         print('== measurable_strong ==')
     ms = stage_measurable(verbose=verbose)
     if verbose:
-        print('== PATTERN 19 / rem:labelsumscope on the ring ==')
+        print('== rem:labelsumscope on the ring ==')
     ls = stage_labelsum(verbose=verbose)
     if verbose:
         print('== teeth ==')
@@ -752,7 +752,7 @@ def run(verbose=True):
                 measurable_provenance=MEASURABLE_PROVENANCE,
                 order_of_limits=('eps -> 0 at fixed n, then n -> infinity; '
                                  'depth T is the dependent variable '
-                                 'throughout (PATTERN 2)'),
+                                 'throughout'),
                 verified_box=dict(
                     additive='n=6..14, q=2,3 against the exact 2^n curve; '
                              'closed form evaluated to n=512',

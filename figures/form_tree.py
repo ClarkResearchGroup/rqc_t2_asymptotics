@@ -91,7 +91,7 @@ def fig_rate(qs=S.QS):
     coincide identically, one curve for both, `tree_series.rate_data`'s
     docstring) and q=3,4,8 from the q-sweep spectral top mode.  MODEL:
     horizontal line at the series limit `mu(q) = 1-p-2p^2+2p^3-2.91p^4`,
-    `p=q/(q^2+1)` -- an independent small-p expansion (`mu_series.md`), not
+    `p=q/(q^2+1)` -- an independent small-p expansion, not
     fitted to these curves.  Right panel: `|exact-form|` on log y.
     """
     d = S.rate_data(qs)
@@ -228,7 +228,7 @@ def fig_qdep(qs=S.QS, eps=1e-3):
 # =========================================================== 4. mu(q) series
 def fig_muq():
     """`mu` vs `p=q/(q^2+1)`.  EXACT dots: `mu(q)` at q=2,3,4,8
-    (n=31/63-converged best estimate, `mu_series.md`, hand-transcribed, not
+    (n=31/63-converged best estimate, hand-transcribed, not
     re-derived).  MODEL: the p^4 series (solid) -- an independent small-p
     expansion, NOT fitted to these four points -- plus its p^2 and p^3
     truncations (thin lines), and two grey REFERENCE curves (path `1-2p`,
@@ -283,10 +283,10 @@ def fig_amplitude(q=2):
     (`tree_series.amplitude_data`).  OPEN markers: the EXACT rank-1 amplitude
     `ln A1 = ln(f_1(b_v) * E_pi|f_1|)`, from exact enumeration (n<=15) and a
     converged lumped Lanczos (n=23,24,31) (`reference/amplitude.json`,
-    `mn_exact_tight.md`, `amp_reconcile_tight.md`) -- a SEPARATE exact
+    `mn_exact_tight.md`) -- a SEPARATE exact
     quantity (rank-1 truncation of the same expansion), not a model. A third
     q=3 leaf series (triangles) is included for cross-q comparison
-    (`mn_arity_tight.md`).
+    (`mn_arity.py`).
 
     NO FORM/MODEL LINE IS DRAWN. The growth law of `ln A1` in `n` is open
     (q=2 increments still growing at n=31; q=3 leaf increments nearly
@@ -296,7 +296,7 @@ def fig_amplitude(q=2):
     `|ln A1 - ln(A_eff)|` -- the gap between the two EXACT-ish quantities on
     the left panel (rank-1 amplitude vs the full multi-mode effective
     amplitude), at the n where both are available. The mode expansion is
-    non-normal (`scaling_tight.md`: sub-leading modes can be 20-50x the
+    non-normal (sub-leading modes can be 20-50x the
     leading one and mostly cancel), so this gap can be large in either
     direction -- it measures how much rank-1 truncation misses, not a
     formula's error.
@@ -361,7 +361,7 @@ def fig_antidepth(qs=(2, 3, 4), eps=1e-3):
     `mu(q)` is `reference/mu_series.json`'s exact large-n value. Right
     panel: `|form/exact-1|` for anticoncentration against both forms;
     relative_weak carries no form here (the two notions' T(1e-3) coincide
-    almost everywhere per `notions.md`'s argmax note, so it is shown only
+    almost everywhere (argmax check), so it is shown only
     for comparison).
     """
     anti = S.notions_series('anticoncentration', qs)

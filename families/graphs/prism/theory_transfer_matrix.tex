@@ -1,8 +1,8 @@
 %% Transfer-matrix approach to lambda_1(n,q) on the prism C_m x K_2 (a fragment,
 %% without preamble).  The closed class structure of the cycle generalises; the
-%% rung-Fourier ansatz does not close, and the large-n rate is measured but not
-%% derived.  Tags: [DERIVED], [VERIFIED] (against exact numerics), [GUARD]
-%% (regression check only).
+%% rung-Fourier ansatz does not close (it gives no closed form), and the large-n
+%% rate is measured but not derived.  Tags: [DERIVED], [VERIFIED] (against exact
+%% numerics), [GUARD] (regression check only).
 
 \section*{Prism graphs: the rung transfer matrix, attempted}
 
@@ -20,12 +20,12 @@ states, which have the \emph{same} weight, so $|\vec a|$ is exactly
 unchanged. Either way $|\vec a|\bmod2$ is invariant under one edge
 application, for \emph{any} graph and \emph{any} choice of edge: this is the
 argument \texttt{graphs/cycle} and \texttt{graphs/path} both use, and it
-never touched the graph's connectivity. Consequently the prism's same-sign
+does not use the graph's connectivity. Consequently the prism's same-sign
 sector has exactly the same closed-class structure as every other
-\texttt{graphs/*} cell at $k=2$: two classes, $|\vec a|$ even and odd, and
+\texttt{graphs/*} family at $k=2$: two classes, $|\vec a|$ even and odd, and
 the rung edges (the one structural feature the prism adds over a bare cycle)
-contribute no new invariant. \textbf{This answers PATTERN 13's question
-directly: the rung structure adds nothing to the closed-class count.}
+contribute no new invariant: \textbf{the rung structure adds nothing to the
+closed-class count.}
 
 \subsection*{2. The rung-Fourier-mode ansatz: what generalises, and what
 does not}
@@ -35,7 +35,7 @@ and inner bit $a_{m+i}$, edge set $3m$ edges (outer ring, inner ring, rungs,
 \texttt{ensemble.py:edges}). One layer is $K_{\rm layer}=\frac1{3m}\sum_e
 \widehat K_e$, $\widehat K_e$ the edge kernel embedded on the rest of the
 space as identity. The natural per-rung state is $\sigma_i=(a_i,a_{m+i})\in
-\{0,1\}^2$, a 4-letter alphabet, and PATTERN's suggested ansatz is a single
+\{0,1\}^2$, a 4-letter alphabet, and the ansatz tried is a single
 Fourier mode $k$ in the rung index $i$ times a fixed 4-vector: $f(\vec
 a)=\sum_i e^{2\pi\mathrm i kj/m}\,\phi(\sigma_i)$ or a real combination
 thereof, generalising the cycle's $k=1$ (really $\pi/n$, antiperiodic)
@@ -52,8 +52,8 @@ at every $n$ tested) is an exact $+1$ eigenvector of $\mathrm{SWAP}$: $\|
 $\|\mathrm{SWAP}\,u_1+u_1\|_\infty\sim0.3$--$0.5$ at $n=6,8,10$ (dense
 eigensolve of the full same-sign even block, built from
 \texttt{shared.kernels.apply\_layer}). So the top mode does live in the
-swap-symmetric channel, as the ansatz's ``one internal vector shared by
-outer and inner'' would require. That part is now \textbf{[DERIVED]} at every $m$, $q$:
+swap-symmetric channel, as the ansatz, with one internal vector shared by the
+outer and inner rings, would require. That part is \textbf{[DERIVED]} at every $m$, $q$:
 \texttt{thm:glperron} of \texttt{theory/gap\_lower\_bound.tex} gives an
 $\mathrm{Aut}$-invariant eigenfunction at the top. Simplicity is still only measured.
 
@@ -82,15 +82,13 @@ determine $u_1$ up to the claimed lattice sum. \textbf{The 4-state
 per-rung transfer matrix is real (it is what generates the swap-symmetric
 channel), but the dominant eigenvector is not a rank-1 object in it}: it
 retains genuine dependence on the finer outer/inner structure even after
-swap-symmetrisation, i.e.\ on at least a 2-component field per rung (matching
-PATTERN's ``$4\times4$ or smaller by rung symmetry'' -- the symmetry only
-gets the alphabet down to 3 swap-orbits per rung, not to the scalar the
-naive one-mode ansatz needs). \textbf{This is the place the ansatz fails},
-precisely as the task asked to identify: swap-symmetry is real and free, but
-it is not enough on its own to reduce the problem to a single scalar
-Fourier mode, and no further reduction was found in the time available.
-\textbf{Consequence: no closed-form $\lambda_1(n,q)$ or eigenvector was
-derived.} What follows is numerics only, reported as numerics.
+swap-symmetrisation, i.e.\ on at least a 2-component field per rung (the
+symmetry only gets the alphabet down to 3 swap-orbits per rung, not to the
+scalar the naive one-mode ansatz needs). \textbf{This is where the ansatz
+fails}: swap-symmetry is real and free, but it is not enough on its own to
+reduce the problem to a single scalar Fourier mode, and no further reduction
+was found. \textbf{Consequence: no closed-form $\lambda_1(n,q)$ or eigenvector
+was derived.} What follows is numerics only.
 
 \subsection*{3. Large-$n$ rate: measured, not derived}
 
@@ -126,7 +124,7 @@ somewhere in $[0.78,0.79]$ and \emph{shrinking} past $n=10$, but whether
 that is convergence to a constant with an $O(1/n)$ (not $O(1/n^2)$) term,
 an even/odd-$m$ splitting into two interleaved sequences, or residual
 level-crossing contamination from the nearby degenerate pair, is not
-resolved. \textbf{This is the honest state of PATTERN 13-19 on this
-family}: the rate is measured to four digits at six sizes and matches
-neither of the two most natural guesses, and the transfer-matrix ansatz
-that would explain it in closed form does not close at rank 1.
+resolved. \textbf{In summary}, on this family the rate is measured to four
+digits at six sizes and matches neither of the two most natural guesses, and the
+transfer-matrix ansatz that would explain it in closed form does not close at
+rank 1.

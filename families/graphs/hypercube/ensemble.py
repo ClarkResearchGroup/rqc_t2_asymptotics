@@ -17,7 +17,7 @@ across depth, so the depth-`T` kernel is the `T`-th power of the one-layer
 kernel.
 
 THE RULE IS `edge_averaged`, same convention as `complete`/`star`/`path`/
-`cycle`/`prism`/`lps`.  ONE LAYER IS ONE GATE (`PATTERN.md` section 0.7): `s`
+`cycle`/`prism`/`lps`.  ONE LAYER IS ONE GATE: `s`
 and `T` coincide.
 
 `m` VS `n` -- READ THIS BEFORE CALLING ANYTHING HERE.  Per `README.md`'s
@@ -152,7 +152,7 @@ def adjacency_spectrum(n):
 def routes():
     """ The named routes producing a number for this family, with the `n`
     range each is valid on, so every recorded value says which route produced
-    it by construction rather than by inspection (`CONVENTIONS.md` section 3).
+    it by construction rather than by inspection.
 
     Mirrors `graphs/path.routes()`'s `dense_2n` entry. """
     return {

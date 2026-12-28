@@ -2,7 +2,7 @@
 The matrix-product brickwork route: gates, and the negative tests that show the
 gates can fire.
 
-`CONVENTIONS.md` section 6 asks for three tiers, all gated downward, and the
+There are three test tiers, all gated downward, and the
 third -- *"a suite containing only passes does not show where the assumptions
 bind"* -- carries most of the weight for a TRUNCATED route.  A truncated route's
 failure mode is a number that is smooth in `n`, smooth in `T`, monotone, and the
@@ -64,7 +64,7 @@ def _exact_deviation(ens, n, q, sector, b, depth):
 def test_stationary_mps_matches_shared_kernels(n, q, tol):
     """ The MPS stationary measure is a SECOND implementation of a formula.
 
-    `CONVENTIONS.md` section 9 licenses duplicated physics only when it is
+    Duplicated physics is acceptable only when it is
     cross-checked; this is the cross-check.  Both parity classes of the
     same-sign sector, because there are two and reaching for "the" stationary
     measure there is the standing error `shared/kernels.py` warns about.
@@ -347,8 +347,7 @@ def test_class_reduced_max_equals_the_dense_max_over_all_labels(ens, name, n):
 
 def test_class_reduced_route_refuses_odd_n_and_oversized_n():
     """ Even `n` only by decision, and capped where `to_dense` caps. Both
-    refuse by name rather than degrading -- `CONVENTIONS.md` section 6's
-    "validity is a code state". """
+    refuse by name rather than degrading: validity is a code state. """
     with pytest.raises(ValueError, match='odd'):
         TC.max_over_classes(OPEN, 9, 2)
     with pytest.raises(ValueError, match='to_dense caps'):

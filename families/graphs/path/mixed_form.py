@@ -4,8 +4,8 @@
 The MIXED sector of `graphs/path`, in closed form: the `r = 2` dominant plane,
 its canonical basis, and the two strong notions' amplitudes.
 
-THE TRANSPORT, AND WHY IT IS LICENSED WITHOUT A CROSSOVER MEASUREMENT.
-`PATTERN.md` 2.5 Test 1: transporting an **exact** closed form through the
+THE TRANSPORT, AND WHY IT NEEDS NO CROSSOVER MEASUREMENT.
+Transporting an **exact** closed form through the
 sector similarity is an identity, so it needs no conditioning argument -- the
 `cond(M) = 2.618^n` ceiling multiplies the INPUT's own relative error, and
 `wall_form.py`'s input has none (it is exact at finite `n`, gated at `4.4e-16`).
@@ -31,10 +31,11 @@ as in `wall_form`, same `lambda_k = 1 - e_k`.  Gated in `stage_transport`:
 componentwise eigenvalue-equation residual `<= 2.6e-16`, `q = 2,3,5`,
 `n = 4..10`, `k = 1,2`, both `p`.
 
-THE CANONICAL BASIS, AND IT IS A THIRD MECHANISM.  `PATTERN.md` 2.5b's `r > 1`
-branch offers two shapes of degenerate plane -- one with a LOCALIZED member
-(kill it with a Dirichlet condition; `graphs/complete`) and one with two smooth
-profiles (no canonical basis; quote projector-measurable things only).  This
+THE CANONICAL BASIS, AND IT IS A THIRD MECHANISM.  A degenerate plane usually
+comes in one of two shapes: one with a LOCALIZED member (kill it with a
+Dirichlet condition; `graphs/complete`), or two smooth profiles (no canonical
+basis; quote projector-measurable things only).  This
+plane is neither.  Its two members are the images of the two same-sign PARITY
 plane is neither.  Its two members are the images of the two same-sign PARITY
 blocks, and in the mixed sector that is exactly the split by **reflection
 parity**: `p = 0` gives `F(R) + F(L) + w`, symmetric under `L <-> R`; `p = 1`
@@ -49,8 +50,8 @@ WHY BOTH MEMBERS ARE KEPT SEPARATELY.  The `relative_strong` readout is
 quadratic and wants only `diag P_2 = u_sym^2 + u_anti^2`; the `additive_strong`
 readout is an `l1` norm of `u_sym(b) u_sym + u_anti(b) u_anti` and needs the
 members individually, because the near-cancellation between them IS the
-content.  That is the same asymmetry `PATTERN.md` C records against D, and it
-is why this file exposes `members()` and not only `projector_diag()`.
+content.  That is why this file exposes `members()` and not only
+`projector_diag()`.
 
 EVERY FUNCTIONAL IS `O(n^2)`.  Labels fall into classes indexed by `(l, r)`,
 `l + r <= n-1`; the class mass under `pi(b) ~ (q^2-1)^{#zeros(b)}` is
@@ -76,12 +77,11 @@ from families.graphs.path import eigenvector as EV                 # noqa: E402
 from families.graphs.path import spectrum as SP                    # noqa: E402
 from families.graphs.path import wall_form as WF                   # noqa: E402
 
-#: The tie unit for every count in this file, named in the field (rule 22).
+#: The tie unit for every count in this file, named in the field.
 #: Classes here are `(leading ones, trailing ones)` pairs and are NOT labels:
 #: the extremal class `(0, n-1)` holds exactly one label and its reflection
-#: `(n-1, 0)` another, while a bulk class holds `2^{n-l-r-2}` labels.  Quoting
-#: a class count as a label count is exactly the error `PATTERN.md` C 2.1 has
-#: on record.
+#: `(n-1, 0)` another, while a bulk class holds `2^{n-l-r-2}` labels.  A class
+#: count is not a label count.
 TIE_UNIT = ('labels (the mixed sector is not split by parity, so this is the '
             'count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS '
             'count of the same argmax is 2 as well here, because the extremal '
@@ -156,7 +156,7 @@ def members(n, q, k=1):
 def projector_diag(n, q, k=1):
     """ `diag P_2 (b) = u_sym(b)^2 + u_anti(b)^2` on the class grid -- the
     `relative_strong` rank-2 amplitude, formed as a projector diagonal and
-    never as two amplitudes and a difference (`PATTERN.md` 0.3). """
+    never as two amplitudes and a difference. """
     l, r, mass, us, ua = members(n, q, k)
     return l, r, mass, us*us + ua*ua
 
@@ -179,7 +179,7 @@ def amp_relative_strong(n, q, k=1):
 
 def amp_additive_strong(n, q, k=1, max_classes=4000):
     """ `max_b || ( u_sym(b) u_sym + u_anti(b) u_anti )^+ ||_{L1(pi)}` --
-    `PATTERN.md` C's rank-`r` additive amplitude at `r = 2`.
+    the rank-`r` additive amplitude at `r = 2`.
 
     The factor `2` of `eps_a = 2 max_b TVD` cancels here exactly as it does at
     `r = 1`: `<pi, u_i> = 0` for both members, so the combination has zero mean
@@ -348,16 +348,15 @@ def stage_exact(ns=(4, 6, 8), qs=(2, 3), n_depths=6, verbose=True):
                    `eps_a = 2 max_b TVD` already cancelled by <pi, g_b> = 0]
     and what is reported is the RATIO exact/estimate at each depth, which must
     approach `1` from below for the relative one (it is a truncation of a
-    non-negative sum, `PATTERN.md` 0.4) and need not for the additive one (the
-    `l1` truncation is not a bound, `PATTERN.md` C 2.3).
+    non-negative sum) and need not for the additive one (the
+    `l1` truncation is not a bound).
 
     THE COLLAPSE IS RECORDED, NOT MEASURED FOR EVIDENCE.  This family's layer
     is a mixture over gate sets of single Haar gates on disjoint supports,
     i.i.d. across depth, so `cor:gramgaterule` gives `A1''` at EVERY depth and
-    the mixed pair max EQUALS the mixed diagonal max -- `PATTERN.md` D says to
-    cite the corollary and skip the measurement.  The ratio is recorded anyway
-    because it is free, and it is labelled as an observation: `PATTERN.md` D's
-    third rider is explicit that a collapse observation is not a confirmation.
+    the mixed pair max EQUALS the mixed diagonal max.  The ratio is recorded
+    anyway because it is free, and it is labelled as an observation: observing
+    a collapse is not a confirmation of it.
     """
     from shared import notions as NT
     out = []
@@ -380,8 +379,8 @@ def stage_exact(ns=(4, 6, 8), qs=(2, 3), n_depths=6, verbose=True):
             depths = [max(1, int(round(T_stop*j/n_depths)))
                       for j in range(1, n_depths + 1)]
             # ONE LAYER PER MULTIPLY, NOT `matrix_power` OF A LARGE STEP.
-            # An earlier version advanced by `matrix_power(K, 71)` and the
-            # ratios below drifted to 1.04-1.21 and then sat FLAT there, which
+            # Advancing by `matrix_power(K, 71)` makes the
+            # ratios below drift to 1.04-1.21 and then sit FLAT there, which
             # reads exactly like a converged wrong amplitude.  It is
             # accumulation: squaring a row-stochastic K with absolute error E
             # gives KE + EK, so the error grows with the depth of the SQUARING
@@ -410,7 +409,7 @@ def stage_exact(ns=(4, 6, 8), qs=(2, 3), n_depths=6, verbose=True):
                            pair_over_diagonal=eps_r/float(dia.max()),
                            # column ties AT the argmax row -- NOT the label tie
                            # count, which is 2 by reflection.  Two different
-                           # integers, named (PATTERN.md C 2.1).
+                           # integers, named.
                            argmax_row=format(int(np.argmax(pair)), f'0{n}b'),
                            argmax_column_ties=int(ties[int(np.argmax(pair))]),
                            above_floor=bool(float(tvd.max()) > 1e3*floor))

@@ -2,18 +2,17 @@
 # -*- coding: utf-8 -*-
 """
 The dominant eigenvector of `graphs/path`, and the three scalars every notion
-reads off it.  `PATTERN.md` 2.4 test 2, 2.5, and the `r = 1` closed form of
-section C.
+reads off it: the live-level test, the rank, and the `r = 1` closed forms.
 
 WHY ONE FILE FOR THREE NOTIONS.  Under `A6` + `A7` the whole amplitude side of
 this family is functionals of ONE object, `u_1`:
 
-    relative_weak / relative_strong   c_1(b) = u_1(b)^2                 (2.5)
-    anticoncentration                 c_1(0) = u_1(0)^2                 (B)
-    additive_* / measurable_*         max_b |u_1(b)| * E_pi|u_1|        (C)
+    relative_weak / relative_strong   c_1(b) = u_1(b)^2
+    anticoncentration                 c_1(0) = u_1(0)^2
+    additive_* / measurable_*         max_b |u_1(b)| * E_pi|u_1|
 
 The third line is the one worth stating carefully, because it is what makes the
-additive amplitude DERIVABLE rather than fitted.  `PATTERN.md` section C:
+additive amplitude DERIVABLE rather than fitted:
 `<pi, u_1> = 0` (every non-stationary right eigenvector is `L2(pi)`-orthogonal
 to the constant), so `E_pi[u_1^+] = E_pi[u_1^-] = (1/2) E_pi|u_1|`, the positive
 part of `u_1(b) u_1` is `|u_1(b)|` times whichever half matches the sign, and
@@ -26,23 +25,21 @@ numerically rather than assuming it -- it is simultaneously the check that what
 we hold is the eigenvector and not a surviving stationary component.
 
 THE GAUGE.  `eigh` on `S = sign(K) sqrt(K K^T)`, built from the KERNEL and never
-from `pi` (`spectrum.symmetrise`; `PATTERN.md` 2.5).  `u_i = v_i / sqrt(pi)`
+from `pi` (`spectrum.symmetrise`).  `u_i = v_i / sqrt(pi)`
 recovers the stochastic-gauge right eigenvector normalised so that
 `sum_a pi(a) u_i(a) u_j(a) = delta_ij`, which is the normalisation the expansion
 `K^T(b,a)/pi(a) - 1 = sum_i lambda_i^T u_i(a) u_i(b)` needs.  Both are asserted.
 
 Reach is `n <= 12`: dense `4^n` in `apply_layer`.
 
-WHAT THIS FILE DOES NOT CLAIM.  There is no semi-empirical FORM for `u_1` here
-(`PATTERN.md` 2.5b), and the working notes record the search that failed: `u_1`
-regressed on `{1, a_j}`, `{1, (-1)^{a_j}}`, `{1, walls}` and
+WHAT THIS FILE DOES NOT CLAIM.  There is no semi-empirical FORM for `u_1` here:
+`u_1` regressed on `{1, a_j}`, `{1, (-1)^{a_j}}`, `{1, walls}` and
 `{1, signed walls}` leaves relative max residuals `0.20`-`0.85` at `n = 6, 8`.
-It is a Slater determinant over the wall modes and the pointwise formula is
-unwritten -- this family's `README.md` already lists it as the open item, and
-`PATTERN.md`'s coverage table records that no family on the grid has a derived
-amplitude.  So the amplitudes below are `[V]` measurements over a stated `n`
-range, and the additive one is `[D]` *given* the relative one, which is a
-strictly weaker and honest claim than a closed form.
+It is a Slater determinant over the wall modes and the general pointwise formula
+is not written out; this family's `README.md` lists it as the open item.  So the
+amplitudes below are `[V]` measurements over a stated `n` range, and the
+additive one is `[D]` *given* the relative one, which is a strictly weaker claim
+than a closed form.
 """
 
 import json
@@ -66,7 +63,7 @@ from families.graphs.path import spectrum as SP                    # noqa: E402
 #: enormous and that is the point of quoting a number rather than a verdict:
 #: the dead modes come back at `1e-32`-`1e-27` and the live ones at
 #: `1e-2`-`1e+1`, so 25 orders of magnitude separate the two populations at
-#: every `n = 6..12` and `q = 2, 3`.  `PATTERN.md` section 0.3: quote the floor
+#: every `n = 6..12` and `q = 2, 3`.  Quote the floor
 #: value, because `0` and `1e-25` license different claims.
 DEAD_TOL = 1e-20
 
@@ -108,7 +105,7 @@ def eigensystem(n, q, sector='same', p=0, top=8, allow_mixed_columns=False):
 
     `sector='same'` -> one parity block of `|b|`; `sector='mixed'` -> the
     complement of the absorbing all-ones label.  The two restrictions are
-    different objects (`PATTERN.md` A G1) and applying the same-sign one in the
+    different objects and applying the same-sign one in the
     mixed sector silently returns `lambda_1 = 1`; `assert_class_restriction`
     below is what refuses that.
 
@@ -151,7 +148,7 @@ def assert_class_restriction(w, sector, tol=1e-10):
 
     `A7`: each sector has two closed classes, so the UNRESTRICTED kernel has
     `lambda_1 = 1` in both sectors and every downstream number is vacuous.  This
-    is the assertion `PATTERN.md` A G1 asks to be written rather than
+    is an assertion to be written rather than
     remembered, and it names the decomposition it is enforcing.
     """
     units = int(np.sum(np.abs(w - 1.0) < tol))
@@ -167,7 +164,7 @@ def assert_pi_orthogonal(pi, U, tol=1e-11):
     """ `<pi, u_i> = 0` for every `i >= 1`, and `<pi u_i, u_j> = delta_ij`.
 
     The first is the hypothesis the `r = 1` additive closed form rests on
-    (`PATTERN.md` section C) AND the check that no stationary component
+    (`<pi, u_1> = 0`) AND the check that no stationary component
     survived; the second is the normalisation the eigenvector expansion needs.
     Both are one reduction each, so there is no reason to assume either.
     """
@@ -186,14 +183,14 @@ def assert_pi_orthogonal(pi, U, tol=1e-11):
 # ------------------------------------------------------- the three functionals
 def amplitude_relative(n, q, p=0):
     """ `c_1(b*) = max_b u_1(b)^2` in one parity block -- the `relative_weak`
-    amplitude at rank 1 (`PATTERN.md` 2.5, on the diagonal under `A6`). """
+    amplitude at rank 1 (on the diagonal under `A6`). """
     idx, w, U, pi = eigensystem(n, q, 'same', p, top=1)
     return float(np.max(U[:, 1]**2))
 
 
 def amplitude_additive(n, q, p=0):
     """ `max_b |u_1(b)| * E_pi|u_1|` -- the `additive_weak` amplitude at rank 1,
-    section C's `l1` closed form, with the factor `2` of `eps_a = 2 max_b TVD`
+    the `l1` closed form, with the factor `2` of `eps_a = 2 max_b TVD`
     already cancelled against the `1/2` from `<pi, u_1> = 0`. """
     idx, w, U, pi = eigensystem(n, q, 'same', p, top=1)
     assert_pi_orthogonal(pi, U)
@@ -211,7 +208,7 @@ def mixed_projector(n, q, r=2):
     `(labels, r_used, lambdas, P, pi, diag)` where `P` is `2^n-1` square and
     `diag(b) = P[b,b]/pi(b)` is the amplitude the relative readout wants --
     formed as a projector diagonal, never as a sum of two squared eigenvector
-    components and a difference (`PATTERN.md` 0.3: at `n=64` in another family
+    components and a difference (at `n=64` in another family
     the two contributions were `1.05e12` each and `8.7e-2` together).
     """
     Kd = SP.dense_kernel(n, q, 'mixed')
@@ -235,7 +232,7 @@ QS = (2, 3)
 
 
 def stage_live_modes(ns=(6, 8, 10, 11, 12), qs=QS, verbose=True):
-    """ `PATTERN.md` 2.4 test 2 / A G3 item 2: `c_i(b*)` for the top levels,
+    """ Which levels are live: `c_i(b*)` for the top levels,
     with the level's SUBSET label attached rather than its rank.
 
     A rank is not a durable name for a level on this family -- the level
@@ -286,8 +283,8 @@ def stage_amplitude(ns=NS, qs=QS, verbose=True):
 
     TIE UNIT IS **LABELS**.  There is no lumped or class coordinate anywhere in
     this route -- it is the dense `2^n` one -- so `labels` is the only unit
-    available and saying so is the whole of `PATTERN.md` section C 2.1-2.2's
-    `tie_unit` requirement.  A weight count would be a different integer.
+    available, and every tie count carries its `tie_unit`.  A weight count
+    would be a different integer.
     """
     rows = []
     for n in ns:
@@ -330,7 +327,7 @@ def stage_amplitude(ns=NS, qs=QS, verbose=True):
 
 
 def stage_anticoncentration_amplitude(ns=NS, qs=QS, verbose=True):
-    """ Section B: the label is fixed at all-zeros, so the amplitude is
+    """ The label is fixed at all-zeros, so the amplitude is
     `c_1(0) = u_1(0)^2` and nothing else.  Reported beside `max_b c_1(b)` so the
     gap between the two notions -- which IS the dominant-label question -- is a
     number rather than a remark. """
@@ -350,7 +347,7 @@ def stage_anticoncentration_amplitude(ns=NS, qs=QS, verbose=True):
 
 
 def stage_teeth(verbose=True):
-    """ Show the two assertions can fail (`PATTERN.md` section 0.8 item 4). """
+    """ Show the two assertions can fail. """
     out = {}
     n, q = 6, 2
     # 1. no restriction at all -> two unit eigenvalues

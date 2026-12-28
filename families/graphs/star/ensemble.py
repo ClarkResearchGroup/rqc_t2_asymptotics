@@ -16,7 +16,7 @@ layers (spokes swept in fixed order) is an ensemble with deterministic gate
 placement, not this one.  See `phase0.py`, stage `teeth`, for the
 corruption this family runs in place of Phase 0b's named one.
 
-ONE LAYER IS ONE GATE HERE (`PATTERN.md` section 0.7): the paper's circuit-size
+ONE LAYER IS ONE GATE HERE: the paper's circuit-size
 variable `s` and the layer count `T` coincide, and there is no factor of order
 `n` to reconcile.  This is worth stating for the star specifically because the
 plausible-looking alternative -- one *sweep* over all `n-1` spokes -- is a
@@ -78,7 +78,7 @@ def sweep_layers(n):
 
 def routes():
     """ The named routes producing a number for this family, with the `n` range
-    each is valid on (`CONVENTIONS.md` section 3). """
+    each is valid on. """
     return {
         'dense_2n': {
             'what': 'full 2^n label kernel, layer applied as a mixture over '
@@ -110,7 +110,7 @@ def routes():
             'note': 'legal for a RATIO readout, not only an additive one, '
                     'because pi is constant on orbits -- kernel lumpability '
                     'alone would give the class masses and not the per-label '
-                    'pi the ratio needs (PATTERN.md 1.3). Gated entry by entry '
+                    'pi the ratio needs. Gated entry by entry '
                     'against dense_2n by gate_reduced.py at n=6,8 and by '
                     'notions_all.py at n=6,8,10, both sectors. The wall is '
                     'float64 DYNAMIC RANGE, not time and not memory: the '
@@ -136,7 +136,7 @@ def routes():
                     'the routes above',
             'valid_n': (2, 5),
             'exact': True,
-            'note': 'the Phase 0 gate, per PATTERN.md section 0.1. Cost is '
+            'note': 'the Phase 0 gate. Cost is '
                     'q^(4n) per label: 65 kB at n=4, 1 MB at n=5, 17 MB at '
                     'n=6, times 2^n labels.',
         },

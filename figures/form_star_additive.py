@@ -10,7 +10,7 @@ sqrt(c_lead n) and E_pi[(u_1)^+] -> 1/sqrt(2 pi).  Nothing is fitted.
 TOP PANEL -- the amplitude, in the scaling that makes the form a horizontal
 line: the plateau of eps_a(T) lam_1^-T divided by sqrt(n), against
 sqrt(2 c_lead/pi).  Four q, because the two q=2 decimals this family was once
-caught on (PATTERN.md 2.5b) are exactly what a single-q plot would restate: the
+caught on are exactly what a single-q plot would restate: the
 prefactor moves 1.162 -> 0.969 across q = 2..5 and a q-blind constant cannot
 follow it.
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-`PATTERN.md` Phase 0 and Phase 0b for `brickwork/open_boundary`.
+Gates on the kernel and on deliberate corruptions for `brickwork/open_boundary`.
 
 Phase 0 gates the production route against an INDEPENDENT construction; Phase 0b
 feeds that gate deliberate corruptions and records the margin by which each is
@@ -21,7 +21,7 @@ The independent construction itself is NOT written here.  It is
 `gatesets` mixture; it has no Weingarten calculus, no closed-form edge kernel and
 no closed-form Haar reference, and it propagates the full `q^(4n)` two-copy
 operator rather than a label vector, so the comparison is a real test of
-A5/Markovianity rather than a restatement of it (`PATTERN.md` section 0.1).
+A5/Markovianity rather than a restatement of it.
 Only the twenty lines that drive it around a *cycle* are new, because that file
 has a `depth` argument and no phase argument -- and a driver is exactly what this
 family was missing everywhere else too.
@@ -33,8 +33,8 @@ An earlier implementation pins the same refutation
 last line `assert not np.allclose(Ks[0] @ Ks[1], avg @ avg)`), and it is the
 error a "just take `K^T`" habit actually produces.
 
-THE NAMED CORRUPTION, FROM THE OTHER SIDE.  Several `graphs/*` families find `PATTERN.md`
-Phase 0b's *named* corruption -- "an edge-averaged mixture over the same edges"
+THE NAMED CORRUPTION, FROM THE OTHER SIDE.  Several `graphs/*` families find the standard
+*named* corruption -- "an edge-averaged mixture over the same edges"
 -- inert, because edge-averaging is their own rule.  **On this family it is
 live**, since edge-averaging over these edges is `graphs/path`, a different family
 on the same connectivity.  So this file runs it as `edge_averaged_same_edges`
@@ -48,7 +48,7 @@ composing two depth segments without carrying `t0`.  It is also the sharpest
 available test that the driver is indexing depth at all: a route that had
 silently collapsed to a power would give **zero** margin here.
 
-EXEMPTIONS, written down rather than skipped (`PATTERN.md` section 0.8 rule 5).
+EXEMPTIONS, written down rather than skipped.
 
   * *Phase 0 is exempt from section 0.6 item 6 (carry the deviation, reproject
     every step): it compares whole kernels entrywise, so there is no reference
@@ -84,7 +84,7 @@ import test_independent_kernel as oracle                           # noqa: E402
 
 FAMILY = 'brickwork/open_boundary'
 
-#: `PATTERN.md` Phase 0: the tolerance scales with the size of the object.
+#: The tolerance scales with the size of the object.
 #: Same multiple of `row_functional_floor(n) = 2^n * eps_mach` the other
 #: families use, so one number is quoted in two phases.
 TOL_MULTIPLE = 64.0
@@ -204,7 +204,7 @@ def _twirls(n, depth, layer_cycle):
 
 
 def stage_predict():
-    """ `PATTERN.md` Phase 0: state the size of the object and predict the wall
+    """ State the size of the object and predict the wall
     time BEFORE running.  Covers EVERY stage that builds an oracle, not just
     `PLAN` -- `graphs/path` hit the cap because its prediction modelled one
     stage and a different stage was the expensive one. """
@@ -378,14 +378,13 @@ def stage_teeth(verbose=True):
     """ Phase 0b: corrupt the route on purpose and record the margin.
 
     Two columns -- full kernel and diagonal alone -- because the second measures
-    the blindness the gate exists to compensate for (`PATTERN.md` section 0.6
-    item 1), and it is a per-family number, not a claim.
+    the blindness the gate exists to compensate for, and it is a per-family number, not a claim.
     """
     out = []
     q = 2
     for n, truth_kind in ((4, 'oracle'), (6, 'production'), (8, 'production')):
         cyc = ensemble.layers(n)
-        # `PATTERN.md`'s NAMED corruption, which is inert
+        # The NAMED corruption, which is inert
         # on several graphs/* families: an edge-averaged mixture over the
         # same edges.  On this family it is `graphs/path` -- a different family
         # of the grid on the same connectivity -- and therefore live.
@@ -520,8 +519,7 @@ def stage_notions(verbose=True):
                   'arg_additive_same', 'ties_additive_same'):
             row[k] = int(a[k])
         row['floor'] = a['floor']
-        # The diagonal collapse, measured at BOTH parities.  `PATTERN.md`
-        # section 0.2's rider says it is numerically EXACT at even brickwork
+        # The diagonal collapse, measured at BOTH parities.  It is numerically EXACT at even brickwork
         # depth where it is unlicensed, and that the max there is attained by a
         # diagonal/off-diagonal TIE rather than by dominance -- so a small-n
         # verification is actively misleading.  Measured rather than trusted,

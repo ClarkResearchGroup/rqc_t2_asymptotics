@@ -34,8 +34,8 @@ it the family's error is a trap.
 CARRY CLASS MASSES, NEVER PER-STATE PROBABILITIES.  `P[(k,l)]` here is the total
 probability of the orbit, `sum_{a in O} K^T(b,a)`, and `TVD = (1/2) sum_O |P[O]
 - Pi[O]|` is then exact.  Dropping the multiplicity `m(k,l) = C(h,k) C(n-h,l)`
-divides each class term by `m` and **passes every upper-bound assertion**
-(correctness audit C1 Class 1; `perfect_matching` measured 1.1866e-1 true against
+(`perfect_matching` measured 1.1866e-1 true against
+(`perfect_matching` measured 1.1866e-1 true against
 6.9218e-2 dropped, with the chi^2 bridge passing at every depth).  The guards
 that do fire are here and are run by `gate.py`: total mass 1 at every depth,
 `sum_O m(O) = 2^n`, and **detailed balance** of the lumped kernel against the
@@ -91,18 +91,12 @@ against `10^374`.  The relative mask under-reports by **145.9x at n = 400** with
 the argmax sitting at `Pi/Pi_max = 2.3e-49`, and its corruption begins at
 **n = 105**, not at 400.
 
-**A RETRACTION, because it was this file's stated reason for the log route.**
-The earlier text said the exact-zero mask "is worse than what it replaces, by a
-factor of four in `n`" -- 538 against 2404.  **That compared the exact-zero
-mask's SUPPORT-SET wall against the absolute mask's ANSWER wall.**  Measured
-like against like, the exact-zero mask's answer wall is **2593**, i.e. *better*
-than the absolute mask's 2404, so the claim "the obvious fix is worse" is
-false.  It is a plausible wrong answer, because both numbers in it are true.
+The exact-zero mask's answer wall (**2593**) is above the absolute mask's
+(2404).  Its support-set wall (544) is not the number to compare with that.
 
-`PATTERN.md` 0.6 item 2's rule ("closed-form references have exact zeros and are
-safe; computed ones are not") is still incomplete for a third reason, which the
-does not cover: a closed form evaluated at a size
-where its own *nonzero* values underflow.  On this family that begins at
+The rule "closed-form references have exact zeros and are safe; computed ones
+are not" is also incomplete for a third reason: a closed form evaluated at a
+size where its own *nonzero* values underflow.  On this family that begins at
 `n = 544` and it is a support-set defect from there, whatever it does to the
 answer.
 
@@ -299,7 +293,7 @@ def log_reference_masses(n, h, q, sector):
 
     `pi_b` depends only on the Hamming weight `w = k + l` of the target label --
     which is why a relative-error readout survives the lumping at all
-    (`PATTERN.md` 1.3: kernel lumpability alone gives masses and TVD; the ratio
+    (kernel lumpability alone gives masses and TVD; the ratio
     additionally needs `pi` constant on classes, and here it is).
 
     A7 IS NOT OPTIONAL HERE.  Same-sign has two closed classes -- the parity
@@ -307,7 +301,7 @@ def log_reference_masses(n, h, q, sector):
     so it is supported on `w = h (mod 2)` and is zero elsewhere.  Mixed has the
     absorbing all-ones label and its complement, so `pi_b` is the support
     measure for every `b` except all-ones, whose reference is `delta_b` and NOT
-    the support measure (`PATTERN.md` 0.6 item 5 -- wrong by exactly 1.0).
+    the support measure (using it is wrong by exactly 1.0).
     """
     ks, ls = orbit_states(n, h)
     w = ks + ls
@@ -343,8 +337,8 @@ def initial_masses(n, h):
 
 def detailed_balance_residual(n, h, q, sector):
     """ `max |Pi_O W[O,O'] - Pi_O' W[O',O]|`, restricted to the support of the
-    reference.  THE guard for this route: `PATTERN.md` and the correctness
-    audit both single out detailed balance as what catches a mass/multiplicity
+    reference.  THE guard for this route: detailed balance is what catches a
+    mass/multiplicity
     slip, because an upper-bound assertion provably cannot.
 
     Support is `structural_support`, not `Pi > 0`: the latter is wall 3 of the
@@ -367,7 +361,7 @@ def propagate(n, h, q, sector, depths, deviation=True):
     `T -> P` (masses, summing to 1).
 
     `deviation=True` carries `w = P - Pi` and reprojects `w -= w.sum()*Pi`
-    every step (`PATTERN.md` 0.6 item 6, additive gauge -- the unconditional
+    every step (additive gauge -- the unconditional
     one).  The single exact subtraction against the reference happens once, in
     the initial condition, instead of once per depth against an already-decayed
     row; and the reprojection kills the `O(eps_mach)` component along the
@@ -400,7 +394,7 @@ def propagate(n, h, q, sector, depths, deviation=True):
 
 def tvd(P, Pi):
     """ `(1/2) sum_O |P[O] - Pi[O]|` on CLASS MASSES -- exact.  Note this is the
-    half-sum-of-absolute-values form; `PATTERN.md` section C asks for the
+    half-sum-of-absolute-values form; one would use the
     positive part `sum (P-Pi)^+` instead when accumulating over `2^n` labels to
     avoid cancellation.  On `O(n^2)` classes the two agree to `1e-17` and the
     cancellation argument does not bite; `gate.py` records both. """
@@ -419,7 +413,7 @@ def structural_support(log_pi):
 
 
 def support_gate(n, h, sector, log_pi, logm=None):
-    """ The POSITIVE support gate of `PATTERN.md` 0.6 item 2, in logs.
+    """ The POSITIVE support gate, in logs.
 
     That item asks for `support.sum(axis=1) == the known class size` -- a check
     that fires at **any** `n` rather than only above the size where some
@@ -431,13 +425,12 @@ def support_gate(n, h, sector, log_pi, logm=None):
     Returns `(log_count, log_expected, nats_of_disagreement)`.  The caller
     asserts; this returns, so `gate.py` can record the residual.
 
-    Expected class sizes, one per case of `A7` (`PATTERN.md` 0.1):
+    Expected class sizes, one per case of `A7`:
       * same-sign -- one parity block of `{0,1}^n`, `2^(n-1)` labels;
       * mixed, `b != all-ones` -- the complement of the absorbing label,
         `2^n - 1`;
       * mixed, `b == all-ones` -- the reference is `delta_b`, so **1**.  This is
-        `PATTERN.md` 0.6 item 5, and including the row here rather than
-        excluding it is what that item asks for.
+        the identity row is included rather than excluded.
     """
     logm = log_multiplicities(n, h) if logm is None else logm
     sup = structural_support(log_pi)
@@ -461,7 +454,7 @@ def max_log_ratio(w, log_pi, sup=None, detail=False):
     constraint and not a hypothetical one.
 
     With `detail=True` returns `(nats, argmax_index, log(Pi[argmax]/Pi_max))`.
-    **That third field is the one to report** (`PATTERN.md` 0.6 item 6): a
+    **That third field is the one to report**: a
     dynamic-range wall is only a wall if the argmax is on the wrong side of it,
     and which side is a MEASUREMENT.  On `perfect_matching`'s shell chain 60% of
     the classes underflow and the answer survives, because its argmax sits at
@@ -487,7 +480,7 @@ def relative_error_row(w, log_pi, sup=None, n=None):
 
     The ratio is `w[O]/Pi[O]` -- the multiplicities cancel, which is exactly why
     a lumped RATIO route has no cheap normalisation guard and needs the
-    full-space gate instead (audit C1 Class 1).
+    full-space gate instead.
 
     **Why the signature.** Taking `(P, Pi, logm, rtol=1e-12)`
     and mask with `Pi > rtol*Pi.max()`, which under-reported by 146x at n=400 by

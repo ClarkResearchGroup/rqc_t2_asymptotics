@@ -4,7 +4,7 @@
 Rank `r = 1..20` on `graphs/path`, from ONE converged eigensolve, against the
 exact curve and against this family's own asymptotic form.
 
-WHY THIS FILE EXISTS, AND IT IS A CORRECTION.  `shared/solvers.py::rank_k(k)`
+WHY THIS FILE EXISTS.  `shared/solvers.py::rank_k(k)`
 builds a `k`-step Krylov space and keeps ALL `k` Ritz pairs.  A `k`-step
 Lanczos run converges roughly the outer `k/2`; the interior Ritz values are
 still moving, and they are exactly the levels still contributing at the depth
@@ -18,12 +18,10 @@ relative depth error at `eps = 1e-3`:
     rank_k(k=20), Krylov dim 20, all pairs kept   2.41e-02
     eigsh k=20 ncv=41, r = 20                     9.4e-13
 
-Eleven orders, from the same `k`.  **And it retires the explanation that went
-with the old number**: "the same-sign sector needs `k ~ n^{1.5}` because its
-top of spectrum is a continuum with gap `Theta(n^-3)`" was a statement about
-Krylov CONVERGENCE, not about how many LEVELS the readout needs, and the two
-were being reported as one number.  The level count is measured here and it is
-small.
+Eleven orders, from the same `k`.  So a statement such as "the same-sign sector
+needs `k ~ n^{1.5}` because its top of spectrum is a continuum with gap
+`Theta(n^-3)`" is about Krylov CONVERGENCE, not about how many LEVELS the
+readout needs.  The level count is measured here and it is small.
 
 THE ROUTE.  `scipy.sparse.linalg.eigsh` on the symmetric gauge -- not a
 hand-rolled Lanczos, because ARPACK does implicit restarts, selective
@@ -57,7 +55,7 @@ for `r <= r_onewall(n)`, which the stage reports rather than assumes.  Above
 that the gold standard is a dense `eigh` on the parity block, which is what
 `stage_dense_gate` runs.
 
-Stages, separately runnable, none near the 120 s cap:
+Stages, separately runnable:
 
   solve       the eigensolve itself: 20 pairs, per-pair residual, converged count
   sweep       r = 1..20 depth error vs the exact curve, both sectors
@@ -517,7 +515,7 @@ def assemble():
             'module docstring for what that distinction cost.'),
         status='[V]', eps=EPS, k=K_PAIRS, ncv=NCV,
         eps_unit='2*TVD (l1 over the whole row, the diamond-norm distance)',
-        depth_unit='layers; one layer is ONE gate on graphs/* (PATTERN.md 0.7)',
+        depth_unit='layers; one layer is ONE gate on graphs/*',
         error_unit='relative depth error at eps = 1e-3, |T_r - T_exact|/T_exact',
         generated_by='families/graphs/path/rank_r_ablation.py',
         code_version=CODE_VERSION,

@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-`additive_strong` and `measurable_strong` for `graphs/star` -- the two families that
-were empty in `theory.tex`, closed here.
+`additive_strong` and `measurable_strong` for `graphs/star`.
 
 THE ANSWER IN ONE LINE.  In the mixed sector, at the label
 `b* = (hub bit 1, leaf weight n-2)`,
@@ -23,13 +22,11 @@ i.e. `Theta(n ln n)` layers -- and one layer is one gate here, so
 `Theta(n ln n)` GATES.  `measurable_strong` is the same number by the `k=2`
 identity (`prop:meas`).
 
-WHY THE PREFACTOR IS LINEAR IN `T`, WHICH IS THE WHOLE CONTENT.  `PATTERN` 15
-refuses rank 1 here: the mixed sector's top TWO eigenvalues are the SAME-SIGN
+WHY THE PREFACTOR IS LINEAR IN `T`.  A rank-1 truncation is not legal here: the mixed sector's top TWO eigenvalues are the SAME-SIGN
 sector's even- and odd-parity `lam_1`, which the parity-splitting result
-(`theory_working_notes.tex`, "But the split is geometric, and the rate is 1/q")
+(`derivations.tex`, "But the split is geometric, and the rate is 1/q")
 puts a distance `~q^-n` apart, so `D = ln(lam_1/lam_2)/ln(1/lam_1) -> 0` and no
-rank-1 truncation is legal.  `PATTERN` 17 then applies and its warning is the
-mechanism: on an `l1` readout the two cluster members must be carried with their
+rank-1 truncation is legal.  On an `l1` readout the two cluster members must be carried with their
 OWN eigenvalues, because the readout sees `|c_1 lam_1^T u_1 + c_2 lam_2^T u_2|`
 and the two terms very nearly cancel.  With `c_1 = c_2(1+O(q^-n))` and
 `u_1 = -u_2` off the trap,
@@ -42,17 +39,17 @@ and `c_1 = Theta(q^n/sqrt n)` is exponentially LARGE for exactly the same reason
 `delta` is exponentially small -- `b*` sits in the near-all-ones trap whose
 reference mass is `pi_b = (q^2-1)/(q^{2n}-1)`.  The two exponentials cancel and
 leave the `T`.  A projector over the cluster would have produced `c_1+c_2`, i.e.
-NO cancellation and an amplitude too large by `~q^n`; that is stage F's tooth
-(b), and it is 6 to 21 decades wide over the sizes here.
+no cancellation and an amplitude too large by `~q^n`; that is stage F's
+corruption (b), and it is 6 to 21 decades wide over the sizes here.
 
 THE TRAP IS DRESSED, NOT BARE.  The trap mode is not the indicator of `b*`: it
 spreads over the `~n` orbits of weight `>= n-2`, so its value at `b*` is
 `~1/sqrt(n pi_b)` and not `1/sqrt(pi_b)`.  Measured
 `|u_1(b*)| sqrt(n pi_b) = 0.7248, 0.7196, 0.7168, 0.7122` at `n = 16,24,32,48`
 against `1/sqrt2 = 0.7071`.  Substituting the bare indicator inflates the
-amplitude by `sqrt n` -- tooth (a).
+amplitude by `sqrt n` -- corruption (a).
 
-WHAT IS DERIVED AND WHAT IS FITTED, kept apart on purpose (`PATTERN` 23, 25).
+WHAT IS DERIVED AND WHAT IS FITTED.
 
   [D] the rate `lam_1`, independently re-derived for the mixed sector here
       (stage C): the mixed layer RESAMPLES `(hub, leaf)` from `pi` restricted to
@@ -69,7 +66,7 @@ WHAT IS DERIVED AND WHAT IS FITTED, kept apart on purpose (`PATTERN` 23, 25).
   [F] `h(q)` at finite `q`, and `c(q)`.  TWO fitted constants per `q`, and
       stage E is the ablation that says what each absorbs before either is used.
 
-NOT CLOSED, and this is the honest edge of the row: `h(q)` is
+NOT CLOSED: `h(q)` is
 `alpha`'s value divided by its own large-`q` limit, and closing it needs the
 CONSTANT (not the rate) of the same-sign parity splitting `delta`, which is a
 same-sign-sector object this family has as a rate only.  `c(q)` needs the
@@ -81,8 +78,7 @@ ADDITIVE (deviation) gauge, gated in stage A against `phase1.family_curve`'s
 full max over every row and against the recorded `results/notions_all.json`.
 Nothing here is padded and nothing is extrapolated past a measured argmax.
 
-UNITS, because `PATTERN` 25 asks for them and the strong additive row is the one
-where they are easy to get wrong.  `eps_a = 2 max_b TVD(K^T(b,.), K_Haar(b,.))`
+UNITS (easy to get wrong for strong additive).  `eps_a = 2 max_b TVD(K^T(b,.), K_Haar(b,.))`
 -- the DIAMOND-NORM distance, twice the TVD, `shared/notions.py::additive_error`
 -- maximised over BOTH sectors.  Depth is in layers of `edge_averaged`, and this
 family's layer is one gate, so layers = circuit size with no conversion.
@@ -111,8 +107,7 @@ EPS_TARGETS = (1e-1, 1e-2, 1e-3)
 
 #: Below this the `l1` deviation is at the arithmetic floor and the affine fit
 #: returns nonsense rather than raising (measured: at `q = 7`, `n = 64`, a
-#: window at `T = 700n` returns `alpha = 8.1e6`).  `CONVENTIONS.md` section 11,
-#: "gate every curve on floor, plateau and liveness" -- a firing floor check is
+#: window at `T = 700n` returns `alpha = 8.1e6`).  A firing floor check is
 #: proof, a passing one is not evidence, so this raises.
 CURVE_FLOOR = 1e-270
 
@@ -137,7 +132,7 @@ H = {2: 0.7718, 3: 0.9284, 4: 0.9650, 5: 0.9875, 7: 0.9950}
 C = {2: 0.9752, 3: 0.7100, 4: 0.6600, 5: 0.6800, 7: 0.7500}
 
 #: `q^{2n}` overflows float64 in `orbit_haar`'s mixed reference at this `n`.
-#: A NAMED wall (`PATTERN` 9): dynamic range of the reference measure, not time
+#: The wall here is dynamic range of the reference measure, not time
 #: and not memory.  `(q^2-1)^n < 1.8e308`.
 def haar_wall_n(q):
     return int(np.log(1.7e308)/np.log(q*q - 1.0))
@@ -161,7 +156,7 @@ def rate_form(n, q):
 
 
 def T_form(n, q, eps, lam1=None, alpha=None, T0=None, T_start=None):
-    """ The self-consistent depth (`PATTERN` 4: never evaluate a
+    """ The self-consistent depth (never evaluate a
     self-consistency at its own leading order). """
     lam1 = rate_form(n, q) if lam1 is None else lam1
     alpha = alpha_form(n, q) if alpha is None else alpha
@@ -276,7 +271,7 @@ def stage_A_gate(q=2, ns=(6, 8, 10, 12, 16, 24)):
 
 
 def stage_B_label(qs=(2, 3, 4), ns=(6, 8, 10, 12, 16, 20, 24, 32, 40)):
-    """ The ADDITIVE argmax, measured on the ADDITIVE readout (`PATTERN` 14).
+    """ The ADDITIVE argmax, measured on the ADDITIVE readout.
 
     It is not the `relative` argmax and it is not the weak-sector argmax; the
     only thing recorded here is what the `l1` functional itself maximises, at
@@ -326,7 +321,7 @@ def stage_B_label(qs=(2, 3, 4), ns=(6, 8, 10, 12, 16, 20, 24, 32, 40)):
 
 
 def stage_C_cluster(qs=(2, 3, 4), ns=(12, 16, 20, 24, 32, 48)):
-    """ `PATTERN` 15, 16, 17: the truncation rank, read off the spectrum VISIBLE
+    """ The truncation rank, read off the spectrum VISIBLE
     FROM `b*` (the `Stab(b*)` orbit chain is exactly the part of the mixed
     spectrum that has amplitude at `b*`).
 
@@ -337,12 +332,12 @@ def stage_C_cluster(qs=(2, 3, 4), ns=(12, 16, 20, 24, 32, 48)):
       * `D` computed with `lam_next = lam_2` is `Theta(q^-n n)` -> `0`:
         **rank 1 is illegal**, and this is the number that says so;
       * `D` computed with `lam_next = lam_3`, i.e. cutting at the CLUSTER
-        boundary (`PATTERN` 16 -- `lam_1, lam_2` are one cluster and a cut
+        boundary (`lam_1, lam_2` are one cluster and a cut
         between them is basis-dependent), is `0.072..0.081` and flat: rank 2 is
         legal, with a slow handover.
 
-    `kappa_C = sum|c_i|/|sum c_i|` is recorded because `PATTERN` 17 asks for it
-    FIRST -- and it reads `~1` here, which is the wrong answer.  It diagnoses a
+    `kappa_C = sum|c_i|/|sum c_i|` is recorded as the standard
+    cluster diagnostic -- and it reads `~1` here, which is the wrong answer.  It diagnoses a
     cluster whose members cancel in the SUM; the additive readout's combination
     is the DIFFERENCE `c_1 lam_1^T - c_2 lam_2^T`, whose conditioning is
     `(|c_1|+|c_2|)/|c_1-c_2| ~ 10^5..10^13`.  Both are recorded, and the second
@@ -414,7 +409,7 @@ def stage_D_amplitude(grid=((2, (48, 64, 96, 128, 192, 256)),
                             (7, (48, 64, 96, 128, 160)))):
     """ The `(alpha, beta)` of `eps_a = (alpha T + beta) lam_1^T`, fitted on the
     FAR window `T in [90n, 140n]` where every subleading pair is dead
-    (`PATTERN` 11: the asymptotic regime has to have appeared, and here it does
+    (the asymptotic regime has to have appeared, and here it does
     not appear until `T >~ 60n` because the next cluster is only `0.055/n`
     away).  The fit residual is recorded and is `<= 2e-4` everywhere.
 
@@ -473,7 +468,7 @@ def stage_D_amplitude(grid=((2, (48, 64, 96, 128, 192, 256)),
                 'K_form': float(np.sqrt(2.0*(q*q - 1.0)/np.pi)*H[q]),
                 'T0_over_n_ln_n': float(-ic/sl/(n*np.log(n))),
                 'window': [T0, T1],
-                # PATTERN 11: the window is part of the claim.  `alpha` is
+                # The window is part of the claim.  `alpha` is
                 # window-stable to <0.5% everywhere; `T_0` is NOT, above q=3 --
                 # it is absorbing the second cluster, which at `q^-4` relative
                 # separation is not dead in any reachable window.
@@ -492,7 +487,7 @@ def stage_D_amplitude(grid=((2, (48, 64, 96, 128, 192, 256)),
 
 
 def stage_E_ablate(q=2, ns=(16, 24, 32, 40), eps=1e-2):
-    """ `PATTERN` 23: one approximation off at a time, in LAYERS, against the
+    """ One approximation off at a time, in LAYERS, against the
     exact crossing depth.  The rungs, in the order they are switched on:
 
       1. affine amplitude with the fitted `(alpha, beta)` and the measured
@@ -579,7 +574,7 @@ def stage_F_teeth(q=2, n=32):
                   'value': float(r1), 'exact': exact,
                   'log10_ratio': float(np.log10(r1/exact)),
                   'fires': r1/exact > 10.0,
-                  'why': 'PATTERN 17: a projector over the cluster gives '
+                  'why': 'a projector over the cluster gives '
                          'c_1+c_2, not c_1 lam_1^T - c_2 lam_2^T'})
     # (c) drop the T factor: a constant amplitude
     const = alpha_form(n, q)*lam1**T

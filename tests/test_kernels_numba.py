@@ -2,8 +2,7 @@
 `shared.kernels_numba.apply_layer_numba` against `shared.kernels.apply_layer`:
 the exactness gate the module's own docstring promises before any caller may
 turn `parallel=True` on, or before `shared.kernels.apply_layer` may dispatch
-to this module at all (see `families/graphs/random_regular/optimizations.md`,
-"numba integration" -- this test is the gate named there).
+to this module at all (this test is that gate).
 
 Covers the three ensembles the speed audit's profile and this module's scope
 were both drawn from: `graphs/random_regular` (d=3, seed=0 -- the seed run in

@@ -44,7 +44,7 @@ PROVENANCE.  Adapted from the sector kernels and gate coefficients of an
 earlier implementation: the two modules are joined because they are one
 concern; the constraint of reproducing cached curves bit-for-bit is
 deliberately NOT inherited (the cache must never dictate code shape); and
-`assert_reversible` is new here, per `CONVENTIONS.md` Section 6.
+`assert_reversible` is new here.
 """
 
 import os
@@ -55,8 +55,7 @@ import numpy as np
 
 
 #: Dispatch flag for `apply_layer`'s fused-`numba` fast path
-#: (`shared.kernels_numba.apply_layer_numba`, see that module and
-#: `families/graphs/random_regular/optimizations.md`'s F-rr-speed-3).
+#: (`shared.kernels_numba.apply_layer_numba`, see that module).
 #: Default: on if `shared.kernels_numba` imports (numba installed), off
 #: otherwise -- overridable either way with `RQC_USE_NUMBA=0`/`1`.  The fast
 #: path only ever fires for the edge-averaged, uniformly-mixed shape it
@@ -294,7 +293,7 @@ def edge_transfer(q, sector):
 # --------------------------------------------------------- the assert-oracles
 #
 # These are properties of the GATE ENSEMBLE, not identities of linear algebra,
-# so they are checked rather than assumed.  Per `CONVENTIONS.md` Section 6 they
+# so they are checked rather than assumed.  They
 # are part of the physics, not the tests: they are what licenses the sector loop
 # being a genuine supremum, so production code calls them.
 #
@@ -402,8 +401,7 @@ def reversibility_residual(q, sector, parity=0):
 def assert_reversible(q, sector, parity=0, tol=1e-12):
     """ Assert detailed balance for the edge kernel against `stationary`.
 
-    Required by `CONVENTIONS.md` Section 6,
-    because reversibility is relied on in several places (the symmetrised
+    Needed because reversibility is relied on in several places (the symmetrised
     eigensolve; the claim that the spectrum is real; the rank-collapse argument
     in `families/perfect_matching/`) and was nowhere checked.  An assumption
     relied on but unchecked is exactly what this module's assert-oracles exist
@@ -767,8 +765,8 @@ def apply_layer(S, gatesets, q, sector, probs=None, out=None):
     # i.e. still the `np.full(len(gatesets), 1/len(gatesets))` default set
     # above).  A multi-edge gate set (`brickwork/*`, `perfect_matching`) or
     # an explicit non-uniform `probs` falls straight through to `_spread`,
-    # unchanged -- see `families/graphs/random_regular/optimizations.md`,
-    # F-rr-speed-3, and `kernels_numba`'s own scope note.
+    # unchanged -- see
+    # `kernels_numba`'s own scope note.
     if USE_NUMBA and _uniform_single_edge_layer(gatesets, probs):
         try:
             _KN.apply_layer_numba(S, gatesets, q, sector, out=out,

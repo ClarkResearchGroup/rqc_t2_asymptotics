@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-growth_fits.py -- FIT, not derivation (PATTERN.md 11, 22-25 in spirit).
+growth_fits.py -- FIT, not derivation.
 
 Fits five phenomenological forms to the additive_strong gate-depth-per-site
 g(n) = T(eps=1e-3)/n for three graph families:
@@ -273,7 +273,7 @@ def main():
 
     out = {
         "generated_by": "families/graphs/growth_fits.py",
-        "note": "FIT exercise (PATTERN.md 11, 22-25 in spirit), not a derivation. "
+        "note": "FIT exercise, not a derivation. "
                 "g(n) = T(eps=1e-3)/n, additive_strong = max over sectors of max "
                 "over sites. Weighted least squares where SEM is available "
                 "(random_regular, seeds), ordinary least squares otherwise "

@@ -6,8 +6,8 @@ The runner for the matrix-product route, shared by the two brickwork families.
 
 Five stages, and the order is the point: **nothing large runs until the gate
 against the exact route has passed and the corruptions have been shown to be
-caught.**  `CONVENTIONS.md`'s "a gate never shown to fail is worth what no gate
-is worth" applies with extra force to a TRUNCATED route, because its failure
+caught.**  A gate never shown to fail proves nothing, which matters most for a
+TRUNCATED route, because its failure
 mode is a number that is smooth in `n`, smooth in `T`, still monotone and still
 the right order of magnitude.
 
@@ -23,9 +23,8 @@ the right order of magnitude.
 
 Stage 4 is split out because it is the one stage that gets more expensive with
 `n` rather than less -- `2^n` curves -- and leaving it in took `tn_phase.py`
-from 100 s to 190 s, i.e. it broke the 120 s cap on its own.  Chaining short
-scripts is what `CONVENTIONS.md` section 4 asks for; a monolith that needs
-minutes is what it forbids.  It is also a different QUESTION: stage 1 evaluates
+from 100 s to 190 s, i.e. it broke the 120 s cap on its own.  Short
+chained scripts keep each run within that cap.  It is also a different QUESTION: stage 1 evaluates
 ONE label and calls it the max on the strength of a claim, and stage 4 is where
 that claim is tested rather than repeated.
 """
@@ -286,8 +285,7 @@ def estimate(ns, exhaustive_ns, curve_cost, accuracy_n=None):
     the open chain's bond saturates around 37 so its curve is linear in `n`,
     and the ring's does not, so the same formula for both is wrong by two
     orders of magnitude at `n = 40`.  That asymmetry is the family's own and
-    belongs to the family (`families/brickwork/*/optimizations.md`), not to
-    the runner.
+    belongs to the family, not to the runner.
 
     The exhaustive stage dominates whenever it runs -- `2^n` curves -- and its
     constant is measured: `n = 10` open is 1024 curves in ~56 s.
@@ -538,7 +536,7 @@ def leader_test(ens, family, ns, q=Q, sector='same', rtol=tn.DEFAULT_RTOL,
     labels.
 
     **Its own entry point, and that is the architecture rather than a
-    convenience.**  `CONVENTIONS.md` section 4: every sweep is a checkpointed
+    convenience.**  Every sweep is a checkpointed
     loop ordered cheapest-first, never a monolith, and chaining short scripts is
     allowed where needing hours is not.  This stage runs `2^n` curves, so it is
     the ONE stage in this route that gets more expensive with `n` rather than
@@ -579,7 +577,7 @@ def leader_test(ens, family, ns, q=Q, sector='same', rtol=tn.DEFAULT_RTOL,
         claimed = {r['T']: abs(r['eps']) for r in mine}
         # THE CLAIM IS ABOUT T >= 4 AND THE RECORD SAYS SO.  Both families'
         # LABEL_CLAIM carries the exception verbatim -- "not checked at T < 4,
-        # where PATTERN 2.1 warns the argmax changes identity with depth" --
+        # where the argmax changes identity with depth" --
         # it is not a hedge: measured here at n=10 open, the depth-1 argmax is
         # the ALTERNATING label 0101010101 at 66.4 against the claimed label's
         # 13.6, a ratio of 0.20, and from T=2 on the claimed label attains the

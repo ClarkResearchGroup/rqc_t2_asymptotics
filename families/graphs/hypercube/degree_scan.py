@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-degree_scan.py -- independent test of "degree decides the gap" (graphs/hypercube
-side-investigation; the hypothesis under test is  lim_m n(1-lambda_1) = 6/5 on Q_m).
+degree_scan.py -- independent test of "degree decides the gap" (graphs/hypercube;
+the hypothesis under test is  lim_m n(1-lambda_1) = 6/5 on Q_m).
 
 WHAT IT COMPUTES.  For a regular graph G on n sites (edge_averaged layer: ONE
 uniformly random edge of G per layer = one Haar 2-site gate, q = 2, same-sign
@@ -35,7 +35,7 @@ GATES (stage gates, written to results/degree_scan.json['gates']):
   G3 K_n (n=12) vs the exact weight-chain quotient (an invariant subspace of K,
      so lambda_1(full) >= lambda_1(chain) must hold).
 
-STAGES / usage  (each invocation is < 120 s; results merge into the JSON, an
+STAGES / usage  (results merge into the JSON, an
 existing key is skipped unless --force, --budget stops starting new graphs):
   python degree_scan.py gates
   python degree_scan.py scan --n 16 --groups rr,circ,cayley,prod,dense [--budget 100]
@@ -48,11 +48,11 @@ PROVENANCE.  Every record stores its edge list (`edges`), `edges_sha256`
 (of the sorted i<j list, see edges_hash) and `code_stamp` (SAMPLER_VERSION, networkx,
 numpy).  `scan` treats a stored record as STALE, and recomputes it, if its
 seed_used or edges_sha256 differs from a fresh catalogue call; `verify` reports the
-same.  Regeneration from scratch (each call < 120 s, resumable, merges into the JSON):
+same.  Regeneration from scratch (resumable, merges into the JSON):
   for n in 12 16 18 20:  python degree_scan.py scan --n $n --groups rr,circ,cayley,tf,prod,dense
   python degree_scan.py gates ; python degree_scan.py kn ; python degree_scan.py summary
-(the n = 20 dense group, 3 graphs, was never run: no record.)  `backfill` exists only
-because 137 records predate the edge fields; it refuses any record whose seed_used or
+(the n = 20 dense group, 3 graphs, was never run: no record.)  `backfill` adds the edge
+fields to records that lack them; it refuses any record whose seed_used or
 graph invariants (d, |E|, tbar, c4/edge, adj_lam2) differ from the catalogue graph.
 
 DEFINITIONS (stated once).  d = degree (regular graphs only).  tbar = mean number

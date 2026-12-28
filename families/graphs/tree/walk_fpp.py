@@ -2,7 +2,7 @@
 leaf / union bound over leaves, sharing NO paths) vs Model B (proper max over
 leaves, sharing paths via a per-vertex subtree recursion).  Front = biased
 birth-death walk, up rate a = q^2/(q^2+1), down rate b = 1-a, ring units
-(front_chain.md).  See walk_fpp_tight.md for results and derivation summary.
+(front_chain.py).  See walk_fpp_tight.md for results and derivation summary.
 """
 import json, math
 import numpy as np

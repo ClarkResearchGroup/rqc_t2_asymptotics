@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-`PATTERN.md` 2.5 and 2.7 for `graphs/cycle`: the amplitude at the dominant
-label, and the momentum selection rule that makes rank 1 work where the
-spectrum says it should not.
+The amplitude at the dominant label of `graphs/cycle`, and the momentum
+selection rule that makes rank 1 work where the spectrum says it should not.
 
 THE SELECTION RULE, which is the structural result here.  The all-zeros label
 is invariant under the ring's rotations, so it has **zero overlap with every
@@ -17,8 +16,7 @@ to `1e-26` -- exact zeros at the size of the eigensolve's own residual -- while
 the invariant ones are `O(1)`.  `stage_selection` asserts this as a mass balance
 rather than eyeballing it.
 
-WHY IT MATTERS, and it is the reason §0.3's third case does not read correctly
-on this family.  `lambda_2` (multiplicity 4) is the `W = {pi +- pi/n, pi +-
+WHY IT MATTERS.  `lambda_2` (multiplicity 4) is the `W = {pi +- pi/n, pi +-
 3pi/n}` mixed pair, which carries momentum `+- 2pi/n`, so **`c_2(a*) = 0
 exactly**.  The first mode the dominant label can see is `W = {pi +- 3pi/n}` at
 `lambda = 1 - 2[1 - 2c cos(3pi/n)]/n`.  So the truncation error is governed not
@@ -26,7 +24,7 @@ by `g_out(1)` but by
 
     g_eff(n) = 1 - lambda_visible/lambda_1   =   2 g_out(1) + O(g_out^2)
 
--- twice §0.3's number, and still `Theta(n^-3)`.
+-- twice `g_out(1)`, and still `Theta(n^-3)`.
 
 **So the continuum is not escaped, only deferred, and the honest statement has
 two halves that must travel together:** rank 1 is empirically sufficient over
@@ -37,7 +35,7 @@ n^2)` exponential in `n` (the deviation's total mass is `1/pi(0) - 1`, and
 `pi(0) ~ 2(3/4)^n` at `q = 2`), so `ln R_1 = Theta(n)` and `1/g_eff =
 Theta(n^3)`.  The measured crossover is near `n = 12`-`13`: at `n = 10` the
 handover is `69` against `T(1e-1) = 77`; at `n = 14` it is `175` against `132`.
-Quoting only the first half would be the §0.3 error in the other direction.
+Quoting only the first half would be wrong in the other direction.
 
 THE EXTRAPOLATION USES CLOSED-FORM RATIOS AND FITS ONLY AMPLITUDES.  The plateau
 value `eps(T)/lambda_1^T` is contaminated by exactly the visible modes above, and
@@ -52,9 +50,8 @@ getting worse, because the plateau spread grows with `n` -- which is the same
 WHAT IS `[F]` AND WHAT IS REFUTED.  `A(n) = a n^2 + O(1)` with, at `q = 2`,
 `a = 0.04503 +- 0.00005` -- fitted, `n = 8..18`.  The candidate closed form
 `10c/(9 pi^2)` reproduces `q = 2` to `3e-5` relative and **is refuted at `q = 3`,
-where it is wrong by a factor of 3**.  Recorded as a refuted approach rather than
-deleted (`PATTERN.md` 3.3): a one-`q` coincidence at five significant figures is
-exactly the kind of thing that gets adopted.
+where it is wrong by a factor of 3**: a one-`q` coincidence at five significant
+figures.
 """
 
 import itertools
@@ -212,10 +209,10 @@ def stage_amplitude(ns=tuple(range(6, 19)), q=2, verbose=True):
 
 
 def stage_teeth(q=2, verbose=True):
-    """ Break the extrapolation on purpose (`PATTERN.md` rule 15).
+    """ Break the extrapolation on purpose.
 
     `wrong_rates` uses `lambda_2/lambda_1` as the contamination rate -- the
-    number §0.3 and §A G3 tell you to use, and the one the selection rule says
+    number one would normally use, and the one the selection rule says
     is NOT present.  If the fit were insensitive to its own rates, this would
     make no difference and the closed-form rates would be decoration.
     """

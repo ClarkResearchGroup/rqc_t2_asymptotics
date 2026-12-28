@@ -7,7 +7,8 @@ small-tree spectra computed from a, b (not amplitude data).
 
 ## 1. Per-edge law
 
-The front_bath2 window chain is treated as a Markov-additive process:
+The window chain (`front_bath2.py`; path sites behind the front plus their
+off-path subtrees) is treated as a Markov-additive process:
 E[e^{sT_k}] ~ rho(s)^k, rho = Perron root of (-T-s)^{-1}A. Correlations along a
 path are exact within the model. D=1, w=6 (4096 states):
 

@@ -165,7 +165,7 @@ def test_class_top_status_per_n_parity_from_comparison(tmp_path):
     assert 'does NOT equal the class top' in r['class_top_status']
     assert 'equals the class top' not in r['class_top_status'].replace('does NOT equal', '')
     assert '0.5' in r['class_top_status'] and '0.7' in r['class_top_status']
-    assert 'F-hc-19' in r['class_top_status']
+    assert 'Aut-invariant top" only' in r['class_top_status']
     for key in [(4, 0), (8, 0), (8, 1)]:
         assert 'equals the class top' in recs[key]['class_top_status'], key
         assert 'does NOT' not in recs[key]['class_top_status'], key

@@ -1,36 +1,34 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-`PATTERN.md` Phase 1.1 and 1.2 for `graphs/path`: the exact weak-relative-error
-curve, how far it reaches, and whether the asymptotic regime has appeared.
+The exact weak-relative-error curve for `graphs/path`, how far it reaches, and
+whether the asymptotic regime has appeared.
 
 No approximation is introduced anywhere in this file.
 
 SECTOR.  Same-sign only.  `relative_weak` *is* the same-sign sector by
-definition (`PATTERN.md` section 0.1), so this is the notion's scope and not a
+definition, so this is the notion's scope and not a
 restriction being smuggled in.  The mixed sector is `relative_strong`'s problem
-and is deferred with the rest of section D.
+and is deferred with the rest of the strong-notion work.
 
-THE GAUGE, AND WHY THE ADDITIVE ONE (`PATTERN.md` section 0.6 item 6).  We carry
+THE GAUGE, AND WHY THE ADDITIVE ONE.  We carry
 the deviation `w_b = R_b - pi_b` rather than the row, so the one subtraction
 against the reference happens ONCE, exactly, in the initial condition, instead
 of once per depth against an already-decayed row.  `R_b` and `pi` agree to
 `1e-12` by depth ~25 here, so a functional of the deviation read off `R_b` is a
 catastrophic cancellation.
 
-Of the two gauges the item offers, the ADDITIVE one is the right choice here for
+Of the two gauges available, the ADDITIVE one is the right choice here for
 a reason that is not the usual one.  The usual reason is that the ratio gauge
 needs `A6`, which fails for brickwork -- but `A6` holds at every depth on this
 family (measured, `phase0.stage_oracles`), so that argument does not apply.  The
 reason it is still right: the ratio-gauge recursion is `u -> K u`, with `K`
 acting as a map on FUNCTIONS, and `shared.kernels.apply_layer` carries ROWS.
-Using it for the function direction would need a transposed applier -- which is
-section 0.6 item 1's error, measured on this family at exactly `0.00e+00` on
-every diagonal readout (`reference/phase0.json`).  The additive recursion
-`w_{t+1} = w_t K` is the row direction, needs only `pi K = pi`, and uses the
-audited applier unchanged.  **Reaching for the conditionally-licensed gauge and
-writing a new applier to use it would have traded a real assumption for a silent
-bug.**
+Using it for the function direction would need a transposed applier, and a
+transposed applier is invisible on this family: it measures at exactly
+`0.00e+00` on every diagonal readout (`reference/phase0.json`).  The additive
+recursion `w_{t+1} = w_t K` is the row direction, needs only `pi K = pi`, and
+uses the shared applier unchanged.
 
 THE REPROJECTION IS NOT A MICRO-OPTIMISATION.  `w . 1 = 0` is exact in exact
 arithmetic and not in floating point: `pi` itself is known only to `eps_mach`, so
@@ -76,11 +74,8 @@ def lambda_1(n, q):
     """ The subdominant eigenvalue IN CLOSED FORM -- no eigensolve, at any `n`.
 
     `1 - e_1` with `e_k = (1 - 2c cos(k pi/n))/(n-1)`, `c = q/(q^2+1)`; the
-    `|S| = 1` case of the free-fermion spectrum -- the proposition of that name
-    in `theory_working_notes.tex` (`prop:ff`); the eigenvalue itself is boxed in
+    `|S| = 1` case of the free-fermion spectrum; the eigenvalue is boxed in
     `theory.tex` under "Dominant eigenspace".
-    Verified there as a whole-multiset match to `2.9e-14` for `q in {2,3}`,
-    `n = 4..12`.  Used here only to normalise the plateau test, so the curve
     itself never depends on it.
     """
     c = q/(q*q + 1.0)
@@ -91,7 +86,7 @@ def curve(n, q, max_depth=4000, stop_at=1e-4, deadline=None):
     """ The exact `eps_r(T)` curve, every depth, in the additive gauge.
 
     Returns `(depths, eps_pair, eps_diag, tvd)`.  Runs until `eps_r < stop_at`
-    or `max_depth`, whichever first -- `PATTERN.md` rule 10, don't scan deep:
+    or `max_depth`, whichever first -- don't scan deep:
     past the crossing every notion is pure `lambda_*^T` and tells you nothing.
     """
     Nl = 1 << n
@@ -129,7 +124,7 @@ def curve(n, q, max_depth=4000, stop_at=1e-4, deadline=None):
 
 
 def floor_and_plateau(n, q, depths, eps):
-    """ `PATTERN.md` section 0.6 item 6: BOTH guards, always.
+    """ BOTH guards, always.
 
     Returns the largest depth whose value is usable, plus the diagnostics.
     The plateau is primary: roundoff is not monotone in depth and can drift back
@@ -208,8 +203,8 @@ def stage_reach(ns, q=2, verbose=True, deadline=None, out_path=None):
 def stage_slopes(rows, verbose=True):
     """ Phase 1.2: is the asymptotic regime here?
 
-    `PATTERN.md` asks for `dT/d ln n`, fitted over the largest half-decade, and
-    says the three `eps` slopes AGREEING is the test.  **`dT/dn` is reported
+    The quantity wanted is `dT/d ln n`, fitted over the largest half-decade, with
+    agreement of the three `eps` slopes as the test.  **`dT/dn` is reported
     beside it**, because agreement of the three slopes says the family has *a*
     common scaling and says nothing about which functional form it is -- and on
     this family the closed-form gap is `Theta(1/n)`, so `T ~ n` is what the
@@ -253,7 +248,7 @@ def stage_slopes(rows, verbose=True):
         if verbose:
             print(f'  three-slope relative spread: {spread:.3f} in ln n, '
                   f'{out["slope_agreement_relative_spread_n"]:.3f} in n '
-                  f'(PATTERN 1.2 wants ~0.01)')
+                  f'(target ~0.01)')
     return out
 
 

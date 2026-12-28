@@ -46,13 +46,13 @@ here, for two independent reasons, and both are recorded so nobody re-opens it:
       function returns a MODULUS, not a mode, by the same explicit design
       decision as `shared.notions.subdominant_modulus`.
 
-WHY THE GAUGE IS BUILT FROM `pi` AND NOT FROM `sqrt(K_ij K_ji)`.  `PATTERN.md`
-section 2.5 prefers the geometric-mean form, because it never mentions `pi` and
+WHY THE GAUGE IS BUILT FROM `pi` AND NOT FROM `sqrt(K_ij K_ji)`.  The
+usual advice prefers the geometric-mean form, because it never mentions `pi` and
 cannot overflow.  It is deliberately NOT used here, and the reason is the
 guard: `sqrt(K_ij K_ji)` is symmetric BY CONSTRUCTION, so
 `assert_gauge_self_adjoint` run against it is an identity and can never fail --
 the exact "guard incapable of failing because both its clauses are identities
-on the route that calls it" defect `CONVENTIONS.md` records.  The overflow
+on the route that calls it" defect.  The overflow
 argument that motivates the geometric mean does not apply at `kappa ~ 2e3`, so
 here the live guard is worth more than the better conditioning.  A family whose
 label measure has a large dynamic range should revisit that trade and will need

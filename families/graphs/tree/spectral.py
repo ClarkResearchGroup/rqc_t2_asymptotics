@@ -22,7 +22,7 @@ Two independent things are computed on that operator:
      y_k` that ARPACK's `eigs` alone does not (that would need the left
      eigenvectors, i.e. an adjoint solve `shape_lumped` does not provide).
 
-Run-cap note (project-wide 600s rule): the exact-vs-
+Run time: the exact-vs-
 Krylov residual check is wanted at `T = T_final` (the depth the stored run reached
 `eps<1e-4` at).  For the larger cases here `T_final` is 900-1500 layers,
 which at this operator's per-layer cost would itself blow the 600s cap just
@@ -198,7 +198,7 @@ def run(n, sector, site, k=TOPK, m=ARNOLDI_M, q=2, d=2, outdir=None,
     `F.marked = None`); pass `site=None` for clarity at call sites.
     `rank_ks`: which ranks to compute `T_reach_rank_k` predictions for --
     defaults to `(1, 2, 4, 8, 12)` (unchanged) but a caller doing cluster-
-    boundary work (PATTERN 15/16) can pass e.g. `range(1, k+1)` to get every
+    boundary work can pass e.g. `range(1, k+1)` to get every
     rank up to `k`; each still costs only a cheap `rank_k_T_reach` call
     reusing the already-materialized `Ytopk`/`coefs_top`. """
     t0 = time.perf_counter()
@@ -275,7 +275,7 @@ def run(n, sector, site, k=TOPK, m=ARNOLDI_M, q=2, d=2, outdir=None,
     # 0.999042 with contrib_l1 ~ 2.5e-14 (vs. ARPACK's real top of 0.953180,
     # matched here at rank 2) and ritz_arpack_diff ~4.6e-2, four orders of
     # magnitude off any converged mode. Left in, this corrupts "rank 1" for
-    # every downstream reader (PATTERN 15's own floor for a DISCARDED mode's
+    # every downstream reader (the floor for a DISCARDED mode's
     # amplitude, `contrib_l1 > 1e-6*eps(0)`, is applied here to the KEPT
     # modes too, since a kept mode with no amplitude is exactly as fictional
     # as a discarded one). Ghosts are rare in-range for the dims/k used by
@@ -324,7 +324,7 @@ def run(n, sector, site, k=TOPK, m=ARNOLDI_M, q=2, d=2, outdir=None,
         # rank-kc closed-form (no T-cap: reconstruct_eps is analytic in T,
         # unlike the T_check residual above which is bounded by m_eff)
         # prediction of eps at the STORED T_final -- the second-eps
-        # (~1e-4) ablation PATTERN 22/23 asks for.
+        # (~1e-4) ablation.
         eps_at_T_final[kc] = reconstruct_eps(Ytopk, coefs_top, lams_top,
                                               kc_eff, T_final_stored)
     T1_closed = None

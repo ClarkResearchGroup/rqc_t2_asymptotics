@@ -74,7 +74,7 @@ def test_unresolvable_pair_is_refused_not_reported():
 
 
 def test_the_refuted_alternatives_stay_refuted():
-    """The teeth, in the refuted direction (`CONVENTIONS.md` section 6 tier 3).
+    """The teeth, in the refuted direction.
     A rank-1 / projector amplitude is `>4` decades high at `n=32`, a constant
     (non-affine) amplitude is `>1` decade low, and the weak row's amplitude does
     not serve the strong row."""

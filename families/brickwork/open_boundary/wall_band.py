@@ -4,7 +4,8 @@ Single-wall band for brickwork/open, same-sign sector, odd depth T (layers), eve
 
     eps(T) = sum_{j odd, 1<=j<n/2} A_j * mu_j^(T-1) + O(eps^2),   mu_j = 2q/(q^2+1) cos(pi j/n)
 
-A_j is the normalised mode-j eigenvector squared at the readout label (wall_band_notes.md).
+A_j is the normalised mode-j eigenvector squared
+at the readout label.
 Two ways to get A_j: `amps_gram` builds it from the Gram matrix of the one-wall states
 (exact up to the band truncation); `amps_closed` is the closed form from the Mathematica
 notebooks m01_08_alpha_simplification{,_collisions}.nb (drops O(q^-n)).

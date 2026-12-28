@@ -29,10 +29,6 @@ For reference, read as needed:
 - `numerics.tex`: how to evaluate those forms stably in floating point.
 - `epsilon_scaling.tex`: how the strong additive depth of the perfect-matching
   family depends on the target error.
-- `belkin_2designs_summary.md`: what is used from Belkin, Allen and Clark
-  (arXiv:2510.23726).
-- `mele_strong_summary.md`: what is used from Parella-Dilme et al.
-  (arXiv:2608.13491).
 
 ## Eigenvalue indexing
 

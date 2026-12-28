@@ -7,7 +7,7 @@ Tests for `families/graphs/tree/shape_lumped.py`: the SHAPE-LUMPED exact
 query label's marked site) via the tree's subtree-shape recursion -- see that
 module's own docstring for the method.  This is a mechanical port of an
 already-validated private script; these tests re-establish the validation
-inside the repo's own test suite (`PATTERN.md` item 10: "no notion goes onto
+inside the repo's own test suite ("no notion goes onto
 a reduced route until it has reproduced the full-space route").
 
 Four checks:

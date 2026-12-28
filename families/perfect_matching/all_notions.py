@@ -32,7 +32,7 @@ code -- a licence gate that has only ever run on its `True` branch has not been
 shown to withhold anything.
 
 READOUTS DIFFER, and the numbers must not be compared across them without
-saying so (`PATTERN.md` section 0.8 rule 1).  `anticoncentration` and
+saying so.  `anticoncentration` and
 `relative_*` are ratio readouts; `additive_*` and `measurable_*` are `l1`
 readouts on the same rows; `spectral_gap_*` has no readout at all and is a
 property of the one-period operator.  A depth-to-reach taken on one says
@@ -88,14 +88,14 @@ def stage_sweep(sizes=SIZES, depths=DEPTHS, q=2):
     """ The exact depth-resolved table: nine notions, both sectors, per `n`.
 
     Cheapest-first and written to disk after every `n`, so a 120 s window
-    always yields rows (`CONVENTIONS.md` section 4).  The reach is whatever
+    always yields rows.  The reach is whatever
     finished, and the first `n` that does not finish is recorded as the reach
     boundary rather than silently absent.
     """
     rows, reach = [], {}
     for n in sizes:
         gs = E.layers(n)
-        # Predict BEFORE running (`PATTERN.md` Phase 0), and compare after.
+        # Predict BEFORE running, and compare after.
         # The cost model is the one the reach table is built on: one layer is
         # a mixture over (n-1)!! matchings, each n/2 simultaneous edge
         # applications on a 2^n x 2^n array, times depths times sectors.  It
@@ -160,7 +160,7 @@ def stage_sweep(sizes=SIZES, depths=DEPTHS, q=2):
                     cost_seconds=cost['cost_kernels'],
                     generated_by=GENERATED_BY, code_version=CODE_VERSION))
             # `pi_at_arg_*` and the column argmax travel WITH the labels, not
-            # separately: `PATTERN.md` 0.6 item 6 asks for the attainment in
+            # separately: we record the attainment in
             # the reference measure beside every reported max, and a label
             # recorded without it cannot be placed later without re-running.
             for k in ('arg_relative_same', 'ties_relative_same',
@@ -490,8 +490,7 @@ def stage_rows_gate(sizes=(6, 8, 10), depths=(1, 4, 8, 12), q=2):
                     d = 0.0 if x == y else 1.0
                 elif _tie_count_for(k, a, b) > 1:
                     # AN ARGMAX INSIDE A TIE IS NOT A REPRODUCIBLE NUMBER, and
-                    # neither is anything read off it.  `PATTERN.md` 0.6 item 6:
-                    # a bare argmax under a tie reports index order as a
+                    # neither is anything read off it.  A bare argmax under a tie reports index order as a
                     # result.  Measured here, same-sign n=8 T=4: the winning
                     # row is b=0 on both routes, and its pair max is attained
                     # at an EXACT 2-fold tie between a=0 and a=255 -- the
@@ -518,7 +517,7 @@ def stage_rows_gate(sizes=(6, 8, 10), depths=(1, 4, 8, 12), q=2):
                     # both weight 5, both in the same 6-fold tie the tie count
                     # already reports.  Comparing the labels would be comparing
                     # rounding, so the comparison is on the weight, which is
-                    # the physical content.  `PATTERN.md` rule 11 asks for a
+                    # the physical content.  We want a
                     # tie count beside every argmax; this family is the case
                     # where the count is the ONLY reproducible half.
                     d = 0.0 if (bin(int(x)).count('1')
@@ -680,7 +679,7 @@ def stage_sweep_fast(sizes=(10, 12, 14), depths=DEPTHS, q=2):
                         generated_by=GENERATED_BY,
                         code_version=CODE_VERSION))
             # `pi_at_arg_*` and the column argmax travel WITH the labels, not
-            # separately: `PATTERN.md` 0.6 item 6 asks for the attainment in
+            # separately: we record the attainment in
             # the reference measure beside every reported max, and a label
             # recorded without it cannot be placed later without re-running.
             for k in ('arg_relative_same', 'ties_relative_same',

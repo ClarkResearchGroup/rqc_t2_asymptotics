@@ -18,7 +18,7 @@ WHAT IS COMPARED, AND WHY EACH ONE.
      illegal however well the masses agreed.
   4. `TVD` and `eps_r` from both routes.  The readouts that are actually quoted.
   5. Total mass 1 at every depth, and `sum_O m(O) = 2^n`.  The two guards that
-     fire on a dropped multiplicity, per correctness audit C1 Class 1 -- an
+     fire on a dropped multiplicity -- an
      upper-bound assertion provably cannot.
   6. Detailed balance of the lumped kernel against the lumped reference.
 
@@ -26,15 +26,15 @@ WHAT IS COMPARED, AND WHY EACH ONE.
      Everything above runs at n = 6, 8, where every linear mask this family has
      used is inert -- so `stage_compare` can show the support test agrees with
      the dense route and cannot show that the test matters.  And note what
-     `stage_compare` now does that it did not: it gives the two sides
-     **different** support tests, one per provenance (`PATTERN.md` 0.6 item 2),
-     where it used to give both the same `rtol = 1e-12` mask and therefore
-     agreed with itself about a mask that moves the reduced answer 145.9x at
+     `stage_compare` also gives the two sides
+     **different** support tests, one per provenance,
+     because a shared `rtol = 1e-12` mask would
+     agree with itself while moving the reduced answer 145.9x at
      n = 400.  A comparison is only a check if the two sides can disagree.
 
-AND THE GATE IS GIVEN TEETH (`PATTERN.md` rule 15).  `stage_teeth` runs the
-reduced route with the multiplicities dropped -- the exact C1 Class 1
-corruption, the one that "under-reports and passes every upper-bound assertion"
+AND THE GATE IS GIVEN TEETH.  `stage_teeth` runs the
+reduced route with the multiplicities dropped -- the
+corruption that under-reports and passes every upper-bound assertion
 -- and records which guards fire and by how much.  A gate never seen to fail has
 not been shown to be a gate.
 
@@ -133,7 +133,7 @@ def stage_compare(verbose=True):
                     # disagree about support however wrong either was -- and at
                     # n = 400 that mask moves the reduced answer by 145.9x.  A
                     # comparison is only a check if the two sides can disagree.
-                    # `PATTERN.md` 0.6 item 2 picks the test by where the
+                    # Pick the test by where the
                     # reference came from: `Hrow` is TRACED FROM THE KERNEL, so
                     # a relative tolerance (its exact zeros sit at +-1e-17);
                     # `Pi` is a CLOSED FORM, so structural support on the logs.
@@ -249,7 +249,7 @@ def stage_structure(verbose=True):
 def stage_teeth(verbose=True):
     """ Corrupt the reduced route on purpose: DROP THE MULTIPLICITIES.
 
-    This is correctness audit C1 Class 1 verbatim -- carry per-representative
+    The corruption: carry per-representative
     values and sum over classes without reweighting.  The point is to record
     WHICH guards fire and by how much.
 
@@ -354,7 +354,7 @@ def stage_support_walls(verbose=True):
 
     What is ASSERTED (the rest is recorded): the structural convention keeps
     the argmax at every size; the support count equals the class size in logs
-    (`PATTERN.md` 0.6 item 2's positive gate); and `relative_error_row` RAISES
+    (the positive support gate); and `relative_error_row` RAISES
     above the representability wall instead of returning a number.
     """
     out = []
@@ -371,7 +371,7 @@ def stage_support_walls(verbose=True):
             lc, le, dcount = chains.support_gate(n, 0, sector, log_pi)
             rec = dict(n=n, q=q, sector=sector, h=0, T=1,
                        log10_eps_r=nats/np.log(10), argmax_orbit=j,
-                       # `PATTERN.md` 0.6 item 6: the coordinate that says
+                       # the coordinate that says
                        # whether the number is trustworthy, not the label.
                        pi_argmax_over_pi_max=float(np.exp(lrel)),
                        log10_pi_argmax_over_pi_max=lrel/np.log(10),

@@ -21,7 +21,7 @@ the full `2^n` route and asserts that the family's rung stands in the ratio
 `2` to it -- and it asserts BOTH directions, because a test that only checked
 "the family agrees with itself times some constant" is what was missing.
 
-`CONVENTIONS.md` section 6, tier 1 (exact oracle, small `n`) and tier 3
+Test tier 1 (exact oracle, small `n`) and tier 3
 (negative tests).  `n = 8` at `q = 2`; the whole file is under a second.
 """
 
@@ -49,7 +49,7 @@ def shared_additive_weak():
     Built from the full `2^n` route (`recursion.layer_matrix_recursive` +
     `rows.propagate`), which shares with `ladder.py` neither the shell chain,
     the lumping, nor the reference -- the only shared thing is the definition
-    of the object, which `PATTERN.md` 0.1 says is exactly the surface an
+    of the object, which is exactly the surface an
     independent construction is allowed to share.
 
     `rows.notions_from_rows` calls `shared.notions.additive_error` directly

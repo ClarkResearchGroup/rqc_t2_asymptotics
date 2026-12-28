@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-`PATTERN.md` Phase 0 and Phase 0b for `brickwork/periodic_boundary`.
+Gates on the kernel and on deliberate corruptions for `brickwork/periodic_boundary`.
 
 The structure is `families/brickwork/open_boundary/phase0.py`'s and its
 docstring states the shared reasoning -- depth-cycle driver on both sides of the
@@ -498,7 +498,7 @@ def stage_notions(verbose=True):
     notions withheld above are in fact correct.  The two facts are recorded
     separately -- `strong_notions_withheld` from `a1_holds`, and
     `rescued_by_shift` from `ensemble.strong_notions_rescued_by_shift` -- rather
-    than reconciled by declaring `A1` true.  See `working_notes.md`; the fix
+    than reconciled by declaring `A1` true.  The fix
     belongs in `shared/notions.py`, which is not this family's file.
     """
     out = []

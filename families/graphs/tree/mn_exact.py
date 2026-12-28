@@ -5,7 +5,7 @@ m_n / theta / Q-hat / A1 via two routes:
 
 Route A (exact, full enumeration, n<=15): `dual_qsd.compute_qsd` +
 `dual_qsd.compute_f1_direct` + `qsd_markov.m_n_exact`, combined with the
-corrected b=0-support-complement formulas (summarized in the header comments below).
+b=0-support-complement formulas (summarized in the header comments below).
 
 Route B (orbit-lumped, any n): `shape_lumped.build`/`pi_mass`/`index_of` for
 the state space, `spectral.make_matvec`/`arnoldi`/`ritz_decompose` for the
@@ -14,7 +14,7 @@ Stab(marked)-invariant subspace reachable from the query row's deviation
 vector -- exact for that subspace (not a truncation), so it reproduces Route
 A at n=7,11,15 and reaches n=23,24,31 where full enumeration is impossible.
 
-Key relations (both are the corrected forms; see mn_exact_tight.md for the
+Key relations (see mn_exact_tight.md for the
 one-line reasons):
     phi0 = 1/(2^n+1)
     N = -phi0 / f1(b=0)                              [b=0 has FULL Pauli

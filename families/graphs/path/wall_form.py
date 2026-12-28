@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-`PATTERN.md` 2.5b for `graphs/path`, and it lands EXACTLY rather than
-asymptotically: a pointwise closed form for the one-wall eigenvectors, in `O(n)`
-terms per label, with no fitted constant and no continuum limit.
+A pointwise closed form for the one-wall eigenvectors of `graphs/path`, exact
+rather than asymptotic, in `O(n)` terms per label, with no fitted constant and
+no continuum limit.
 
 WHAT THE FORM IS.  Write `c = q/(q^2+1)`, and for a label `a` write
 
@@ -27,7 +27,7 @@ pointwise to `<= 2.7e-14`, including `<= 9.3e-15` AT THE ARGMAX LABEL.
 WHY IT IS EXACT AND NOT A PROFILE.  It is not a continuum limit of anything.
 On the characters `chi_A(a) = (-1)^{|A & a|}` the edge gate moves a DOMAIN WALL
 of `A` one edge left or right with weight `c` and lets it fall off the open
-ends, so the layer is block lower triangular in wall number (working notes).  A one-wall character is `chi_{A_j}` with `A_j = {0..j}`, whose
+ends, so the layer is block lower triangular in wall number.  A one-wall character is `chi_{A_j}` with `A_j = {0..j}`, whose
 value at `a` is exactly `(-1)^{sigma_j(a)}`; the one-wall block is the Dirichlet
 path Laplacian on `n-1` positions, whose modes are the sines above; and the
 constant `w` is the ZERO-wall component that the triangularity forces -- a wall
@@ -56,8 +56,8 @@ That is what makes the amplitudes below `[D]` at `n = 128` rather than `[V]` at
 
 WHAT THIS FILE DOES NOT DO.  It is same-sign only.  The mixed sector is a
 transport of these vectors and lives in `mixed_form.py`; keeping them apart is
-`PATTERN.md` 2.5's Test 1 -- the transport of an EXACT closed form is licensed
-symbolically, and it is worth being able to point at which file holds the exact
+The transport of an EXACT closed form needs no conditioning argument, being
+symbolic, and it is worth being able to point at which file holds the exact
 object.
 """
 
@@ -82,7 +82,7 @@ from families.graphs.path import spectrum as SP                    # noqa: E402
 TIE_TOL = 1e-12
 
 #: THE TIE UNIT FOR EVERY TIE COUNT IN THIS FILE, named once so no number
-#: below is an unlabelled integer (`PATTERN.md` C 2.1-2.2, rule 22).  In the
+#: below is an unlabelled integer.  In the
 #: `sigma` coordinates one sign pattern IS one label of one parity block, so
 #: `labels within one parity class` and `sign patterns` are the same count
 #: here -- which is exactly the coincidence that has to be said out loud,
@@ -159,7 +159,7 @@ def raw_moments(n, q, k, p):
     State carries (mass, first moment, second moment) of the partial sum.
 
     `E_pi[raw]` MUST come back `0`: that is `<pi, u_1> = 0`, the hypothesis the
-    additive closed form rests on (`PATTERN.md` C), and here it is a nontrivial
+    additive closed form rests on, and here it is a nontrivial
     cancellation between the sine sum and `w` rather than an assumption.
     """
     cj, w = coeffs(n, q, k, p)
@@ -244,7 +244,7 @@ def amp_relative(n, q, k=1, p=0):
 
 
 def amp_anticoncentration(n, q, k=1):
-    """ `u_k(0...0)^2`, `PATTERN.md` B: the all-zeros label, even parity. """
+    """ `u_k(0...0)^2`: the all-zeros label, even parity. """
     return u_at(n, q, [0]*n, k, p=0)**2
 
 
@@ -295,7 +295,7 @@ def _char_fn(n, q, k, p, t):
 
 
 #: `(n, q, k, p) -> (value, bound)` for `e_abs_u`.  A CACHE, not a store of
-#: results: `CONVENTIONS.md` 7 -- nothing reads it to establish a number, only
+#: results: nothing reads it to establish a number, only
 #: to skip work.  It exists because `C/A` evaluates `E_pi|u_k|` for every
 #: `k = 1..n-1` and `deliverables.py` then asks for the same `(n, q)` once per
 #: additive/measurable notion, so without it the same integral is computed
@@ -305,7 +305,7 @@ _EABS_CACHE = {}
 
 def e_abs_u(n, q, k=1, p=0, nodes=4000, tmax0=40.0, tmax_cap=400.0):
     """ `E_pi|u_k|`, the second factor of the additive amplitude
-    (`PATTERN.md` C's `r = 1` closed form), DETERMINISTICALLY.
+    (the `r = 1` closed form), DETERMINISTICALLY.
 
     `E|X| = (2/pi) integral_0^inf (1 - Re phi(t))/t^2 dt` with `phi` the
     characteristic function above, split at `tmax` and the tail integrated
@@ -322,7 +322,7 @@ def e_abs_u(n, q, k=1, p=0, nodes=4000, tmax0=40.0, tmax_cap=400.0):
     `E_pi|u|` has no `O(n)` closed form here -- it is not a polynomial
     functional of the chain.  What it has is a Gaussian limit `sqrt(2/pi)`
     (since `E_pi[u^2] = 1`), and the gap between the two IS the cost of the
-    `erf` closure (`PATTERN.md` C 2.3-2.8).
+    `erf` closure.
     """
     key = (n, q, k, p, nodes, tmax0, tmax_cap)
     if key in _EABS_CACHE:
@@ -372,7 +372,7 @@ def e_abs_u_mc(n, q, k=1, p=0, samples=200000, seed=0):
 
 
 def amp_additive(n, q, k=1, p=0):
-    """ `max_b |u_k(b)| * E_pi|u_k|` -- `PATTERN.md` C's `r = 1` additive
+    """ `max_b |u_k(b)| * E_pi|u_k|` -- the `r = 1` additive
     amplitude, the factor `2` of `eps_a = 2 max_b TVD` already cancelled
     against the `1/2` from `<pi, u_1> = 0`.  Returns `(value, phi_tail)`. """
     peak = argmax_label(n, q, k, p)[1]
@@ -394,7 +394,7 @@ def stage_pointwise(ns=NS_GATE, qs=QS, verbose=True):
         basis-free -- it does not ask the solver which column is which -- and
         it is the only form of the check that survives the accidental
         degeneracies deep in this spectrum (`spectrum.py` fact (c)) and the
-        two-wall levels that interleave from `k ~ 3` (working notes).  Matching closed-form to
+        two-wall levels that interleave from `k ~ 3`.  Matching closed-form to
         solver columns by eigenvalue reports `1.0` deviations at `q = 3`,
         `n >= 8`: that was the MATCHING failing, not the form, and the residual
         below is what does not have the failure mode.
@@ -403,7 +403,7 @@ def stage_pointwise(ns=NS_GATE, qs=QS, verbose=True):
         the top of the block, where the level is simple and a per-label number
         is therefore a number (`lem:cutbasis`).  Reported relative to
         `max|u|` AND separately at the argmax label, which is what a notion
-        reads and what an `L2` agreement would not certify (`PATTERN.md` 0.3).
+        reads and what an `L2` agreement would not certify.
     """
     out = []
     for q in qs:
@@ -511,8 +511,7 @@ def stage_weak_exact(ns=(4, 6, 8), qs=(2, 3), n_depths=5, verbose=True):
         ratio:              anticoncentration / relative_weak
 
     The three share `lambda_1` exactly and differ only in the amplitude, which
-    is the whole content of `PATTERN.md` C's "same rate, the separation is in
-    the amplitude" and of B's "the deleted label step reappears as the gap".
+    is that the rate is the same and the separation is in the amplitude.
 
     All three are taken over BOTH parity blocks (the same-sign sector is their
     union), which is what the deliverable is; the closed forms are evaluated
@@ -573,7 +572,7 @@ def stage_erf_ablation(ns=(8, 12, 16, 24, 32, 48, 64, 96, 128), qs=(2, 3),
 
     The closure is exactly this family's rank-1 formula with `E_pi|u_1|`
     frozen at its Gaussian value `sqrt(2/pi)` and nothing else changed
-    (`PATTERN.md` C 2.3).  So its cost is
+    Its cost is
     `ln(A_l1/A_erf) / ln(lambda_1)` layers, and it is signed: a closure that
     UNDER-states the amplitude under-states the depth, which is the direction
     that certifies a design that has not been certified.
@@ -622,8 +621,7 @@ def rank1_residual_one_wall(n, q, T, p=0):
 
 
 def c_over_a_one_wall(n, q, p=0):
-    """ `PATTERN.md` C 2.3b's `C/A`, over the ONE-WALL modes -- the step that
-    document marks "Pending: the theory does not resolve this yet".
+    """ The remainder ratio `C/A`, over the ONE-WALL modes.
 
         A = |u_1(b*)| ||u_1||_{L1(pi)}
         C = sum_{k>=2} |u_k(b*)| ||u_k||_{L1(pi)}
@@ -672,7 +670,7 @@ def stage_rank1_residual(ns_exact=(6, 8, 10, 12),
     """ 2.4/2.8: how wrong is rank 1 at the depth the deliverable is quoted at,
     and what does that cost IN LAYERS.
 
-    As `working_notes.md` establishes, a ratio of
+    A ratio of
     decay RATES is not a residual -- `g_out(1)` overstates this by `1e3`,
     because `u_2(b*) = 0` exactly at the reflection-symmetric argmax.  With the
     closed form that zero is an identity (the sine sum cancels `j <-> n-j` for
@@ -748,7 +746,7 @@ def stage_teeth(verbose=True):
         and it is what moves the argmax from `10...01` to all-zeros.
       * `w -> 0` at `(k+p)` odd (dropping the zero-wall component entirely).
       * `sigma_j -> a_j` (the raw bit instead of the PREFIX PARITY) -- the
-        one-body form the working notes already refuted by regression; here it
+        one-body form, already refuted by regression (`eigenvector.py`); here it
         is refuted as an eigenvector.
     """
     n, q, p = 8, 2, 0

@@ -51,9 +51,7 @@ Rank 8 agrees with the exact depths within `3e-3` (relative) at `n = 12, 16`.
 - `exact_addstrong.py`: exact strong additive depths, `n = 6` to `16`.
 - `asymptotics.py`: fits of the rate and amplitude.
 - `theory.tex`: status note.
-- `theory_working_notes.tex`: the fits and why no closed form is claimed.
 - `theory_transfer_matrix.tex`: an attempted closed form for `lambda_1`; it fails.
-- `working_notes.md`: chronological record.
 - `families/graphs/lps/rank_r_sweep_local.py`: the rank-8 values.
 - `families/graphs/walsh_consequences.py` (stages `core`, `prism`): the gap values.
 

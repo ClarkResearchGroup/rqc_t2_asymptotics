@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-`PATTERN.md` section D for `graphs/cycle`: `relative_strong`.
+`relative_strong` for `graphs/cycle`.
 
-WHY THIS IS A PHASE LIST HERE AND NOT A HOLE.  Section D's obstruction is that
+WHY THIS IS TRACTABLE.  The obstruction for `relative_strong` in general is that
 the label step is a max over `4^n` PAIRS, with no dominant-pair theorem for any
-family, so the reach is capped by a memory wall.  Half A removes it on this
+family, so the reach is capped by a memory wall.  It is removed on this
 family: `LAYER_RULE = edge_averaged` means one Haar gate per layer i.i.d. across
 depth, which is the hypothesis of the gate-rule corollary of the Gram-collapse
 lemma in `theory/convergence_reductions.tex` -- `Phi^T` is PSD at every `T`,
 so the global pair max sits on a DIAGONAL, unconditionally in `n`, `q` and `T`,
 odd depths included.  The `4^n` pair max is then a `2^n` diagonal max, and
-section D reduces to `relative_weak` with a max over the two sectors.
+the problem reduces to `relative_weak` with a max over the two sectors.
 
   * `stage_collapse` ASSERTS that, both sectors, rather than assuming it;
   * `stage_collapse_teeth` shows the assertion can fail, on
@@ -23,7 +23,7 @@ every depth and every `n` measured, by `4.6` to `17.6` nats -- so
 work (`curve.py`, `eigenvector.py`) enters only as the loser of a max.
 
 WHERE IT STOPS, STATED UP FRONT SO NOTHING BELOW READS AS MORE THAN IT IS.
-The RATE is derived: the two sectors' kernels are similar (`PATTERN.md` A/G2),
+The RATE is derived: the two sectors' kernels are similar,
 so `lambda_1` is `spectrum.py`'s closed form in the mixed sector too.  The
 AMPLITUDE is not, and it is not for a reason that is now a theorem rather than
 a gap in this file:
@@ -50,8 +50,8 @@ a gap in this file:
     the artifact, each labelled with its rank, and neither decays to anything
     but `0`.
   * the object that would supply it is the mixed sector's dominant
-    eigenvector, which this family does not have, and `PATTERN.md` 2.5 forbids
-    transporting the same-sign one through the sector similarity
+    eigenvector, which is not used here; the same-sign one must not be
+    transported through the sector similarity
     (`cond(m^{(x)n}) = 2.618^n`).  No number in this file does that.
 
 So the deliverable here is the DEPTH LAW at leading order, which is derived, and
@@ -85,7 +85,7 @@ from families.graphs.cycle.additive import orbit_id, _ties         # noqa: E402
 UNIT = 'eps_r^strong = max over sectors, label pairs of |K^T(b,a)/pi_b(a) - 1|'
 
 #: THE ORBIT-MASS CUT.  Kept in the artifact, because the `r = 1` series is also
-#: quoted in `README.md` and `working_notes.md` and someone will
+#: quoted in `README.md` and someone will
 #: meet it again.  The measurement is right; the CUT it is taken on is not
 #: the one the cross-family table compares.
 ORBIT_MASS_CORRECTION = dict(
@@ -124,8 +124,8 @@ ORBIT_MASS_CORRECTION = dict(
 def _pair_and_diagonal(Kt, H):
     """ `(global pair max, global diagonal max)` on a square label kernel.
 
-    The mixed sector's all-ones row is INCLUDED, not excluded (`PATTERN.md`
-    0.6 item 5): its Haar reference is `delta_b`, it contributes `|1 - 1| = 0`,
+    The mixed sector's all-ones row is INCLUDED, not excluded:
+    its Haar reference is `delta_b`, it contributes `|1 - 1| = 0`,
     and it is what makes the pair multiset agree with the generalized Choi
     spectrum.  Including it exercises the reference at the one label a closed
     form is most likely to get wrong; the caller asserts the zero.
@@ -149,7 +149,8 @@ def stage_collapse(verbose=True):
     measured on this family; what is added here is the assertion, in code, on
     the object this file then uses -- including the ODD depths, where a
     palindrome argument would not reach, and the MIXED sector, where
-    `PATTERN.md` 0.2's riders say the collapse genuinely fails for other layer
+    palindrome argument would not reach, and the MIXED sector, where
+    the collapse genuinely fails for other layer
     rules.
     """
     out = []
@@ -191,8 +192,8 @@ def stage_collapse(verbose=True):
 def stage_collapse_teeth(verbose=True):
     """ The negative control: `tests/witness.py`, `n = 3`, COE gate, odd `T`.
 
-    A gate never seen to fail has not been shown to be a gate (`PATTERN.md`
-    0.8 rule 4).  Neither of Phase 0b's standing corruptions is live against
+    Show the gate can fail: a gate never seen to fail has not been shown to
+    be a gate.  Neither of Phase 0b's standing corruptions is live against
     THIS gate -- a wrong layer rule on this connectivity is still PSD, and the
     `pi`-symmetrised ratio matrix is symmetric under reversibility so a
     transposed applier moves the pair max by exactly zero.  The corruption has
@@ -229,8 +230,8 @@ def diag_row(n, q, sector, b, tmax, stop=1e-9, parity=None):
     itself, because the two walls are different and only one of them moves.  The readout is a
     single entry of a vector whose norm starts at `1` and whose reference mass
     is `pi_b(b) ~ q^{-2n}` in the mixed sector, so the quantity being read sits
-    `2n ln q` nats below the vector's own scale -- the correctness audit's
-    class 2, arriving on a propagation rather than on an eigensolve.  It is
+    `2n ln q` nats below the vector's own scale -- the usual
+    eigenvector-tail hazard, arriving on a propagation rather than on an eigensolve.  It is
     recorded per depth rather than assumed away.
 
     MEASURED, AND IT IS NOT WHAT THE SHAPE OF THE WORRY SUGGESTS: the headroom
@@ -534,14 +535,14 @@ def stage_amplitude_projector(ns=(6, 8, 10, 12), q=2, verbose=True,
     """ The same amplitude from the mixed sector's OWN dense solve -- and the
     orbit mass on a cut that CLOSES THE MULTIPLET.
 
-    Two independent routes to `A_mix` (`PATTERN.md` 0.8: a check has to have
+    Two independent routes to `A_mix` (a check has to have
     two inputs).  This one is `c_1(b*) = u_1(b*)^2` with `u_1` from a
     symmetrised solve built FROM THE KERNEL (`sqrt(K_ij K_ji)`), never from
     `pi` -- the mixed reference's dynamic range is `(q^2-1)^n` and the literal
     `sqrt(pi_i/pi_j) K_ij` would destroy exactly the tail entries this reads.
 
-    `sigma(b*) = c_1(b*) pi(b*)` is reported because `PATTERN.md` 0.3 is
-    explicit that an `L2`-accurate eigenvector does not give an accurate
+    `sigma(b*) = c_1(b*) pi(b*)` is reported because
+    an `L2`-accurate eigenvector does not give an accurate
     amplitude: the permitted relative error is `2 eta/sqrt(sigma)`.  Here
     `sigma` is `7.2e-2` down to `8.7e-3` over `n = 6..12`, so the amplitude is
     well conditioned -- which is a fact about this label and does not transfer.
@@ -741,7 +742,7 @@ def stage_reach(q=2, verbose=True):
 
     The readout is `|w(b)|/pi_b(b)` with `pi_b(b) = (q^2-1)/(q^{2n}-1)`, so the
     entry being read is `2n ln q` nats below the propagated vector's own norm.
-    That is a DYNAMIC-RANGE wall, not the memory wall section D describes --
+    That is a DYNAMIC-RANGE wall, not the memory wall of the `4^n` pair max --
     half A removed the `2^n x 2^n` array, and what replaces it is the wall
     `graphs/complete` also hit.  The dense `2^n` propagation's own memory wall
     arrives first here because this family has no symmetry reduction per row

@@ -4,8 +4,8 @@
 The `q` dependence of the star's two closed forms.
 
 Both were first fitted at `q = 2`, where every constant `3` is `(q+1)/(q-1)`
-and `q^2-1` at once.  That ambiguity is not resolvable at one `q`, and it is
-the reason this file exists rather than a note saying "presumably".
+and `q^2-1` at once.  That ambiguity is not resolvable at one `q`, so it is
+measured here.
 
 Two measurements, and the second depends on an assumption the first does not:
 

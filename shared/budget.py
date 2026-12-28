@@ -3,9 +3,8 @@
 """
 The 120 s cap, enforced by the machine rather than by arithmetic.
 
-`CONVENTIONS.md` section 4 names this module: "a job that will not fit is known
-before it starts rather than after 120 s".  `README.md`'s standing constraint is
-the rule; this is the only thing in the repo that *enforces* it.
+The rule: a job that will not fit is known before it starts rather than after
+120 s.  This is the only thing in the repo that *enforces* it.
 
 WHY THIS EXISTS RATHER THAN `timeout 120 ...`.  Not every machine has a
 `timeout` binary (stock macOS ships neither `timeout` nor `gtimeout`), and code
@@ -33,8 +32,8 @@ THREE PARTS, AND THE FIRST TWO ARE BOTH REQUIRED.
                    `tests/test_budget.py` measures it rather than asserting it.
 
   `predict()`      the estimate, recorded BEFORE the run, and compared against
-  `check()`        the outcome afterwards.  `PATTERN.md` Phase 0 asks for the
-                   estimate; the comparison is the half that turns a slow run
+  `check()`        the outcome afterwards.  The
+                   estimate alone is not enough; the comparison is the half that turns a slow run
                    into a finding.  **A prediction wrong by more than
                    `TOLERANCE_FACTOR` is reported as a defect in the cost
                    model**, because on these growth rates being wrong by 4x
@@ -211,9 +210,9 @@ def remaining(deadline):
 def predict(what, seconds, ns=None):
     """ Record a cost prediction before running.  Returns a token for `check`.
 
-    `PATTERN.md` Phase 0: "state the size of the object, the number of depths,
-    and the sectors, and predict the wall time. ... If the prediction exceeds
-    the cap, that is a result -- report it rather than starting the job."
+    State the size of the object, the number of depths, and the sectors, and
+    predict the wall time.  If the prediction exceeds
+    the cap, that is a result -- report it rather than starting the job.
     """
     if seconds > CAP_SECONDS:
         raise CapExceeded(

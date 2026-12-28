@@ -7,7 +7,7 @@
   "families/graphs/tree/results/notions/task3_relative_strong_extra.json (lumped mixed strong extra)",
   "families/graphs/tree/reference/addstrong.json (shape_lumped tail, n=25..33, additive_strong eps=1e-3 only)",
   "/tmp/same_slowmode_run.log (same-sign slow mode lam1,f1(0),E|f1| per (n,q))",
-  "families/graphs/tree/same_band.md (band table (a), N_band/W_band)"
+  "families/graphs/tree/same_band.py (band table, N_band/W_band)"
  ],
  "notions_eps_grid": [
   0.1,
@@ -1239,7 +1239,7 @@
  "argmax_facts": {
   "relative_weak_attained_at_all_zero_orbit": "True except n=12 (task2_same_sign_extra.json relative_weak_argmax_is_query_orbit field; the all-zero row IS the query row here)",
   "relative_strong_attained_at_query_row_orbit": true,
-  "relative_strong_argmax_role": "leaf (constant across n=11..24, task3_relative_strong_extra.json argmax_site_role); argmax_orbit_is_all_zero is constant False; depth does not track log2(n) cleanly (same_band.md notes non-monotonic depths, mostly 3)"
+  "relative_strong_argmax_role": "leaf (constant across n=11..24, task3_relative_strong_extra.json argmax_site_role); argmax_orbit_is_all_zero is constant False; depth does not track log2(n) cleanly (the depths are non-monotonic, mostly 3)"
  },
  "slowmode": [
   {

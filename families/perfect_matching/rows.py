@@ -21,7 +21,7 @@ uniformly, so `K(sigma b, sigma a) = K(b, a)`, and the Haar references
 Hamming weight and parity.  Both row functionals are therefore constant on
 Hamming-weight classes, and the max over `2^n` rows equals the max over `n+1`
 representatives.  That is CHECKED, not assumed -- `assert_row_functionals_
-constant_on_weight` -- because `PATTERN.md` 1.3's standing guard for a
+constant_on_weight` -- because the standing risk of a
 symmetry-reduced route is a class-multiplicity error, and the multiplicities do
 not cancel in a tie count (see below).
 
@@ -31,7 +31,7 @@ the reduction is `2^n / 2` rows -- i.e. nothing.  Do not port the row idea on
 the grounds that the kernel trick ported.
 
 WHERE THE MULTIPLICITIES COME BACK, and it is the one number that is not free.
-`PATTERN.md` section 0.6 item 3: a symmetry-reduced route is wrong by the class
+A symmetry-reduced route is wrong by the class
 multiplicities, *plausibly*.  Here every VALUE is a max, and a max over
 representatives equals the max over labels with no multiplicity in it.  But the
 TIE COUNT is a count, and `n+1` representatives tied is not `n+1` labels tied:
@@ -182,8 +182,8 @@ def assert_row_functionals_constant_on_weight(n, q, sector, layer, depths,
     """ The `S_n` licence, measured rather than assumed.
 
     For every depth in `depths`, every Hamming-weight class, and both row
-    functionals: the spread within the class must be zero.  This is the check
-    `PATTERN.md` 1.3 calls the standing guard of a symmetry reduction, and it
+    functionals: the spread within the class must be zero.  This is
+    the standing guard of a symmetry reduction, and it
     is affordable only at small `n` -- it builds the full `2^n x 2^n` depth
     kernel, which is the object the reduction exists to avoid.  Run it on the
     overlap and quote the range; do not run it at `n = 14` and do not assume
@@ -219,7 +219,7 @@ def assert_row_functionals_constant_on_weight(n, q, sector, layer, depths,
 def propagate(layer, rows, depths):
     """ `{T: (R, 2^n) block of K^T rows}` for `T` in `depths`, one pass.
 
-    ROW CONVENTION, and it is the whole of `PATTERN.md` section 0.6 item 1:
+    ROW CONVENTION, and it matters:
     `block @ layer` propagates rows, which are probability vectors.
     `layer @ block.T` would propagate columns, which are not, and the two agree
     on the diagonal -- so a transposed version of this function passes every
@@ -335,7 +335,7 @@ def notions_from_rows(blocks, H, rows, n, q, gaps=None,
         # row, and it carries its own tie count -- ties among columns inside
         # the winning row are invisible to `ties_relative_*`, which counts
         # rows.  `pi_at_arg_relative_*` is the coordinate that says whether the
-        # number is trustworthy (`PATTERN.md` 0.6 item 6): deep in the tail of
+        # number is trustworthy: deep in the tail of
         # the reference, the amplitude is ill-conditioned, and a constant equal
         # to a tolerance is a bug.
         #

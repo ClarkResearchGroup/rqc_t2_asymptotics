@@ -3,7 +3,7 @@
 leaf_local.py -- leaf-local solver for the cherry band of the same-sign t=2 chain
 on the binary tree: nu2(q) and the per-cherry all-zero weight omega(d).
 
-OPERATOR (the one weak_anatomy.py diagonalises).  Same-sign sector, all-zero query
+OPERATOR.  Same-sign sector, all-zero query
 row.  Its edge kernel is heat-bath resampling of (b_i,b_j) given s_e = b_i xor b_j,
 under pi = product Bernoulli(theta), theta/(1-theta) = t = sqrt((1-2p)/(1+2p)),
 p = q/(q^2+1) (restricted to the even parity class; that restriction only changes
@@ -18,8 +18,8 @@ sets A ("particles"), local, with NONPOSITIVE off-diagonals:
     destroy A -> A - j       (i, j in A, j ~ i)               -sqrt(a2 b2)
 with a2 = (1-t)^2 (1+2p)/4, b2 = t(1+2p) (2 a2 + b2 = 1).  The vacuum A = {} is the
 constant (decoupled).  For f = sum_A f~_A psi_A:  E_pi f^2 = sum f~^2 and
-f(all-zero) = sum_A f~_A x^|A|, x = sqrt(t).  Checked exactly against weak_anatomy
-at n = 7, 15 (leaf_local_walsh_check.py: gaps, w and E|f| to 4 digits).
+f(all-zero) = sum_A f~_A x^|A|, x = sqrt(t).  Checked exactly against full
+diagonalisation at n = 7, 15 (gaps, w and E|f| to 4 digits).
 
 GEOMETRY.  The canopy tree: leaves at level 0, each level-L vertex has two
 level-(L-1) children and one parent, upwards forever (Lr = None); or the complete
@@ -40,7 +40,7 @@ underestimates omega by ~4% at q = 2.  (adaptive() is an alternative CIPSI-type 
 it was no better than Dijkstra and is not used for the results.)  The truncated Ls is a principal submatrix of
 a symmetric operator, so its lowest eigenvalue is >= the bottom of the canopy
 symmetric-sector spectrum (Rayleigh-Ritz; rigorous upper bound on nu2 given that
-nu2 is that bottom -- see leaf_local_tight.md).
+nu2 is that bottom).
 """
 import sys, math, heapq, json, time
 import numpy as np

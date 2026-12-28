@@ -9,7 +9,7 @@ instead of `2^n`.  "Exactly" is the whole content: if it were an approximation
 the strong notions would still look fine, because every downstream reader of
 this family compares the family against itself.
 
-Three tiers, per `CONVENTIONS.md` section 6:
+Three test tiers:
 
 * tier 1 -- the exact oracle.  The dense `2^n` route at `n = 8`, every `h`,
   both readouts, in the units the two routes actually share (see below).
@@ -89,7 +89,7 @@ def test_orbit_partition_and_reference(h):
     # MASS coordinates: the class masses sum to 1 over the non-identity class.
     assert abs(float(Pi.sum()) - 1.0) < 1e-12
     # The all-ones label is the OTHER closed class; its Haar row is delta_b,
-    # not the support measure (PATTERN.md 0.6 item 5), so it carries no mass
+    # not the support measure, so it carries no mass
     # here and a route that gave it `1/(q^{2n}-1)` would be wrong by 1.0.
     assert float(Pi[st.index((0, 0))]) == 0.0
     # `b`'s own orbit is a singleton, which is why the diagonal needs no
@@ -108,7 +108,7 @@ def test_row_stochastic_and_reversible(h):
 
 def test_all_ones_row_contributes_exactly_zero():
     """ `h = 0` is `b` = the all-ones label.  INCLUDED and asserted to be `0`,
-    never excluded -- `PATTERN.md` 0.6 item 5 is explicit that excluding it is
+    never excluded: excluding it is
     the wrong repair, because then no row functional ever exercises the
     reference at the label where a closed form is most likely to be wrong. """
     d, tv = SC.curves(N, 0, 2, 12)

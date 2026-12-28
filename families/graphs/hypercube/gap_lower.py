@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Checks for the spectral-gap LOWER bounds of theory/gap_lower_bound.tex and of
-families/graphs/hypercube/theory_working_notes.tex sec:hclower.
+families/graphs/hypercube/derivations.tex sec:hclower.
 
 Every number written carries a status and a route:
     exact_rational  Fraction arithmetic, no float.
@@ -25,10 +25,9 @@ spec(W_T), and lambda_1 is a Perron root.
 
 OPERATOR.  The check of the Walsh form uses a dense kernel built from
 shared.kernels.edge_kernel, not from the formula above: comparing W_T against a
-K built from the same line would certify the line (theory/README.md, "A check
-can certify a line of code").
+K built from the same line would certify the line (a check can certify a line of code).
 
-STAGES (each under the 600 s cap; run separately):
+STAGES (run separately):
     walsh    spec(W_T) = non-unit spec(K), dense, q = 2, 3, many graphs and layer
              rules; rho(W_T) = even top; Aut-invariance of the even top vector;
              Q_4 by sparse W_T.
@@ -45,11 +44,11 @@ STAGES (each under the 600 s cap; run separately):
              phi-basis Rayleigh-Ritz column: a compression of H to orbit
              sums of phi_S, tighter than the truncated Perron root; also the
              estimate of the m^-3 coefficient and the seeded cover recursion.
-    cover    lead (A): the subcube recursion; K_n by K_{n-1}, where Chebyshev is
+    cover    the subcube recursion; K_n by K_{n-1}, where Chebyshev is
              a constant factor too weak and Bessel closes it.
-    phi      lead (B): the Pauli-product basis, non-negativity, Collatz-Wielandt
+    phi      the Pauli-product basis, non-negativity, Collatz-Wielandt
              algebra on low weight.
-    scan     lead (D): the degree-scan graphs against the J bound and the
+    scan     the degree-scan graphs against the J bound and the
              closed-form upper bound.
     general  thm:gliso and cor:glmincut on random irregular graphs, random edge
              weights, q = 2, 3, 5.
@@ -118,7 +117,7 @@ def merge(key, value):
         q=2, layer_rule='edge_averaged unless a record says otherwise',
         script='families/graphs/hypercube/gap_lower.py',
         theory=['theory/gap_lower_bound.tex',
-                'families/graphs/hypercube/theory_working_notes.tex sec:hclower'],
+                'families/graphs/hypercube/derivations.tex sec:hclower'],
         units='R = n(1-lambda): linear gap per gate times n (NOT the summary '
               'table log-rate r)',
         updated=datetime.datetime.now().isoformat(timespec='seconds')))
@@ -1517,7 +1516,7 @@ def stage_scan():
         rows.append(dict(key=key, n=n, d=dd, tau=r.get('tau'), R=R, R_J=RJ,
                          R_upper=ub, ratio=RJ / R, ok=bool(ok)))
     print('graphs', len(rows), 'missing', missing, 'violations', bad)
-    print('rebuilt at the stored seed (F-hc-59):', rebuilt)
+    print('rebuilt at the stored seed:', rebuilt)
     merge('scan', dict(rows=rows, violations=bad, missing=missing, rebuilt=rebuilt,
                        seconds=time.time() - t0,
                        status='R exact (degree_scan.py); R_J from the exact min '

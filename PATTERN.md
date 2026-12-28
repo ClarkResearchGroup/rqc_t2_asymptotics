@@ -1,7 +1,7 @@
 # PATTERN — guessing the large-n formula for a convergence time
 
-*A recipe for one summary-table cell (family, notion). It produces a best guess at
-T(n, ε), not a bound. The target is `C ln(n^p/ε) + O(1)` gates per site, with
+*How to fill one cell (family, notion) of `summary_table/TABLE.md`. The steps give a best
+guess at T(n, ε), not a bound. The target is `C ln(n^p/ε) + O(1)` gates per site, with
 exact ln n and ln(1/ε) coefficients; some cells are linear in n. Definitions:
 `theory/convergence_notions.tex`, `theory/convergence_reductions.tex`. Cite steps as
 `PATTERN S5`.*
@@ -114,7 +114,3 @@ residuals shrink with n, deliver.
 *Out:* one formula per cell, with no brackets or bounds. Attach its working order of
 limits, the range compared, the tags, the assumptions, and what is open. Star unsettled
 regimes.
-
-*Earlier numberings: `_agents/planner/PATTERN-archive-2026-11-07.md` (25 bullets, e.g.
-`PATTERN 15`) and `_agents/planner/PATTERN-archive-2026-09-01.md` (sections). Each opens
-with a map to these steps.*

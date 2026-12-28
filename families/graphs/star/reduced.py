@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-The star's symmetry reduction (`PATTERN.md` section 1.3), and the one structural
+The star's symmetry reduction, and the one structural
 fact that makes this family different from every other family of the grid.
 
 THE SYMMETRY IS `S_1 x S_{n-1}`, NOT `S_n` AND NOT TRIVIAL.  The hub is fixed;
-the `n-1` leaves are freely interchangeable.  `PATTERN.md` section 1.3 offers
-three reductions -- exchangeability (`S_n`), lumpability, and a conserved
+the `n-1` leaves are freely interchangeable.  There are three usual
+reductions -- exchangeability (`S_n`), lumpability, and a conserved
 statistic of a transformed coordinate -- and this family lands on the second in
 a form the first does not cover: the chain is **strongly lumpable to
 `(hub bit, leaf weight)`**, a `2n`-state chain, and that chain is exactly the
@@ -28,10 +28,9 @@ leaf-symmetric label has exactly zero amplitude on it.  So
 > **on this family the truncation rank is a property of the LABEL's stabiliser,
 > not only of the sector.**
 
-`PATTERN.md` section 2.4 asks for `r` "per family and per sector" and has no
-slot for that.  Recorded as a playbook defect in `working_notes.md`.
+So a truncation rank quoted per family and per sector is not enough here.
 
-LUMPABILITY IS NOT SUFFICIENT FOR A RELATIVE READOUT (section 1.3): it also
+LUMPABILITY IS NOT SUFFICIENT FOR A RELATIVE READOUT: it also
 needs `pi` constant on classes.  It is here -- `pi(a) ~ s^{|a|}` in same-sign
 depends on the label only through `|a| = c + w`, which the class determines --
 so the relative notions survive the lumping for leaf-symmetric rows.  Asserted
@@ -39,8 +38,8 @@ in `assert_lumped`, not remembered.
 
 CLASS MASSES, NOT PER-STATE PROBABILITIES.  The lumped state carries the mass
 `P[C] = sum_{a in C} R_b(a)`, which is what `Q` propagates by construction.
-Multiplying a per-state probability by a multiplicity is the failure mode of
-`PATTERN.md` section 0.6 item 3 and it passes every upper-bound assertion; the
+Multiplying a per-state probability by a multiplicity is a known failure mode
+that passes every upper-bound assertion; the
 guard that catches it is detailed balance, which `assert_lumped` runs.
 """
 
@@ -115,7 +114,7 @@ def lumped_stationary(n, q, sector):
     same-sign: `pi(a) ~ s^{|a|}`, `s = (q-1)/(q+1)`, `|a| = c + w`, and the
     class `(c, w)` has `C(n-1, w)` members -- so the class MASS carries the
     binomial and the per-state probability does not.  That binomial is exactly
-    the multiplicity `PATTERN.md` section 0.6 item 3 is about.
+    the multiplicity that must not be dropped.
     """
     from math import comb
     m = n - 1
@@ -131,7 +130,7 @@ def lumped_stationary(n, q, sector):
 
 def parity_mask(n):
     """ Hamming-weight parity `(c + w) % 2` of each lumped class.  Same-sign
-    only: the mixed sector conserves no parity (`PATTERN.md` A G1). """
+    only: the mixed sector conserves no parity. """
     return np.array([(c + w) % 2 for c in (0, 1) for w in range(n)])
 
 
@@ -260,7 +259,7 @@ def orbit_chain_sparse(n, q, sector, h):
 
 def orbit_multiplicity(n, h):
     """ `|orbit(c,u,v)| = C(h,u) C(n-1-h,v)`.  This is the number the lumped
-    route reports wrong by if it is dropped (`PATTERN.md` 0.6 item 3). """
+    route reports wrong by if it is dropped. """
     from math import comb
     _, states = orbit_index(n, h)
     return np.array([comb(h, u)*comb(n - 1 - h, v) for (c, u, v) in states],
@@ -275,8 +274,7 @@ def orbit_haar(n, q, sector, cb, h):
     `C(h,u) C(n-1-h,v) s^{c+u+v}` on labels of the right parity and 0 off it.
 
     mixed: the all-ones label is absorbing and is its own class, with Haar row
-    `delta_b` -- NOT the support measure, which would be wrong by exactly 1.0
-    (`PATTERN.md` 0.6 item 5).  For every other `b` the reference is the support
+    `delta_b` -- NOT the support measure, which would be wrong by exactly 1.0.  For every other `b` the reference is the support
     measure `pi(a) ~ (q^2-1)^{#zeros}` on the complement, and the all-ones orbit
     carries mass 0 there.  The all-ones orbit is INCLUDED in the vector rather
     than excluded, so a row functional exercises the reference at the one label
@@ -315,7 +313,7 @@ def orbit_tvd_curve(n, q, sector, cb, h, depths):
     """ `TVD(R_b, pi_b)` at each depth in `depths`, from the orbit chain.
 
     Carries the DEVIATION `w = P - Pi` and reprojects `w -= w.sum()*Pi` every
-    step (`PATTERN.md` 0.6 item 6, additive gauge -- the unconditional one).
+    step (additive gauge -- the unconditional one).
     `TVD = (1/2) sum_C |w(C)|` is exact on class masses, which is why masses and
     not per-state probabilities are what the chain carries.
     """

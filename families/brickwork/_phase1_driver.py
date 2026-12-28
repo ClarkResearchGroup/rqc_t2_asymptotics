@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-The `PATTERN.md` Phase 1 runner, shared by the two brickwork families.
+Runner for the exact depth curves and spectra, shared by the two brickwork families.
 
-**STAGING LOCATION**, same argument as `cycle_driver.py` and `curves.py`: both
-families need it and `CONVENTIONS.md` section 9 forbids duplicated
-infrastructure.  `families/brickwork/*/phase1.py` are the entry
-points and carry the per-family reasoning; this file carries the loop.
+`families/brickwork/*/phase1.py` are the entry points and carry the per-family
+reasoning; this file carries the loop.
 """
 
 import sys
@@ -33,8 +31,8 @@ def run(ens, family, ns, verbose=True, q=C.Q, floor_n=6):
             break
         s = C.in_class_spectrum(ens, n, q)
         # The family's own closed form, checked -- never assumed, and never
-        # substituted for the eigensolve.  PATTERN 2.6 wants the slope before
-        # the amplitude; this is that slope, and it arrived in Phase 1.
+        # substituted for the eigensolve.  This is the slope (rate), obtained
+        # before any amplitude.
         pred = ens.predicted_period_lam1(n, q)
         s['closed_form_lam1'] = float(pred)
         s['closed_form_absdiff'] = float(abs(pred - s['blocks'][0]['lam1']))
@@ -135,7 +133,7 @@ def run(ens, family, ns, verbose=True, q=C.Q, floor_n=6):
         if vals:
             print(f'  spread across the three eps: {max(vals)-min(vals):.4f} '
                   f'({100*(max(vals)-min(vals))/np.mean(vals):.1f}% of the '
-                  f'mean) -- PATTERN 1.2 wants these to AGREE, and they do NOT')
+                  f'mean) -- these should AGREE, and they do NOT')
         if model:
             print(f'  but the disagreement is STRUCTURED: increments '
                   f'{model["measured_slope_increments"][0]:.4f} and '

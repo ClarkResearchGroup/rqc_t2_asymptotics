@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-`PATTERN.md` section 0.7's three-part self-check, and section C's `chi^2` bridge,
-for `graphs/complete`.
+The three-part depth-slope self-check and the `chi^2` bridge for
+`graphs/complete`.
 
-WHY THIS FILE EXISTS.  0.7 lists three readings and says of the third --- *"the
-two depth-to-reach slopes stand in the ratio exactly 2"* --- **"Nobody has run
-this yet; it is the cheapest outstanding check in this section."**  This family
+WHY THIS FILE EXISTS.  The self-check has three readings, the third being that
+the two depth-to-reach slopes stand in the ratio exactly 2.  This family
 has the relative and the additive readouts coming out of one propagation over
-`n = 8..256`, so all three are free here.  Reading 2 has been run on
-`perfect_matching`; readings 1 and 3 are run here for the first time.
+`n = 8..256`, so all three are free here.
 
 THE FORMS BEING CHECKED, restated so the depth arguments are visible --- writing
 them at a common argument is the available mistake and it gives the
@@ -24,10 +22,8 @@ separation between the notions is in the amplitude:
 `eps_r/Err -> sqrt(2 pi A)`.
 
 AND THE FAILURE BRANCH OF THIS CHECK IS DANGEROUS, which is why the result is
-reported rather than acted on.  0.7: *"a self-check whose failure branch is
-'your convention is wrong' is dangerous exactly when its own prediction is
-wrong."*  If a slope comes out a clean multiple of a prediction, the prediction
-gets checked before any convention is touched.
+reported rather than acted on: if a slope comes out a clean multiple of a
+prediction, the prediction gets checked before any convention is touched.
 
 CARRY THE READOUT WITH THE NUMBER.  `eps_a = 2 max_b TVD_b` here, with the
 `(1/2) sum |.|` form of TVD, so `eps_a = max_b sum_O |P[O] - Pi[O]|`.  On this
@@ -174,7 +170,7 @@ def stage_slope_ratio(ns, targets=(1e-3, 1e-6), verbose=True):
 def stage_definition_gate(verbose=True):
     """ Gate MY `eps_a` against `shared.notions`' own definition.
 
-    This file asserts a factor-of-two defect in `PATTERN.md` 0.7, so the
+    This file asserts a factor-of-two defect in a written statement of the convention, so the
     convention I am asserting it from has to be the project's and not mine.
     `shared.notions` computes `tvd = sum (K-H)^+` per row and
     `additive_error = 2 max_b tvd`; this stage checks my mass-carrying
@@ -274,7 +270,7 @@ def stage_repaired_diagnostic(ns, targets=(1e-3, 1e-6, 1e-9), verbose=True):
 
 
 def stage_chi2_bridge(ns, verbose=True):
-    """ Section C Phase 1b: `eps_a(T) <= sqrt(eps_r^diag(2T))`, as an assertion.
+    """ The chi^2 bridge: `eps_a(T) <= sqrt(eps_r^diag(2T))`, as an assertion.
 
     WHAT IT CAN AND CANNOT CATCH, so the green tick is not overread.  It catches
     a **transposed applier**, and that is the whole list.  It provably cannot

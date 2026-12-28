@@ -29,7 +29,7 @@ signature failure of this project.  `test_the_positive_part_commutes_...`
 checks it PER WEIGHT, not only at the max, against a full `2^n` route that
 shares neither the lumping, the reference, nor the reduction.
 
-`CONVENTIONS.md` section 6: tier 1 (exact oracle at small `n`), tier 2
+Test tiers: tier 1 (exact oracle at small `n`), tier 2
 (cross-route agreement on a non-empty overlap), tier 3 (negative tests -- the
 `n = 4` exception is pinned in the REFUTED direction, and the relative tie
 tolerance is pinned against the absolute one that manufactured a tie).
@@ -69,7 +69,7 @@ def dense_tvd_by_weight():
     `sum_a max(K - H, 0)` over all `2^n` columns.  It shares with the pair
     chain the DEFINITION of the object and nothing built on it: no lumping, no
     class multiplicities, no `pi_label` closed form, no ratio gauge
-    (`PATTERN.md` 0.1 on what an independent construction may share).
+    (an independent construction may share only the definitions).
 
     One representative row per weight is enough because the row functional is
     constant on weight classes for this family -- `rows.py` asserts that
@@ -172,7 +172,7 @@ def test_addgate_reproduces_the_dense_notion_argmax_and_tie_count():
     assert seen == {4, 6, 8, 10, 12, 14}, (
         f'the gate covers {sorted(seen)}; the dense route reaches '
         f'{{4,6,8,10,12,14}} and agreement on a shrunken overlap is not '
-        f'agreement (PATTERN.md 1.3).')
+        f'agreement.')
 
 
 def test_n4_is_the_exception_and_stays_one():
@@ -181,7 +181,7 @@ def test_n4_is_the_exception_and_stays_one():
     and `h = 0` is the runner-up.
 
     Pinned as a failure so that a route which "improves" it into `h = 0` fails
-    here.  `PATTERN.md` 2.2: an exception silently cropped stops being an
+    here.  An exception silently cropped stops being an
     exception and becomes a shorter range.
     """
     got = _pair_tvd(4, (1, 2, 4, 8, 12))
@@ -271,7 +271,7 @@ def test_the_complement_symmetry_is_measured_not_assumed():
 
 
 def test_the_curve_is_above_its_roundoff_floor_everywhere_reported():
-    """ Floor AND plateau, both, per `PATTERN.md` 0.6 item 6.
+    """ Floor AND plateau, both.
 
     Floor: `max_h tvd` is a sum of non-negative terms `Pi[C] u[C]^+` with
     `sum_C Pi[C] = 1`, so its absolute roundoff is at most

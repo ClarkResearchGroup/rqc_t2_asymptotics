@@ -4,8 +4,8 @@
 The definitions-only oracle: `K(b,a) = Tr[Pi_a Phi(Pi_b)] / Tr Pi_b`, built on
 the full two-replica operator space and never on labels.
 
-**THIS IS THE PHASE 0 GATE, AND ITS ONLY JOB IS TO BE INDEPENDENT.**
-`PATTERN.md` section 0.1: a bug in `K` is a bug in all nine notions at once and
+**THIS IS THE FIRST GATE, AND ITS ONLY JOB IS TO BE INDEPENDENT.**
+A bug in `K` is a bug in all nine notions at once and
 in a *correlated* way, so cross-checking notions against each other certifies
 almost nothing -- the kernel must be gated against a construction sharing none
 of the closed forms, the factorisation, or the Haar reference.  Concretely, this

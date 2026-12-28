@@ -1,6 +1,6 @@
 # simple/: one construction for mu, nu2, omega, w_R, a_R and the weak-row depths
 
-Code: `tree_constants.py` (340 lines; its docstring derives the model). Log: `validation_log.txt`.
+Code: `tree_constants.py` (340 lines; its docstring derives the model).
 
 **Construction.** In the symmetric Walsh (particle) basis the label-chain operator is a local real matrix on vertex sets. One complete binary tree of height 60 (heap labels) serves both ends. A leaf seed (one particle) gives nu2 and omega. A root seed (empty set, root edge conjugated by the child-subtree parity) gives mu and w_R; the same eigenvector gives a_R by Monte Carlo for E|f1|. Child swaps lump the sets. Truncation is the k-hop ball, with the leaf's 15-vertex neighbourhood free. Lanczos finds the eigenpair, and level sequences are extrapolated geometrically.
 

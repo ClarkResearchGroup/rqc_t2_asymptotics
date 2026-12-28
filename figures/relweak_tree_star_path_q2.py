@@ -18,7 +18,7 @@ Data (all exact crossings of the stored eps(T) curve at eps = 1e-2, max over lab
         and ..._formula.json (rank-1 closed-form amplitude x exact lambda_1, n>=12; both
         parity blocks, max taken) -- semi-analytic, drawn open.
 Predictions at eps = 1e-2:
-  tree  two-class a-priori model of tree/exploration/anti_apriori_fig.py
+  tree  two-class a-priori model
   star  star/theory.tex eq:relweakdepth, lambda_1 from results/lumped_spectrum.json
   path  path/theory.tex eq:relweakdepth, lambda_1 = (1 - 0.8 cos(pi/n))/(n-1)
 """

@@ -4,7 +4,6 @@
 The five entries of this family's column: `additive_weak`, `measurable_weak`,
 `additive_strong`, `measurable_strong`, `relative_strong`.
 
-Worked by `PATTERN.md`; bullets cited as `PATTERN nn`.
 `measurable_* = additive_*` exactly at `k = 2` (`prop:meas`,
 `shared.notions._measurable_from_additive`), so the five entries are three
 objects, same reduction the open chain used
@@ -13,11 +12,11 @@ see its docstring for the shared strategy).  What is DIFFERENT here is called
 out inline rather than repeated.
 
 STATUS: everything below is `[V]` -- measured, ablated where cheap, NOT
-derived in closed form.  `PATTERN 11` bites here in the strong sense: unlike
+derived in closed form.  The amplitudes matter here in the strong sense: unlike
 the sibling open chain (which had a paper's `f` to check ratios against) and
 unlike `graphs/cycle` (which had a closed-form eigenvector to differentiate),
 this family has NEITHER, so every amplitude here is read off a plateau rather
-than derived.  Reported per `PATTERN 25`: order of limits, verified box,
+than derived.  Each result reports: order of limits, verified box,
 assumptions used, what each constant absorbs.
 
 THE ONE STRUCTURAL DIFFERENCE THAT MATTERS MOST: `ensemble.
@@ -26,7 +25,7 @@ ring's shift automorphism), so -- unlike the open chain, which restricts every
 strong number to ODD depth because `A1` is false at even depth there and
 unrescued -- the strong readouts here are read at ANY depth `T` and are
 reported as such.  Individual ROWS still move with parity (measured up to
-`4.0e-1`, `working_notes.md`); the readout used throughout is always a max
+`4.0e-1`); the readout used throughout is always a max
 over a label SET (never a single fixed representative asserted equal to the
 max), so that movement cannot leak in silently -- `stage_mixed_gate` is what
 checks it did not.
@@ -45,12 +44,11 @@ WHY THE RING'S MIXED-SECTOR CANDIDATE SET IS DIFFERENT IN KIND FROM THE OPEN
 CELL'S.  The open chain's candidates are built around "near either end, or the
 middle" because those are structurally distinct positions on a chain.  A ring
 has NO distinguished position -- translation symmetry (measured exactly on
-this family, `working_notes.md`'s shift automorphism) makes every site
+this family: the shift automorphism) makes every site
 equivalent -- so what can vary is only the ARRANGEMENT of the few non-identity
 sites relative to each other (adjacent vs spread), never WHERE they sit.
 `mixed_candidates` below is built on that basis and gated against the exact
-all-valid-row maximum at `n = 6, 8, 10` (`stage_mixed_gate`), the same
-discipline `CONVENTIONS.md` section 11 asks for.
+all-valid-row maximum at `n = 6, 8, 10` (`stage_mixed_gate`).
 """
 
 import json
@@ -92,7 +90,7 @@ def depth_to_reach(A, n, q, eps):
 
 # ---------------------------------------------------------------------------
 # Stage 1.  Same-sign sector: the additive_weak / measurable_weak amplitude,
-# and R(n,q) = eps_add/eps_rel, exactly `PATTERN 18-19`.
+# and R(n,q) = eps_add/eps_rel.
 # ---------------------------------------------------------------------------
 
 def _full_same_functionals(n, q, T_last):
@@ -124,11 +122,11 @@ def _full_same_functionals(n, q, T_last):
 
 
 def stage_same(ns=(4, 6, 8, 10, 12), qs=(2, 3)):
-    """ Exact same-sign amplitudes and the dominant-label check, PATTERN 14. """
+    """ Exact same-sign amplitudes and the dominant-label check. """
     rows = []
     for q in qs:
         for n in ns:
-            # PATTERN 12/22: stop where the raw (un-rescaled) signal is still
+            # Stop where the raw (un-rescaled) signal is still
             # ~1e-7, comfortably above the roundoff floor `~2^n * eps_mach`
             # (`shared.notions.row_functional_floor`) at every n tested here,
             # rather than a fixed depth that walks into the floor at large n
@@ -152,7 +150,7 @@ def stage_same(ns=(4, 6, 8, 10, 12), qs=(2, 3)):
                 dominant_label_is_zero_rel=bool(f[t1]['arg_rel'] == 0),
                 dominant_label_is_zero_add=bool(f[t1]['arg_add'] == 0),
                 converged_rel=conv_rel, converged_add=conv_add))
-            # n = 4 is the documented exception (README, working_notes): the
+            # n = 4 is the documented exception (README): the
             # argmax tie set there is 0101/1010, not the all-zeros wall class,
             # and the two-point convergence check is noisier on it. Checked,
             # not silently loosened everywhere.
@@ -205,7 +203,7 @@ def _mixed_amp(n, q, rows, T_last, gauge='deviation'):
 
     No depth-parity restriction (module docstring): every `T = 1..T_last` is
     used, unlike the open chain's odd-only loop.  `gauge='deviation'`
-    propagates `d_0 = delta_b - pi` (`PATTERN 12`), legal here for the same
+    propagates `d_0 = delta_b - pi`, legal here for the same
     reason as the open chain -- the mixed edge kernel gives the all-ones label
     probability zero from every other row, so `pi` is invariant for a walk
     started anywhere else.
@@ -251,7 +249,7 @@ def _mixed_amp(n, q, rows, T_last, gauge='deviation'):
 
 def stage_mixed_gate(ns=(6, 8, 10), qs=(2, 3), T=64):
     """ Candidate set against the EXACT max over ALL valid mixed rows.
-    `CONVENTIONS.md` section 11: overlap validation, never assumed. """
+    Overlap validation, never assumed. """
     rows = []
     for q in qs:
         for n in ns:
@@ -270,7 +268,7 @@ def stage_mixed_gate(ns=(6, 8, 10), qs=(2, 3), T=64):
                 candidate_hit_rel=bool(br == br2),
                 candidate_hit_add=bool(ba == ba2)))
             # NOT an exact-label match: the ring's translation symmetry ties
-            # every rotation of a winning pattern (measured, working_notes'
+            # every rotation of a winning pattern (measured: the
             # shift automorphism), so `candidate_hit_*` legitimately reads
             # False while the VALUE (what is asserted) still matches.
             assert rows[-1]['rel_gap_rel'] < 2e-3, rows[-1]
@@ -326,7 +324,7 @@ def stage_winner(same_rows, mixed_rows):
 
 
 def stage_slope(mixed_rows, q=2, eps=1e-2):
-    """ `PATTERN 22-23`: gates-per-site slope for `additive_strong`, read off
+    """ Gates-per-site slope for `additive_strong`, read off
     the measured mixed amplitude, layers-per-site AND (via `n/2` gates/layer)
     gates-per-site.
     """
@@ -346,7 +344,7 @@ def stage_slope(mixed_rows, q=2, eps=1e-2):
 
 
 def stage_ablate(same_rows, mixed_rows, q=2, eps=1e-2):
-    """ `PATTERN 23`: is the depth-to-reach LINEAR in `n` (mixed sector,
+    """ Is the depth-to-reach LINEAR in `n` (mixed sector,
     q^n amplitude) rather than LOGARITHMIC (same-sign alone would give this,
     exactly the open-chain weak-row shape) -- ablate by comparing what each
     sector alone predicts for `T(eps)`, and check the *shape*, not a fit.

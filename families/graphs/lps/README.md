@@ -56,8 +56,7 @@ Amplitudes and errors at fixed depth are in [theory.tex](theory.tex).
 - `sweep.py`: the 28-label sweep.
 - `evec_shape.py`: shape of the leading eigenvector.
 - `rank_r_sweep_local.py`: truncated-eigenvector depths for several families.
-- `theory.tex`: partial results. `theory_working_notes.tex`: assumption checks.
-- `optimizations.md`: performance notes. `working_notes.md`: chronological record.
+- `theory.tex`: partial results.
 
 ## Running
 

@@ -4,10 +4,10 @@
 `Aut(X^{p,r})` as site permutations, by the Cayley structure rather than by a
 generic graph-isomorphism search.
 
-Why this module exists: the first attempt at the `n=24` lumped run reached for
-`networkx.algorithms.isomorphism.GraphMatcher(G, G).isomorphisms_iter()` and
-was still inside VF2 after 15 minutes of wall time on `X^{5,3}` (24 vertices,
-72 edges), producing nothing -- recorded in `working_notes.md`.  A Cayley graph
+Why this module exists: a generic search,
+`networkx.algorithms.isomorphism.GraphMatcher(G, G).isomorphisms_iter()`, was
+still inside VF2 after 15 minutes of wall time on `X^{5,3}` (24 vertices,
+72 edges), producing nothing.  A Cayley graph
 carries its own automorphisms explicitly, so no search is needed; the whole
 group drops out of the group law in well under a second.
 
@@ -42,12 +42,11 @@ bound on `Aut` because every automorphism preserves distances.  For `X^{5,3}`
 the two routes agree exactly at order 1152, so 1152 is `|Aut(X^{5,3})|`
 outright, not a lower bound.
 
-`|Aut(X^{5,3})| = 1152`, NOT 48.  The 48 that appears in this family's earlier
-notes is the `n=8` hypercube fixture's group order, transcribed by mistake; it
-was never measured on an LPS graph (the measurement stalled).  The correction
-matters numerically, not just bibliographically: `Stab(b=0)` is the whole of
+`|Aut(X^{5,3})| = 1152` (48 is the order of the `n=8` hypercube fixture's
+group, not of this graph).  This
+matters numerically: `Stab(b=0)` is the whole of
 `Aut`, so the `b=0` label chain has 18685 orbits (exact, by Burnside over the
-1152 elements) rather than the ~350000 that `2^24/48` predicted.
+1152 elements) rather than the ~350000 that `2^24/48` would predict.
 """
 
 import numpy as np

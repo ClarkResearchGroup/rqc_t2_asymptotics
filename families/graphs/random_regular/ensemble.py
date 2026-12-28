@@ -24,14 +24,10 @@ then loop up to `MAX_ATTEMPTS = 10000` times:
      eigenvalue is *nontrivial*;
   4. accept iff every nontrivial eigenvalue has `|lambda| <= 2*sqrt(d-1)`,
      the Ramanujan bound (Alon--Boppana asymptotic optimum, `d`-regular).
-
-Verified: the explicit-`seed=`
-call-local-RNG path reproduces, bit-for-bit, the same edge lists as the
-prior `random.seed(seed); nx.random_regular_graph(d, n)` global-state
-approach for all 24 `(n, d, seed)` triples already on disk in
-`results/exact_addstrong.json`. The explicit
-path is used; `networkx.__version__` is now
-recorded in `instance_info()` so a future networkx upgrade that changes the
+The explicit-`seed=` call-local-RNG path reproduces, bit-for-bit, the edge
+lists of `random.seed(seed); nx.random_regular_graph(d, n)` (checked for 24
+`(n, d, seed)` triples).  `networkx.__version__` is
+recorded in `instance_info()` so a networkx upgrade that changes the
 Steger-Wormald draw is *detected*, not merely suspected.
 
 The accepted graph's sorted edge list is cached under `(n, d, seed)`;
@@ -187,7 +183,7 @@ def instance_info(n, d=None, seed=None):
 
 def routes():
     """ The named routes producing a number for this family, with the `n`
-    range each is valid on (`CONVENTIONS.md` section 3). Mirrors
+    range each is valid on. Mirrors
     `graphs/cayley.routes()`'s `dense_2n` entry.
 
     NOTE ON INSTANCES: unlike every other `graphs/*` family, `valid_n` here

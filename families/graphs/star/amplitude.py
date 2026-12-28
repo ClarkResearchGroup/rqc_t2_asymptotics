@@ -1,14 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-`PATTERN.md` Phase 2.7 for `graphs/star`, same-sign sector: the AMPLITUDE `A`
-in `eps(T) ~ A lambda_1^T`, for the two same-sign readouts the assembled table
-asks about -- `anticoncentration` (label fixed at all-zeros, `PATTERN.md` SB)
-and `relative_weak` (label the measured leader).  This is the entry the
-cross-family table records as `?`.
+The amplitude `A` in `eps(T) ~ A lambda_1^T` for `graphs/star`, same-sign
+sector, for two readouts: `anticoncentration` (label fixed at all-zeros)
+and `relative_weak` (label the measured leader).
 
 WHAT IS BEING MEASURED, AND IN WHICH COORDINATE.  Under `A6` + `A7`
-(`PATTERN.md` 0.3) the diagonal deviation of row `b` expands as
+the diagonal deviation of row `b` expands as
 
     eps_b(T) = K^T(b,b)/pi(b) - 1 = sum_{i>=1} lambda_i^T u_i(b)^2,
 
@@ -20,7 +18,7 @@ parity blocks have different `lambda_1`.  So
                                 pi in CLASS-MASS coordinates.
 
 `sum_C Pi[C] u_i[C] u_j[C] = delta_ij` is the normalisation, and it is the one
-place `m(C)` enters (`PATTERN.md` 0.6 item 3): the multiplicity is in `Pi`, not
+place `m(C)` enters: the multiplicity is in `Pi`, not
 in `u`.  Both labels read here -- `(c,w) = (0,0)` and `(0,n-1)` -- sit in
 SINGLETON classes (`m = C(n-1,0) = C(n-1,n-1) = 1`), so for these two labels
 per-label and class-mass coordinates coincide numerically.  That is a property
@@ -29,7 +27,7 @@ of these two labels and does not transfer to any other.
 TWO ROUTES, DELIBERATELY SHARING NO ARITHMETIC:
 
   route E   eigensolve of the `2n`-state lumped chain restricted to the parity
-            block, in the STOCHASTIC gauge (`PATTERN.md` 0.6 item 4: the
+            block, in the STOCHASTIC gauge (the
             symmetrised gauge is the faster one and it is the one that returns
             plausible noise in the tails, which is where an amplitude is read).
             `A = u_1(b)^2` after `L2(Pi)` normalisation.
@@ -38,8 +36,7 @@ TWO ROUTES, DELIBERATELY SHARING NO ARITHMETIC:
             `A_hat(T) = eps_b(T) / lambda_1^T`, which must PLATEAU.  No
             eigenvector anywhere in it.
 
-`PATTERN.md` 0.3: *"an `L2`-accurate eigenvector does not give an accurate
-amplitude"* -- the permitted relative error is `2 eta / sqrt(sigma(b))` with
+An `L2`-accurate eigenvector does not give an accurate amplitude: the permitted relative error is `2 eta / sqrt(sigma(b))` with
 `sigma(b) = c_1(b) pi(b)`, and for `b = (0,n-1)` that is `~ n 4^-n`.  Route E is
 therefore NOT self-certifying at the leader label however small its residual is,
 and route P is what certifies it.  The two are compared wherever both reach.
@@ -54,7 +51,7 @@ demonstrated able to fail by `stage_teeth`:
       the two home masses, hitting the parity restriction (`A7`) directly
   G3  detailed balance on the restricted block
   G4  route E vs route P
-  G5  the sign rule (`PATTERN.md` 0.4): `A lambda_1^T <= eps(T)`, a rank-1
+  G5  the sign rule: `A lambda_1^T <= eps(T)`, a rank-1
       truncation of a non-negative spectral sum can never exceed the truth
   G6  against the dense `2^n` route at `n = 6, 8` through
       `phase1.stage_verify` -- the independent construction
@@ -92,7 +89,7 @@ class DynamicRangeExceeded(OverflowError):
 
 
 def parity_block(n, q, sector, parity):
-    """ The lumped chain restricted to one closed class (`PATTERN.md` A7).
+    """ The lumped chain restricted to one closed class.
 
     Returns `(keep, Qb, Pib)` with `keep` the boolean mask over the `2n` lumped
     classes, `Qb` row-stochastic on the block and `Pib` the block's own
@@ -164,7 +161,7 @@ def route_E(n, q, c, w, sector='same'):
 
 def route_P(n, q, c, w, Tgrid, lam1, sector='same'):
     """ Amplitude by propagation: `A_hat(T) = eps(T)/lam1^T`, which must
-    plateau.  Ratio gauge, reprojected every step (`PATTERN.md` 0.6 item 6). """
+    plateau.  Ratio gauge, reprojected every step. """
     parity = (c + w) % 2
     keep, Qb, Pib = parity_block(n, q, sector, parity)
     home = home_index(n, keep, c, w)
@@ -183,7 +180,7 @@ def route_P(n, q, c, w, Tgrid, lam1, sector='same'):
 
 
 def amplitude_argmax(n, q, sector='same'):
-    """ `argmax_a c_1(a)` -- the AMPLITUDE claim of `PATTERN.md` 0.5, which is
+    """ `argmax_a c_1(a)` -- the AMPLITUDE claim, which is
     depth-independent, as opposed to the CURVE claim `phase1.py` records.
 
     Taken over BOTH parity blocks, since `eps = max(eps_even, eps_odd)`, and
@@ -219,7 +216,7 @@ def amplitude_argmax(n, q, sector='same'):
         # at |a| = 0, so the ratio is s^|argmax| with no multiplicity in it.
         'pi_ratio_label': s**(c + w),
         # and in the CLASS-MASS coordinate, where the binomial moves the argmax
-        # off the bottom (`PATTERN.md` 0.6 item 2).
+        # off the bottom.
         'pi_ratio_class': (comb(n - 1, w)*s**(c + w) /
                            max(comb(n - 1, j)*s**(i + j)
                                for i in (0, 1) for j in range(n))),
@@ -230,13 +227,13 @@ def stage_reach(n, q, c, w, sector='same', relax=18.0):
     """ The elbow: where the `A lambda_1^T` form actually becomes usable, and
     what it costs to quote it inside the deliverable band.
 
-    Returns the SIGNED residual `(eps_exact - A lam^T)/eps_exact` -- positive by
-    `PATTERN.md` 0.4, since a rank-1 truncation of a non-negative spectral sum
+    Returns the SIGNED residual `(eps_exact - A lam^T)/eps_exact` -- positive,
+    since a rank-1 truncation of a non-negative spectral sum
     can never exceed the truth -- at two targets, the MEASURED handover depth
     (smallest `T` beyond which the residual stays under `eta`), and the depth to
     reach `eps` both exactly and as predicted by `A lambda_1^T`.
 
-    The `PATTERN.md` 0.3 formula `s >~ ln(R_1/eta)/ln(lam_1/lam_2)` is computed
+    The formula `s >~ ln(R_1/eta)/ln(lam_1/lam_2)` is computed
     beside the measurement, NOT used in place of it.
     """
     E = route_E(n, q, c, w, sector)
@@ -323,7 +320,7 @@ def stage_dense_gate(ns=(6, 8), q=2, sector='same', depths=(1, 2, 3, 4, 5, 6)):
     """ G6 -- both diagonal curves against the dense `2^n` route.
 
     The dense route shares the moment tensor, the sector superoperator and the
-    minimal projectors (which ARE the definition, `PATTERN.md` 0.1) and shares
+    minimal projectors (which ARE the definition) and shares
     nothing built on them: no lumping, no closed-form reference, no parity
     restriction.  It is the only check here that could catch a wrong chain.
     """
@@ -406,8 +403,7 @@ def stage_teeth(n=12, q=2, sector='same'):
     """ Phase 0b: corrupt the route on purpose and record the margin.
 
     The corruption is `A7` itself -- use the WHOLE sector's stationary measure
-    as the reference instead of the parity block's.  That is the project's
-    most-repeated error class (`PATTERN.md` 0.1), it leaves every propagation
+    as the reference instead of the parity block's.  It leaves every propagation
     oracle green, and it is exactly what G2 asserts against a closed form.
     """
     out = []
@@ -452,7 +448,7 @@ def sweep(q, ns, ns_P, sector='same'):
             r['label'] = [c, w]
             r['A_pi_home'] = E['A_E']*E['pi_home']      # the discriminating form
             r['D1'] = (log(E['lambda_1']/E['lambda_2'])
-                       / log(1.0/E['lambda_1']))        # `PATTERN.md` 0.3
+                       / log(1.0/E['lambda_1']))        
             if n in ns_P:
                 lam = E['lambda_1']
                 # a plateau needs several relaxation times; tau = 1/(1-lam1).

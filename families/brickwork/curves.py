@@ -1,25 +1,20 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Phase 1 machinery shared by the two brickwork families.  **STAGING LOCATION.**
+Depth-curve machinery shared by the two brickwork families.
 
-Like `families/brickwork/cycle_driver.py` this sits at `families/brickwork/`
-rather than in one of the two families, because both need it and
-`CONVENTIONS.md` section 9 forbids duplicated *infrastructure*.  Every function
-here takes the family module `ens` as its first argument and touches nothing
-else family-specific, so it is a candidate for `shared/solvers.py` the moment a
-third family wants a depth curve with an argmax table attached -- but it is
-NOT proposed for promotion yet: three of its choices (the wall-class
-coordinate, the depth-parity subsequence, the period-based local rate) are
-brickwork facts and would be noise in a family whose layer word has period 1.
+Every function here takes the family module `ens` as its first argument and
+touches nothing else family-specific.  Three of its choices are specific to
+brickwork (the wall-class coordinate, the depth-parity subsequence, the
+period-based local rate), so it lives here and not in `shared/`.
 
 `families/brickwork/*/phase1.py` are thin drivers on top of this.  The reasoning
--- the parity sawtooth, the `PATTERN.md` gaps it exposes, the exemptions -- is
-in the open chain's `phase1.py` docstring and is not repeated here.
+(the parity sawtooth and the exemptions) is in the open chain's `phase1.py`
+docstring.
 
-DEPTHS ARE IN LAYERS EVERYWHERE IN THIS FILE.  `PATTERN.md` section 0.7's
-gates-per-layer factor is `(n-1)/2` for the open chain and `n/2` for the periodic
-one, and it is applied by the caller, never here.
+All depths in this file are in LAYERS.  The gates-per-layer factor is
+`(n-1)/2` for the open chain and `n/2` for the periodic one, and the caller
+applies it.
 """
 
 import numpy as np
@@ -34,8 +29,8 @@ Q = 2
 EPS_TARGETS = (1e-1, 1e-2, 1e-3)
 
 #: Stop a depth sweep two decades below the smallest target: enough to
-#: interpolate the last crossing and no more (`PATTERN.md` section 1.1 --
-#: deep scans burn budget for no information).
+#: interpolate the last crossing and no more (deep scans
+#: cost time and add no information).
 EPS_STOP = 1e-5
 DEPTH_CAP = 160
 
@@ -96,7 +91,7 @@ def curve(ens, n, q=Q, sector='same', eps_stop=EPS_STOP, depth_cap=DEPTH_CAP,
           deadline=None):
     """ The exact `eps_r` curve, per layer, with the whole row kept.
 
-    `PATTERN.md` §2.1: keeping the whole row rather than one number costs one
+    Keeping the whole row rather than one number costs one
     extra `O(2^n)` reduction per depth on a step that already costs
     `O(n 2^n 2^n)`, and it is what makes the argmax table free.  The argmax is
     reported **per parity class of `|b|`** as well as overall, because §0.2 says
@@ -176,7 +171,7 @@ def depth_to_reach(rows, eps, key='eps_r', subsequence=None):
 def in_class_spectrum(ens, n, q=Q, sector='same', keep=6):
     """ The PERIOD operator's spectrum, restricted to each closed class.
 
-    `PATTERN.md` §A G1 / §2.4: the two sectors need different restrictions and
+    The two sectors need different restrictions and
     the same-sign one is the parity blocks of `|b|`.  Index AFTER restricting:
     on the unrestricted kernel `lambda_1 = 1` and every gap statement is
     vacuous.
@@ -213,7 +208,7 @@ def in_class_spectrum(ens, n, q=Q, sector='same', keep=6):
 
 
 def local_rates(rows, window=(1e-3, 1e-1)):
-    """ `PATTERN.md` §2.4's local-rate diagnostic, BOTH ways.
+    """ The local-rate diagnostic, BOTH ways.
 
     `per_layer` is the diagnostic exactly as written, `eps(T+1)/eps(T)`.
     `per_period` is `eps(T+2)/eps(T)`, which is the one that means anything
@@ -240,7 +235,7 @@ def local_rates(rows, window=(1e-3, 1e-1)):
 
 # ------------------------------------------------------- 2.1 the argmax table
 def label_structure(ens, n, rows, q=Q, sector='same', depths=None):
-    """ `PATTERN.md` §2.1: the argmax TABLE, and what its tie set is constant on.
+    """ The argmax TABLE, and what its tie set is constant on.
 
     Reports, per depth: the tie set's size, the set of even-bond wall classes
     the tied labels realise, and whether the two already-claimed labels attain
@@ -305,7 +300,7 @@ def band(n, j, q=Q):
 def floor_probe(ens, n=6, q=Q, depth_cap=130, verbose=True):
     """ Locate the roundoff floor and show it is NOISE, not a clean constant.
 
-    `PATTERN.md` section 0.6 item 6: the standing guard is floor AND plateau
+    The standing guard against roundoff is floor AND plateau
     together, with the plateau primary, because a surviving stationary
     component gives a CLEAN constant that passes a plateau test while roundoff
     does not.  So the useful output is not the floor's value but its
@@ -339,13 +334,12 @@ def floor_probe(ens, n=6, q=Q, depth_cap=130, verbose=True):
               f'ABOVE {rec["per_period_ratio_spread_above"]:.2e} vs BELOW '
               f'{rec["per_period_ratio_spread_below"]}')
         print('    (a clean constant BELOW the floor would mean a surviving '
-              'stationary component, not a genuine floor -- PATTERN 0.6 '
-              'item 6)')
+              'stationary component, not a genuine floor)')
     return rec
 
 
 def slope_table(reach, spectra, eps_targets=EPS_TARGETS):
-    """ `PATTERN.md` 1.2's three slopes, plus WHY they disagree here.
+    """ The three slopes of depth-to-reach, plus WHY they disagree here.
 
     1.2 offers two diagnoses for disagreeing slopes -- "not asymptotic yet" and
     "a normalization error" -- and neither is what happens on this family.

@@ -389,7 +389,7 @@ def curves(n, budget=540.0, with_gaps=True):
         rates[k] = r
     rec['local_rate_p'] = {k: [[int(t), float(x)] for t, x in v]
                            for k, v in rates.items()}
-    # ---- the readout vs depth, as CONVENTIONS section 7 records
+    # ---- the readout vs depth
     cost = round(time.time() - t_start, 3)
     rec['cost_seconds'] = cost
     recs = []

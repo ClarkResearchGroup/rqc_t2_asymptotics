@@ -61,8 +61,7 @@ all-zero label takes 51 layers. In the mixed sector it is the slowest at `n = 6`
 
 - `ensemble.py`: the three instances, layers, automorphism generators.
 - `exact_addstrong.py`: exact strong additive depth of one label.
-- `theory.tex`: status note. `theory_working_notes.tex`: empty.
-- `optimizations.md`: implementation notes. `working_notes.md`: chronological record.
+- `theory.tex`: status note.
 - `families/graphs/walsh_consequences.py` (stages `core`, `big`): the gap values.
 
 ## Running

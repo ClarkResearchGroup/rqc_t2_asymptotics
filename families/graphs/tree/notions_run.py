@@ -20,7 +20,7 @@ cost is `O((n-1) * 4^n)` per layer, `O(4^n)` doubles per sector held in
 memory -- infeasible much past n=12 for this family's `relative_strong`
 depth (which needs ~n*ln(q^2) extra e-folds beyond the weak notions). Run at
 n = 4..12, q=2 and n = 4..10, q=3 (the target range up to n=14 was
-attempted but capped -- see SKIPPED in the output and notions.md).
+attempted but capped -- see SKIPPED in the output).
 
 Route 2, LUMPED: `families/graphs/tree/shape_lumped.py`'s Stab(v)-orbit
 lumping, exact for the single-zero/all-zero query rows. Reuses
@@ -273,7 +273,7 @@ def main():
     # layers (0.049s/depth); n=10 calibration below. n=11..14 dense (L up
     # to 16384) is projected past the 600s cap well before eps=1e-3 for the
     # strong notions (which need O(n^2) extra depth on top of an O(L^2)
-    # per-depth cost) and is SKIPPED, not attempted -- see notions.md.
+    # per-depth cost) and is SKIPPED, not attempted.
     ns_dense_q2 = list(range(4, 11))          # 4..10
     ns_dense_q3 = list(range(4, 9))           # 4..8 (target <=10; 9,10
                                               # measured too slow at q=3's
@@ -436,7 +436,7 @@ def main():
     for r in all_results['dense']:
         n, q = r['n'], r['q']
         if q != 2:
-            continue                   # this table is q=2 only (see notions.md);
+            continue                   # this table is q=2 only;
                                         # keying ln_a_by_n by n alone below would
                                         # otherwise let q=3 n<=8 rows clobber q=2
         lam1 = r.get('spectral_gap_weak')

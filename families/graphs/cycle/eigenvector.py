@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-`PATTERN.md` 2.5b on `graphs/cycle`: the dominant eigenVECTOR as an object.
-
-WHAT IS CLAIMED, and it is stronger than 2.5b asks for -- the form is EXACT,
+The dominant eigenvector of `graphs/cycle` as an object.  The form is EXACT,
 not semi-empirical, and it has NO fitted constant.
 
 Work in the character basis, `chi_S(a) = prod_{i in S} (-1)^{a_i}`.  The
@@ -59,13 +57,10 @@ limit is closed form,
     A(n)/n^2  ->  a(q) = 4 s^2 / pi^2,     s = (q-1)/(q+1),
 
 which is `4/(9 pi^2) = 0.04503164` at `q = 2` and `1/pi^2 = 0.10132118` at
-`q = 3`.  THIS RETIRES THE REFUTED DECIMAL.  `theory_working_notes.tex`, in its
-section of refuted claims ("Refuted, so nobody re-walks it"), records
-`a = 10c/(9 pi^2)` as refuted: it reproduces `q = 2` to five significant
-figures and is wrong by a factor of 3 at `q = 3`.  It agrees at `q = 2` because
-`10c = 10 q/(q^2+1)` reads `4` there and `((q+1)/(q-1))^2` reads `9`, so both
-expressions read `4/(9 pi^2)` at `q = 2` and nowhere else.  A one-`q`
-coincidence, exactly as `PATTERN.md` 2.5b says.
+`q = 3`.  THE DECIMAL `a = 10c/(9 pi^2)` IS WRONG: it reproduces `q = 2` to five
+significant figures and is wrong by a factor of 3 at `q = 3`.  It agrees at
+`q = 2` because `10c = 10 q/(q^2+1)` reads `4` there and `((q+1)/(q-1))^2` reads
+`9`, so both expressions read `4/(9 pi^2)` at `q = 2` and nowhere else.
 
 THE SELECTION RULE IS DERIVED, not measured.  `psi_j(n-l) = (-1)^{j+1}
 psi_j(l)`, so odd `j` sits in the even-`|a|` block and even `j` in the odd one;
@@ -97,7 +92,7 @@ from shared import budget as cap                                   # noqa: E402
 
 TOL_MULTIPLE = 64.0
 
-#: `PATTERN.md` section 0.6 item 4: the symmetrised gauge has
+#: The symmetrised gauge has
 #: `cond = sqrt(pi_max/pi_min) = 3^(n/2)` at `q = 2` in this sector.  `eigh`
 #: is used ONLY below this ceiling, where the condition number is `<= 3^6`.
 EIGH_CEILING = 12
@@ -115,8 +110,8 @@ def ring_edges(n):
 def apply_function(u, n, q):
     """ `(K u)(b) = sum_a K[b, a] u(a)` -- the FUNCTION direction.
 
-    `PATTERN.md` section 0.6 item 1, and this family is the worst case for it:
-    `working_notes.md` records the transposed applier moving the diagonal by
+    A transposed applier is the trap, and this family is the worst case for it:
+    it moves the diagonal by
     exactly `0.0` on 22 of 24 rows.  So this is gated against the dense kernel
     as a WHOLE OBJECT in `stage_applier`, never on a diagonal, and the
     transposed variant is carried there as a tooth.
@@ -260,7 +255,7 @@ def amplitude_closed_form(n, q):
 
     `pi(a) ~ s^{|a|}` with `s = (q-1)/(q+1)` gives `E_pi[chi_S] = q^{-|S|}` on
     the FULL label set, and the parity-0 block reweights that by
-    `(x + x_complement)/(1 + q^{-n})` -- `PATTERN.md` `A7`, and using the full
+    `(x + x_complement)/(1 + q^{-n})` (`A7`), and using the full
     measure instead is a silent factor of 2 (tooth (e)).
     """
     t = 1.0/q
@@ -298,7 +293,7 @@ def stage_applier(verbose=True):
     """ The function-direction applier against the dense kernel, WHOLE OBJECT.
 
     Tooth: the transposed applier, which on this family is exactly invisible on
-    the diagonal (`working_notes.md`, 22 of 24 rows at `0.00e+00`).
+    the diagonal (22 of 24 rows at `0.00e+00`).
     """
     rows = []
     rng = np.random.default_rng(20260830)
@@ -324,7 +319,7 @@ def stage_applier(verbose=True):
 
 
 def stage_eigenequation(verbose=True):
-    """ `PATTERN.md` 2.5b's first check: `K u = lambda u` at EVERY component,
+    """ First check: `K u = lambda u` at EVERY component,
     with `n x deviation` tabulated against `n`.
 
     The deviation is reported the way 2.5b asks -- relative to the order the
@@ -364,9 +359,9 @@ def stage_eigenequation(verbose=True):
 
 
 def stage_pointwise(verbose=True):
-    """ 2.5b's third check: the POINTWISE residual against the exact
+    """ Third check: the POINTWISE residual against the exact
     eigenvector, at every label and at the dominant label `0^n` -- never an
-    `L2` distance (`PATTERN.md` section 0.3).
+    `L2` distance.
 
     The exact side is `eigh` in the symmetrised gauge, used only at
     `n <= EIGH_CEILING` where `cond = 3^(n/2) <= 3^6`.
@@ -511,7 +506,7 @@ def stage_amplitude(verbose=True):
 
 
 def stage_teeth(verbose=True):
-    """ `PATTERN.md` rule 15.  Five corruptions, each one somebody would write.
+    """ Five corruptions, each one somebody would write.
 
       (a) `beta = 0`      -- the back-reaction dropped.  The informative one:
           CAUGHT by the eigenvalue equation at `O(1)`, and NOT caught at the
@@ -521,7 +516,7 @@ def stage_teeth(verbose=True):
           annihilation points; this is the choice that looks natural on a ring
           and is the one the free-fermion momentum list would suggest.
       (d) `j = 2`         -- the next mode, which is in the OTHER parity block.
-      (e) full `pi` instead of the block's `pi_0` -- `PATTERN.md` `A7`.  A
+      (e) full `pi` instead of the block's `pi_0` (`A7`).  A
           silent factor of exactly 2 in `A`.
     """
     rows = []

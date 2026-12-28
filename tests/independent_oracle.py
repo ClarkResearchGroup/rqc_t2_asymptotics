@@ -3,7 +3,7 @@
 """
 An INDEPENDENT construction of the k=2 label kernel, for gating `shared/`.
 
-`CONVENTIONS.md` section 6 tier 1 asks for an exact oracle at small `n`, from
+The first test tier is an exact oracle at small `n`, from
 the definitions, by a route that shares nothing with production.  This is that
 route, and its entire value is that it shares nothing:
 

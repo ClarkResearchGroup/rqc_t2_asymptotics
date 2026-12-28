@@ -26,7 +26,7 @@ is what `edge_averaged` means.  `[[e] for e in edges]` and `[edges]` are
 different operators and only the first is this family.
 
 ONE LAYER IS ONE GATE HERE, which matters for every normalisation statement
-downstream (`PATTERN.md` section 0.7).  A perfect-matching layer is `n/2` gates
+downstream.  A perfect-matching layer is `n/2` gates
 and a brickwork layer is `~n/2` gates; a `graphs/*` layer is one.  So for this
 family the paper's circuit-size variable `s` and the layer count `T` coincide,
 and there is no factor of order `n` to reconcile between them.
@@ -62,7 +62,7 @@ def layers(n):
 def routes():
     """ The named routes producing a number for this family, with the `n` range
     each is valid on, so every recorded value says which route produced it by
-    construction rather than by inspection (`CONVENTIONS.md` section 3). """
+    construction rather than by inspection """
     return {
         'dense_2n': {
             'what': 'full 2^n label kernel, layer applied as a mixture over '
@@ -81,7 +81,7 @@ def routes():
                     'dense_2n',
             'valid_n': (2, 5),
             'exact': True,
-            'note': 'the Phase 0 gate, per PATTERN.md section 0.1. Cost is '
+            'note': 'the Phase 0 gate. Cost is '
                     'q^(4n) per label: 65 kB at n=4, 1 MB at n=5, 17 MB at '
                     'n=6 and 2^n of them.',
         },

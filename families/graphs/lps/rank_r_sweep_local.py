@@ -3,9 +3,8 @@
 """
 LOCAL COPY of `families/rank_r_sweep.py`, owned by `families/graphs/lps/`.
 
-`families/rank_r_sweep.py` is not production code and is not edited in place;
-this file is a fork carrying the changes the LPS n=24 run needs,
-so the fork and the original can be reconciled later by diffing the two.
+This file is a fork of `families/rank_r_sweep.py` carrying the changes the LPS
+n=24 run needs.
 
     python families/graphs/lps/rank_r_sweep_local.py <n> [family ...] [--k K] [--sector same|mixed|both] [--outdir DIR]
     python families/graphs/lps/rank_r_sweep_local.py --probe <n> [family ...]
@@ -13,8 +12,7 @@ so the fork and the original can be reconciled later by diffing the two.
 Everything below this point through `main` is unchanged from
 `families/rank_r_sweep.py` except where marked "LOCAL CHANGE" -- see
 "Local changes vs families/rank_r_sweep.py" at the end of this docstring for
-the complete list, kept in one place rather than scattered across comments so
-a future reconciliation pass has a single checklist.
+the complete list.
 
 WHAT MAKES IT GENERAL.  Three things, and each replaces an assumption that
 would have hard-coded a family:
@@ -41,7 +39,7 @@ would have hard-coded a family:
 
 ADDING A FAMILY NEEDS NO EDIT TO THIS FILE.  It needs the family in
 `shared.registry.ACTIVE` with `LAYER_RULE`, `layers` and `routes` -- which is
-already the interface `CONVENTIONS.md` section 3 requires of everyone.
+already the interface required of every family.
 
 WHAT THE ROUTE IS.  `shared.solvers.eigen_model`: `eigsh` on the symmetrised
 gauge, `k+1` pairs requested with `ncv` comfortably above `2k`, the stationary

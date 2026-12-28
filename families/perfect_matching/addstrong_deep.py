@@ -18,9 +18,9 @@ round-off floor -- `2.4e-12` at `n = 4096`, which is what stops its targets at
 `eps = 1e-9`.  This module propagates the DEVIATION `d = P - Pi` with a
 per-step mass projection `d -= sum(d)*Pi` and a `1e-100` rescaling, so its
 accuracy is RELATIVE: a crossing at `eps = 1e-30` costs exactly what a
-crossing at `eps = 1e-2` costs.  `PATTERN.md` 0.6 item 6 is the general
-statement of why (the un-projected stationary component is multiplied by
-`lambda = 1` every step and never decays); the rescaling is the same device
+crossing at `eps = 1e-2` costs.  Without the projection
+the stationary component that roundoff injects is multiplied by
+`lambda = 1` every step and never decays; the rescaling is the same device
 `mixed_chain.diagonal_curve` already uses.
 
 **The row.**  `eq:zero` of `theory/epsilon_scaling.tex`, implicit in `T`:
@@ -49,8 +49,8 @@ unit the TARGET is expressed in (the notion).  One field is not enough on a
 depth row, and it is the target's unit that was wrong on the same-sign side --
 see `ladder.py`, where the same correction had to be made.
 
-`PATTERN.md` SECTION C 2.3b (`C/A`) DOES NOT APPLY HERE, and saying so is
-better than silently omitting it.  That step asks every additive number to
+THE `C/A` CHECK DOES NOT APPLY HERE, and saying so is
+better than silently omitting it.  That check asks every additive number to
 carry `C/A`, the conditioning of a RANK-`r` TRUNCATION of the deviation
 vector.  This route performs no truncation: it propagates the exact `2n`-state
 chain, and its readout is the notion itself.  There is no `r`, no discarded
@@ -68,7 +68,7 @@ claim's verified range (`q = 2`, `n in {4,6,8,14}`, `T = 1..12`, gated by
 **At `q = 3` and `q = 5` the label claim has NO verified range at all** -- the
 `2^n` route never recorded those `q` -- so every `q != 2` row here is recorded
 as a lower bound, `status='[V] lower bound'`, and must not be quoted as the
-notion.  That is a real gap, not a formality; see `docs/working_notes.md`.
+notion.  That is a real gap, not a formality.
 """
 
 import json
@@ -90,7 +90,7 @@ OUT = HERE/'reference'/'addstrong_deep.json'
 CODE_VERSION = 1
 GENERATED_BY = 'families/perfect_matching/addstrong_deep.py'
 
-#: The unit every value in this module is in.  `PATTERN.md` 0.7's own warning:
+#: The unit every value in this module is in.  Note that
 #: `Err = max_b TVD` and `eps_a = 2 max_b TVD` were the same symbol in two
 #: sections of that document and the factor reached a reported number.
 UNIT = 'diamond = 2*max_b TVD = additive_strong (prop:add)'
@@ -106,7 +106,7 @@ LAYERS = 'layers (depth)'
 #: are the sizes at which `mixed_chain.ADDSTRONG_GATE_SIZES` verifies the
 #: label claim and hence the only ones where the recorded value IS the notion
 #: rather than a lower bound on it.  They cost milliseconds and they are where
-#: the form is WORST; recording them is `PATTERN.md` 2.2's "record the range,
+#: the form is WORST; recording them follows "record the range,
 #: do not pad it", read in the direction that keeps the bad end visible.
 #:
 #: `80` is on the grid: it is the TOP OF THE VERIFIED RANGE --
@@ -224,7 +224,7 @@ def constants(q):
 def log_amp_half(n, q):
     """ `log[ Lam(q^2(1-1/n)) sqrt(n/(2 pi (q^2-1))) ]`.
 
-    The `sqrt(A/2pi)` of `PATTERN.md` 0.7 with `A = Lam^2 n/(q^2-1)`, i.e. the
+    The `sqrt(A/2pi)` amplitude with `A = Lam^2 n/(q^2-1)`, i.e. the
     TVD-normalised amplitude.  The notion's factor `2` is NOT in here; it is
     carried by `2a` in `zero_form_eps`, exactly once, where it is visible.
     """
@@ -303,7 +303,7 @@ def deep_curve(n, q=2, smax=None, epss=DEEP_EPSS, transpose=False,
     deviation (control A), `transpose` propagates `d @ M.T` (control B),
     `project=False` drops the per-step mass projection (control C).  All three
     exist so the guards are DEMONSTRATED firing rather than asserted capable.
-    `project=False` is `PATTERN.md` 0.6 item 6's named failure mode: the
+    `project=False` is the known failure mode: the
     stationary component roundoff injects is multiplied by `lambda = 1` every
     step and never decays, so the curve flattens smoothly onto a clean
     constant.  That is what `plateau_ratio` is the guard against.
@@ -330,7 +330,7 @@ def deep_curve(n, q=2, smax=None, epss=DEEP_EPSS, transpose=False,
     for s in range(smax):
         d = d @ A
         if project:
-            d -= d.sum()*Pi                 # PATTERN.md 0.6 item 6
+            d -= d.sum()*Pi                 # reproject the deviation
         tot = float(np.abs(d).sum())
         if tot == 0.0:
             raise AssertionError(f'n={n} q={q}: the deviation collapsed to '
@@ -351,7 +351,7 @@ def _positive_part_gap(n, q, A, Pi, i11, depth=8):
 
     The identity `2 TVD = sum|d|` holds iff `sum d = 0`.  `mass_residual`
     already watches `sum d`; this watches the CONSEQUENCE directly, on the
-    readout itself, because `PATTERN.md` 0.6's standing complaint is checks
+    readout itself, because a common weakness is checks
     that verify a necessary condition and are named for the sufficient one.
     """
     d = -Pi.copy()
@@ -396,7 +396,7 @@ def local_rate(y, lo, hi):
     An absolute floor is what the mass gauge has; the deviation gauge has a
     RELATIVE one, so a floor cannot be read off the value of the curve.  What
     round-off does here instead is flatten the local rate -- and
-    `PATTERN.md` 0.6 item 6 is explicit that plateau, not level, is the
+    the plateau, not the level, is the
     primary symptom.
     """
     return -(y[hi] - y[lo])/(hi - lo)*log(10.0)
@@ -407,8 +407,8 @@ def plateau_ratio(y, lo, hi):
     independent of any model.
 
     A curve that has floored stops decaying, so its LATE rate collapses toward
-    zero while its early rate does not; the ratio is the plateau test
-    `PATTERN.md` 0.6 item 6 asks for, in the form that does not need to know
+    zero while its early rate does not; the ratio is the plateau test,
+    in the form that does not need to know
     what the rate should be.
 
     **This is deliberately separate from `expected_rate`.**  An earlier version
@@ -416,7 +416,7 @@ def plateau_ratio(y, lo, hi):
     that reads `1.95` and raised -- with a message saying the curve had
     floored, which is FALSE: `n = 4` decays perfectly cleanly, at a rate the
     asymptotic row simply does not predict.  A check whose failure branch names
-    the wrong cause is worse than no check (`PATTERN.md` 0.7), so the two
+    the wrong cause is worse than no check, so the two
     questions are now two functions: *has it floored* (this one, asserted
     everywhere) and *does it decay at the rate the row predicts* (that one,
     recorded everywhere and asserted only where the row claims to hold).
@@ -675,7 +675,7 @@ def control_noise(ns=(64, 256, 1024), q=2, eta=NOISE_ETA,
 def control_projection(ns=(64, 1024), q=2, eps=1e-20):
     """ CONTROL C: the per-step mass projection switched off.
 
-    `PATTERN.md` 0.6 item 6 is explicit that this is the failure mode whose
+    This is the failure mode whose
     symptom is a CLEAN plateau rather than noise, and that the plateau test is
     therefore primary.  Measured here: without the projection the curve stops
     at `~1e-15` and never reaches `1e-20` at any `n`, `mass_residual` goes to
@@ -711,7 +711,7 @@ def control_projection(ns=(64, 1024), q=2, eps=1e-20):
 
 
 def control_transpose(n=128, q=2, epss=(1e-2, 1e-9)):
-    """ CONTROL B: `d @ M.T`.  `PATTERN.md` 0.6 item 1 -- the transpose
+    """ CONTROL B: `d @ M.T`.  The transpose
     propagates columns, which are not probability vectors.
 
     The separation is shown against a WRITTEN number, not against the
@@ -883,7 +883,7 @@ def stage_gate(q=2):
 
     proj = control_projection(q=q)
     print(f'control C -- per-step mass projection SWITCHED OFF '
-          f'(PATTERN.md 0.6 item 6):')
+          f':')
     for r in proj:
         print(f"           n={r['n']:5d}  curve floors at 10^{r['floor_log10']:.2f}"
               f", |sum d|/sum|d| = {r['mass_residual']:.6f}, plateau ratio "

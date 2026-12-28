@@ -25,9 +25,8 @@ three "fast" architectures (PCG, PB, PBFE) whose docstring is entirely about
 perfect matchings.  Nothing in the function knows what a matching is: it is
 `log(exp(A) @ exp(B))` with an underflow guard.  Leaving it there would mean
 every later family re-deriving the balancing step -- which is the step that is
-easy to omit and impossible to notice omitting.  `CONVENTIONS.md` section 2
-lists this as one of three imports that need surgery on the way in; this module
-is that surgery.
+easy to omit and impossible to notice omitting.  This module
+is the adapted version.
 
 WHAT IS DELIBERATELY NOT HERE.  The neighbouring `_log_double_factorial`
 is the log of `(n-1)!!`, the count of perfect matchings -- that is the PM

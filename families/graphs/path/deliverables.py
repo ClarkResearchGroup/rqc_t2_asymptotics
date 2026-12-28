@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Phase 3 for `graphs/path`: the seven non-`spectral_gap` notions, as depth curves,
+The seven non-`spectral_gap` notions for `graphs/path`, as depth curves,
 in one place, with the tags and the ranges attached to every row.
 
 WHAT IS DELIVERED, AND IN WHAT SHAPE.  Every one of these notions has the SAME
@@ -59,7 +59,7 @@ EPS_TARGETS = (1e-1, 1e-2, 1e-3)
 
 #: The largest `n` at which the `O(classes^2)` `l1` sweep of the mixed sector
 #: is run.  Above it the additive-strong amplitude is not extrapolated, it is
-#: absent -- `PATTERN.md` rule: a missing column is a missing column.
+#: absent: a missing column is a missing column.
 ADDITIVE_STRONG_N_MAX = 64
 
 
@@ -67,7 +67,7 @@ def handover_depth(n, q, tol=0.01):
     """ The depth above which the rank-1 same-sign form is within `tol`
     relative, from the leading LIVE competitor.
 
-    `PATTERN.md` 2.5: use `ln(R_r/eta)/ln(lambda_1/lambda_{r+1})` with the true
+    Use `ln(R_r/eta)/ln(lambda_1/lambda_{r+1})` with the true
     denominator, and note that the competitor here is `k = 3`, not `k = 2` --
     `u_2(b*) = 0` identically, because `b*` is reflection-symmetric and the
     even modes are reflection-antisymmetric (`wall_form`).  Using `lambda_2`
@@ -96,7 +96,7 @@ WEAK_NOTIONS = ('relative_weak', 'additive_weak', 'anticoncentration',
 def amplitudes(n, q, weak_only=False):
     """ The seven amplitudes at `(n, q)`, each with where it is attained.
 
-    Keys are the notion names of `CONVENTIONS.md` section 5.  `None` means the
+    Keys are the notion names used throughout the repository.  `None` means the
     licensed route does not reach this `n`; it is never a filled-in guess.
 
     `weak_only=True` returns the four `WEAK_NOTIONS` and NEVER ENTERS THE MIXED
@@ -183,7 +183,7 @@ def amplitudes(n, q, weak_only=False):
 
 
 def rows(ns=(4, 6, 8, 10, 12, 16, 24, 32, 48, 64, 96, 128), qs=(2, 3)):
-    """ One record per `(notion, n, q)`, in the schema of `CONVENTIONS.md` 7. """
+    """ One record per `(notion, n, q)`. """
     out = []
     for q in qs:
         for n in ns:
@@ -222,9 +222,8 @@ def rows(ns=(4, 6, 8, 10, 12, 16, 24, 32, 48, 64, 96, 128), qs=(2, 3)):
                 # asymptotic, so it is a statement about depths ABOVE the
                 # handover, and below it the measured argmax is a different
                 # label -- all-ones or near it at T <= 2..25, measured at
-                # n = 4..9 in `working_notes.md`.  Quoting an
-                # amplitude without the depth it becomes valid at is the error
-                # PATTERN.md 2.5 calls "an unquantified large depth".
+                # n = 4..9.  Quoting an amplitude without the depth it becomes
+                # valid at hides an unquantified "large depth".
                 h = handover_depth(n, q)
                 r['handover_depth_1pct'] = h
                 r['argmax_valid_from_T'] = h
@@ -293,12 +292,10 @@ def run(verbose=True):
     for notion in sorted({r['notion'] for r in recs}):
         sel = [r for r in recs if r['notion'] == notion]
         sector = next((r['sector'] for r in sel if r.get('sector')), 'same')
-        # `__formula`, NOT the bare `<family>__<notion>__<sector>` of
-        # CONVENTIONS 7: `path__relative_weak__same.json` already exists and
-        # holds phase1's EXACT curve.  Two different objects -- a measured
-        # curve and a closed-form depth law -- must not share a filename; the
-        # first run of this file overwrote that curve and it had to be
-        # restored from git.
+        # `__formula`, NOT the bare `<family>__<notion>__<sector>` name:
+        # `path__relative_weak__same.json` holds phase1's EXACT curve.  Two
+        # different objects -- a measured curve and a closed-form depth law --
+        # must not share a filename.
         path = os.path.join(res, f'path__{notion}__{sector}__formula.json')
         with open(path, 'w') as fh:
             json.dump(sel, fh, indent=1, sort_keys=True)

@@ -34,7 +34,7 @@ the wall number" and "layers per period" agree on the LEADING eigenvalue of this
 family, so the open chain's `lambda_1` alone does not separate them.  What separates
 them is the product structure here, plus `brickwork/periodic_boundary`'s
 `lambda_1 = mu^4`.  And the periodic chain's full spectrum is **not** of this
-form -- see `stage_multiset`'s note and that family's `working_notes.md`.
+form -- see `stage_multiset`'s note.
 """
 
 import itertools
@@ -73,8 +73,7 @@ def block_spectrum(n, q, parity):
 def distinct(ev, tol=1e-9):
     """ `[(value, multiplicity)]` over the entries above `tol`.
 
-    Multiplicity is carried as a field, never as an index position
-    (`PATTERN.md` section 0.6 item 7): three live errors in this project have
+    Multiplicity is carried as a field, never as an index position: three live errors in this project have
     been multiplicity claims in index clothing, and the prediction below claims
     multiplicity ONE for every value, which is a hypothesis and not notation.
     """

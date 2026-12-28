@@ -61,7 +61,6 @@ instead set by the slowest mode.
 ## Files
 
 - `theory.tex`: asymptotic formulas, derivations and accuracy.
-- `theory_working_notes.tex`, `working_notes.md`: further material and research log.
 - `*_tight.md`: compact notes on single topics. `ensemble.py`: definition of one step.
 - `shape_lumped.py`, `run_shape.py`: exact strong additive depths by symmetry lumping.
 - `mu_gap.py`, `mu_series_exact.py`, `ttn_dmrg.py`: spectral gap.
@@ -69,7 +68,6 @@ instead set by the slowest mode.
 - `prediction_s.py`, `cwD_lib.py`: window-chain model and its `c(y)`.
 - `cover_mc.py`, `count_tv.py`, `count_tv2.py`, `leaf_mc.py`: Monte Carlo checks.
 - `subtree_rate.py`: lower bound on strong relative depth. `reference/`, `figures/`: stored output.
-- `exploration/`: unmaintained scripts and notes. `../../../notes/audits/tree.md`: review findings.
 
 ## Running
 

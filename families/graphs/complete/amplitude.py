@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-`PATTERN.md` 2.5 and 2.7 for `graphs/complete`: the amplitude from the dominant
-eigenvector, and the check that the **amplitude** argmax and the **curve**
-argmax are the same label.
+The amplitude of `graphs/complete` from the dominant eigenvector, and the check
+that the **amplitude** argmax and the **curve** argmax are the same label.
 
-THE TWO CLAIMS ARE DIFFERENT CLAIMS (`PATTERN.md` 2.2) and this file is where
+THE TWO CLAIMS ARE DIFFERENT CLAIMS and this file is where
 they meet.  `phase1.py` measured the *curve* argmax --- which `b` maximises
 `eps_r` at depth `T` --- exhaustively.  The composed formula rests on the
 *amplitude* argmax, `argmax_b c_1(b)`, which is depth-independent and is a
@@ -32,7 +31,7 @@ read off the tridiagonal weight chain.  Hence for a query row `b` with `|b| = h`
 and both argmaxes are `argmax_h |v(h)|`.  One `O(n^2)` tridiagonal solve.
 
 THE CONDITIONING RULE THAT APPLIES, STATED BECAUSE IT IS THE ONE THAT BITES.
-`PATTERN.md` 0.3: an `L2`-accurate eigenvector does not give an accurate
+An `L2`-accurate eigenvector does not give an accurate
 amplitude, because the extremal label sits in the tail of `pi` carrying an
 exponentially small share of the norm.  Here `Pi[0] ~ 2 (3/4)^n`, so
 `1/sqrt(Pi[0])` is exponentially large and `v(0)` is exactly such a tail value.
@@ -116,7 +115,7 @@ def stage_amplitude(ns, verbose=True):
 def stage_residual(ns, verbose=True):
     """ The only certification available: `A_predicted` against the amplitude
     read off the exact Phase 1 curve, stated **in layers of depth**
-    (`PATTERN.md` 2.3's currency) and checked for being flat or shrinking in
+    (that is, depth is the currency) and checked for being flat or shrinking in
     `n`.  A residual that grows in `n` is structural, not fittable. """
     out = []
     for n in ns:
@@ -144,7 +143,7 @@ def stage_residual(ns, verbose=True):
 
 
 def lambda_1_semi(n):
-    """ The semi-empirical eigenvalue (`PATTERN.md` 2.6), two terms, fitted on
+    """ The semi-empirical eigenvalue, two terms, fitted on
     `n = 32..8192` in `spectral.stage_gap_scaling`:
     `n(1-lambda_1) = 6/5 - (4/5)/n + O(n^-2)`. """
     return 1.0 - 1.2/n + 0.8/n**2

@@ -6,7 +6,6 @@ Extends same_slowmode.py's operator construction (same matvec, same
 sqrt(pi)-symmetrization, same readout()) from ktop=6 to ktop=24, to study
 how many modes lie in a band near the top gap and how well a rank-K
 truncation reconstructs the anticoncentration crossing depth T(1e-3).
-See families/graphs/tree/same_band.md.
 """
 
 import os

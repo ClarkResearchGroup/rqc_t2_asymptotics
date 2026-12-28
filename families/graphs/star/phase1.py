@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-`PATTERN.md` Phase 1 for `graphs/star`: exact curves, far enough out in `n` for
+Exact curves for `graphs/star`, far enough out in `n` for
 asymptotics to be visible.  No approximation anywhere in this file.
 
 ROUTE: the `Stab(b)` orbit chain of `reduced.py`, gated by `gate_reduced.py`
 before any number here was recorded.  `2n` distinct rows, `2(h+1)(n-h)` states
 each, so `O(n^3)` state-updates per depth for the whole family.
 
-GAUGE: the RATIO deviation, carried and reprojected every step (`PATTERN.md`
-0.6 item 6).  With `u = R_b/pi - 1`, reversibility (`A6`) gives `u -> K u`, and
+GAUGE: the RATIO deviation, carried and reprojected every step.  With `u = R_b/pi - 1`, reversibility (`A6`) gives `u -> K u`, and
 in orbit coordinates that is `U -> Q U` with the SAME `Q` the mass recursion
 uses on the other side -- so the two directions share no code path and
 `stage_verify` checks them against each other and against the dense `2^n` route.
@@ -21,25 +20,22 @@ WHAT IS READ OFF ONE RECURSION:
     anticoncentration = U_{b=0}[(0,0,0)]
     additive_weak(T)  = 2 max_b sum_C (Pi[C] U_b[C])^+
 
-THE ARGMAX IS DEPTH-DEPENDENT.  It is not enough to record it at ONE
-depth, `round(relative_weak@0.01)`, when `theory_working_notes.tex` states the leader claim
-over `eps in [1e-3, 1e-1]`: a single-depth record could
-not see what the document says.  So: the argmax, the runner-up label, THE
+THE ARGMAX IS DEPTH-DEPENDENT, so it is recorded at several depths: the argmax, the runner-up label, THE
 RUNNER-UP'S RATIO TO THE LEADER and the depth it was read at, for BOTH the
 relative and the additive readout, at EACH of the three eps.  The additive
-argmax is recorded because `PATTERN.md` C 2.1-2.2 says it is a different claim
+argmax is recorded because it is a different claim
 about a different function; `additive.py` is where that claim is worked.
 
 **`relative_weak` here is the true max over label PAIRS, not the diagonal
 collapse.**  The orbit route carries the whole row, so the `4^n` pair max costs
-nothing extra and `A1''` is never invoked.  That matters: `PATTERN.md` 0.2 says
+nothing extra and `A1''` is never invoked.  That matters:
 the collapse needs `A1'' + A6 + A7` and that "same-sign, therefore collapsed" is
 not a licence.  Here the licence is not needed.  `stage_verify` reports the
 diagonal too, so the collapse is TESTED on this family rather than assumed.
 
 `b`'s own orbit is `(cb, h, 0)`, whose multiplicity is `C(h,h) C(n-1-h,0) = 1` --
 a SINGLETON.  So every diagonal quantity is read off the reduced route with no
-multiplicity in it at all, which removes the 0.6 item 3 hazard from the
+multiplicity in it at all, which removes the multiplicity hazard from the
 diagonal notions specifically.
 
 Run: python families/graphs/star/phase1.py [nmax]
@@ -63,10 +59,9 @@ from shared import budget as cap                                   # noqa: E402
 from families.graphs.star import ensemble, reduced                 # noqa: E402
 
 #: THE SUPPORT TEST IS THE EXACT-ZERO ONE HERE, AND THAT IS NOT A RELAXATION.
-#: `PATTERN.md` 0.6 item 2 says to test support with a RELATIVE tolerance rather
-#: than a bare `> 0` -- and says why in the same breath: *"a reference row
-#: computed from traces places its exact zeros at +/-1e-17; closed-form
-#: references have exact zeros and are safe."*  `reduced.orbit_haar` is a closed
+#: A support test should use a RELATIVE tolerance rather than a bare `> 0`
+#: when the reference row is computed from traces (its exact zeros sit at
+#: +/-1e-17); closed-form references have exact zeros and are safe.  `reduced.orbit_haar` is a closed
 #: form whose off-parity entries are assigned exactly `0.0`, so it is the safe
 #: case, and the relative test is the WRONG one for it.
 #:
@@ -179,11 +174,9 @@ def family_curve(n, q, sector, depths, subset=None):
             'diagonal_max': diag[bd], 'argmax_diagonal': list(bd),
             'collapse_ratio': (pair[bp]/diag[bd]) if diag[bd] > 0 else None,
             'anticoncentration': diag[(0, 0)],
-            # `additive_weak` gets its own argmax record.  `PATTERN.md` C
-            # 2.1--2.2: it is a DIFFERENT claim about a DIFFERENT function and
-            # reusing the relative-error label is the likeliest error in
-            # reusing that playbook.  See `additive.py` and, in
-            # `theory_working_notes.tex`, the subsection on the additive label
+            # `additive_weak` gets its own argmax record.  It is a DIFFERENT claim about a DIFFERENT function and
+            # reusing the relative-error label is a likely error.  See `additive.py` and, in
+            # `derivations.tex`, the subsection on the additive label
             # claim as a claim distinct from the amplitude leader.
             'additive_weak': 2.0*max(tvd.values()),
             'argmax_additive': list(ba),

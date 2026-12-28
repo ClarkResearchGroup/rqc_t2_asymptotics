@@ -2,7 +2,7 @@
 """
 Native Q-gauge TTN solver for the quasi-stationary measure Q of the dual
 (biased-voter) chain on the complete binary tree, plus the rank-1 amplitude
-readout of ttn_qgauge.py on top of it. Write-up: ttn_qgauge_tight.md.
+readout of ttn_qgauge.py on top of it. 
 
 In the raw Q gauge (c = (x)Tq psi, site index = S-membership) the edge kernel
 is column-stochastic: an edge whose ends disagree becomes both-in with
@@ -31,7 +31,7 @@ Solver (subclass of ttn_dmrg.SymTTN, whose psi-gauge path is unchanged):
 Reach: validated at n=7,15,31 (all q). At n=63 E1 converges to 1e-12 but the
 Q readouts are wrong (negative marginals): the readouts need Q on near-full
 sets, which carry ~1e-12 of the Qb L2 norm at n=31 and below double
-precision at n=63 (ttn_qgauge_tight.md).
+precision at n=63.
 
 CLI: one (n, q, chi) solve + readout per process, warm-started from a
 psi-gauge state (results/ttn_dmrg/state_*.npz) or a previous qstate_*.npz.

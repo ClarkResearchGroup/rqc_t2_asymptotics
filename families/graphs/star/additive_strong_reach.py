@@ -12,7 +12,7 @@ file gets `additive_strong` past `n = 40` by using the label claim -- the
 additive argmax in the mixed sector is `b* = (hub 1, leaf weight n-2)` -- and
 propagating that ONE row, which is `4(n-1)` states.
 
-THE CLAIM IS CARRIED, NOT ASSUMED SILENTLY.  Every record says which max it is:
+Every record says which max it is:
 
   `full`    the max over all `2n` rows.  `n <= 40`, and it is the same number
             `notions_all.json` already records (asserted).
@@ -23,7 +23,7 @@ THE CLAIM IS CARRIED, NOT ASSUMED SILENTLY.  Every record says which max it is:
             for the row, and equal to the full max wherever both were computed.
 
 `h_set` and `max_over` are fields on every row, so a `bstar` number can never be
-read as a full max.  `PATTERN` 14's exceptions list is the point: the label
+read as a full max.  The label
 claim is verified `q = 2,3,4`, `n = 6..40`, all three `eps`, no exceptions, and
 re-checked here against the subset to `n = 128`.
 

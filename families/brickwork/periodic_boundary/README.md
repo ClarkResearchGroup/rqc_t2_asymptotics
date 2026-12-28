@@ -64,8 +64,7 @@ including the dependence on `eps` and the derivations, are in
   dimension grows with `n` on a ring, unlike on the open chain.
 - `tn_leader.py`: maximum over all labels for small `n`, by the same route.
 - `reference/`: the stored values the documents use.
-- `theory_working_notes.tex`, `working_notes.md`, `optimizations.md`: working
-  record and implementation notes.
+
 Shared code is one level up: [../README.md](../README.md).
 
 ## Running

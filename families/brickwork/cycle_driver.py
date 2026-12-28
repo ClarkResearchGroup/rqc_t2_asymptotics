@@ -1,54 +1,33 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-The depth-cycle driver: `apply_cycle`.  **STAGING LOCATION, NOT ITS HOME.**
+The depth-cycle driver `apply_cycle`, used by both brickwork families.
 
-THIS FUNCTION IS PROPOSED FOR `shared/kernels.py`, BESIDE `apply_layer`.  It
-lives here only because `shared/` is kept family-independent.  When it lands there:
-
-  * delete this file,
-  * point `shared.registry.LAYER_RULE_APPLIERS['alternating_disjoint']` at
-    `'shared.kernels.apply_cycle'` (it is `None` today, and its comment already
-    names exactly this gap),
-  * and rewrite the two `from families.brickwork.cycle_driver import ...` lines
-    in `families/brickwork/*/phase0.py`.
-
-It sits at `families/brickwork/` rather than in one of the two families because
-both families need it and `CONVENTIONS.md` section 9 forbids duplicated
-*infrastructure*.  Only these two use it, so this is a staging directory
-and not a cross-family dependency; the moment a third family wants a depth
-cycle, this file has stopped being adequate and the promotion is overdue.
-
-WHY IT IS NEEDED AT ALL, IN ONE SENTENCE.  Every other family in the grid has a
-layer that is a *mixture*, so the depth-`T` kernel is the `T`-th power of one
-operator; brickwork's layer is a deterministic alternating PAIR, so the depth-`T`
-kernel is an ordered PRODUCT
+Elsewhere a layer is a *mixture*, so the depth-`T` kernel is the `T`-th power of
+one operator.  A brickwork layer is a deterministic alternating PAIR, so the
+depth-`T` kernel is an ordered PRODUCT
 
     K^(T) = ... K_odd K_even K_odd K_even          (T factors, T-th from the right first)
 
-and there is no single `K` to raise to a power.  An earlier implementation
-pins the same conclusion as a test whose last line is
+and there is no single `K` to raise to a power.  Averaging the two layers into
+one and taking a power is wrong; `families/brickwork/*/phase0.py` runs that
+corruption as a check.
 
-    avg = 0.5*(K_even + K_odd);  assert not np.allclose(K_even @ K_odd, avg @ avg)
-
-That corruption --
-average the two layers into one and take a power -- is the live wrong-layer-rule
-corruption for this family, and `families/brickwork/*/phase0.py` runs it.
-
-THE SHAPE DISCIPLINE, WHICH IS THE WHOLE GUARD.  There are now THREE nesting
-levels and adjacent pairs of them are confusable:
+Three nesting levels, and adjacent pairs of them are easy to confuse:
 
     layer_cycle  = [layer, layer, ...]          <- averaged over DEPTH, in order
       layer      = [gateset, gateset, ...]      <- a MIXTURE, averaged at one depth
         gateset  = [(i, j), (k, l), ...]        <- a PRODUCT, applied simultaneously
 
-For brickwork every layer is a one-element mixture: `[[even_edges]]`.  So the
-2-cycle is `[[[even]], [[odd]]]` -- three brackets deep -- and the plausible
-wrong spelling `[even, odd]` is a *layer* whose two gate sets get averaged,
-i.e. exactly the corruption above wearing the right variable name.  `apply_cycle`
-refuses that spelling rather than computing it (see `_check_cycle`), because the
-wrong reading is numerically silent in every way this repo has measured: it is
-row-stochastic, non-negative, and has the same Haar limit.
+For brickwork every layer is a one-element mixture, so the 2-cycle is
+`[[[even]], [[odd]]]`.  The plausible wrong spelling `[even, odd]` is a *layer*
+whose two gate sets get averaged, i.e. exactly the corruption above.
+`apply_cycle` refuses that spelling (see `_check_cycle`), because the wrong
+reading is numerically silent: it is row-stochastic, non-negative, and has the
+same Haar limit.
+
+`shared.registry.LAYER_RULE_APPLIERS['alternating_disjoint']` is `None`: this
+function is not registered in `shared/`.
 """
 
 import os
@@ -151,8 +130,8 @@ def averaged_layer(layer_cycle):
     mixture, so that `apply_layer` on it and a power of the result stand in for
     the alternating product.
 
-    This is `PATTERN.md` Phase 0b's "wrong layer rule" in the form that is live
-    for brickwork.  `PATTERN.md` names one specific instance -- an edge-averaged
+    This is the "wrong layer rule" corruption in the form that is live
+    for brickwork.  Its most common instance -- an edge-averaged
     mixture over the same edges -- which is inert on four of the seven cells
     ; the general shape is *the layer rule from a different family of the
     grid on the same connectivity*, and for brickwork that is precisely

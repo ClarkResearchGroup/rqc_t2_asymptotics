@@ -442,7 +442,7 @@ def test_even_depth_collapse_holds_across_thirty_coe_gates():
     ensemble has stopped being a counterexample and the even-`T` result below
     it has gone vacuous again.
 
-    Marked slow rather than trimmed to fit, per `CONVENTIONS.md` Section 4; the
+    Marked slow rather than trimmed to fit, so that nothing is cut; the
     single-seed versions above carry the same claims inside the default suite.
     """
     KH = W.haar_label_kernel('same', N3)
@@ -549,7 +549,7 @@ def test_no_entangled_input_beats_the_projector(sector, rng):
     sample is a 256x256 Hermitian eigendecomposition at n=2, so 20 of them cost
     about a second and this stays in the default suite; 60 can be run in a
     standalone script.  Measured before choosing the count, per
-    `CONVENTIONS.md` section 4: the fix for a job that does not fit the cap is
+    The fix for a job that does not fit the cap is
     a cheaper instance, and the corollary is that a job that does fit should
     not be hidden behind a marker.
     """

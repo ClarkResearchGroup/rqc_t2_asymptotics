@@ -2,12 +2,12 @@
 # -*- coding: utf-8 -*-
 """
 `relative_strong` and `additive_strong` (= `measurable_strong`) crossing depths
-for ONE `n`, mixed sector, one output file per point.  Built for a capped
+for ONE `n`, mixed sector, one output file per point.  Built for a
 batch runner; nothing here is new method -- it calls `phase1.family_curve` /
 `phase1.row_curve` (the routes `notions_all.py` and `additive_strong_reach.py`
 use) with a longer depth budget and a per-point CLI.
 
-WHY `notions_all.py` STOPPED AT n=40: time, under the old 120 s project cap.
+WHY `notions_all.py` STOPS AT n=40: run time.
 Its max is over all `2n` rows x both sectors, `~n^5` for the relative notion
 (depth ~ 1.85 n^2, `2(h+1)(n-h)` states per row); 12 s at n=40.  Not memory,
 not float64 (that wall is n~500), and not a non-reducible query max: the orbit

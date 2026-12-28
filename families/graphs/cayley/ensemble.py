@@ -263,7 +263,7 @@ def automorphism_generators(n, instance=DEFAULT_INSTANCE):
 
 def routes():
     """ The named routes producing a number for this family, with the `n`
-    range each is valid on (`CONVENTIONS.md` section 3). Mirrors
+    range each is valid on. Mirrors
     `graphs/hypercube.routes()`'s `dense_2n` entry. """
     return {
         'dense_2n': {

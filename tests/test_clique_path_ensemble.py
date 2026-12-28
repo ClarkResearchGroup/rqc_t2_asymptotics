@@ -195,7 +195,7 @@ def test_direct_matches_generic_orbits_route(m, k):
 def test_step_fixes_pi():
     """ Stationarity: `pi @ step == pi` for the direct route's operator --
     the property `lumped.step`'s docstring relies on to carry the DEVIATION
-    gauge (`PATTERN.md` item 12). """
+    gauge. """
     m, k = 3, 3
     for sector in ('same', 'mixed'):
         layout, terms, _ = L.build_terms(m, k, 2, sector, None)

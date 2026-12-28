@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-`PATTERN.md` Phase 0 for `perfect_matching`: gate the dense route and all nine
+First checks for `perfect_matching`: gate the dense route and all nine
 notions against the definitions-only oracle at small `n`.
 
     python -m families.perfect_matching.phase0 asserts
@@ -11,10 +11,10 @@ notions against the definitions-only oracle at small `n`.
     python -m families.perfect_matching.phase0 n6
 
 One stage per invocation, each well inside the 120 s cap, results appended to
-`reference/phase0.json` as they land (`CONVENTIONS.md` section 4: a 120 s window
+`reference/phase0.json` as they land (a 120 s window
 always yields usable rows).
 
-WHY THIS IS NOT CEREMONY.  `PATTERN.md` section 0.1: a bug in `K` corrupts all
+WHY THIS IS NOT CEREMONY.  A bug in `K` corrupts all
 nine notions *correlatedly*, so agreement among notions certifies nothing and
 this is the only place such a bug is visible.  The comparison is therefore
 against `oracle.py`, which shares neither the closed-form 4x4 kernels, nor the
@@ -38,7 +38,7 @@ from . import ensemble as E
 HERE = Path(__file__).resolve().parent
 OUT = HERE/'reference'/'phase0.json'
 
-#: `CONVENTIONS.md` section 7 requires it on every recorded value.
+#: Required on every recorded value.
 CODE_VERSION = 1
 GENERATED_BY = 'families/perfect_matching/phase0.py'
 
@@ -66,7 +66,7 @@ def write(rows, stage):
 
 # --------------------------------------------------------------- the stages
 def stage_asserts():
-    """ `PATTERN.md` Phase 0, second half: the kernel's assert-oracles pass.
+    """ The kernel's assert-oracles pass.
 
     These are properties of the gate ensemble, so they are checked rather than
     assumed, and they are what licenses the sector loop being a genuine
@@ -125,7 +125,7 @@ def stage_kernels():
                 if d >= EXACT:
                     raise AssertionError(
                         f'Phase 0 gate FAILED at n={n} q={q} {sector} T={T}: '
-                        f'{d:.3e}. PATTERN.md Phase 0: stop. Everything '
+                        f'{d:.3e}. Stop. Everything '
                         f'downstream inherits this and no later check catches '
                         f'it, because a kernel bug corrupts all nine notions '
                         f'correlatedly. This is a shared-layer bug.')
@@ -187,7 +187,7 @@ def stage_notions():
 def stage_haar():
     """ Gate `kernels.haar_kernel` against the oracle's own fixed point.
 
-    The Haar reference is the third thing `PATTERN.md` section 0.1 says the
+    The Haar reference is the third thing the
     independent construction must not share, and it is the single most
     error-prone object in the material this repo inherited -- three separate
     recorded incidents, all returning plausible numbers.  Running the oracle's
@@ -231,7 +231,7 @@ def stage_n6(sector):
 
     **ONE SECTOR PER INVOCATION, and that is a measured constraint, not
     caution.**  Both sectors in one process took 170 s and broke the 120 s cap;
-    the sectors are 82 s and 87 s alone.  `CONVENTIONS.md` section 4: chaining
+    the sectors are 82 s and 87 s alone.  Chaining
     short scripts is allowed, one long one is not.
     """
     rows, n, q = [], 6, 2
@@ -261,11 +261,11 @@ def stage_teeth():
     or guarded against, fed to the same comparison the gate runs:
 
       the wrong layer rule -- the edge-averaged mixture over the same six
-      edges.  `PATTERN.md` and `shared/kernels.py` both record that this is
+      edges.  `shared/kernels.py` records that this is
       numerically silent: row-stochastic, non-negative, same Haar limit, every
       assert-oracle passes.  The oracle must reject it.
 
-      A transposed applier -- `PATTERN.md` section 0.6 item 1.  Blind to every
+      A transposed applier.  Blind to every
       diagonal readout, so it must be caught on the full kernel and NOT on
       `anticoncentration`, and this stage checks both halves of that.
     """
@@ -313,12 +313,11 @@ def stage_crosscheck():
 
     Running the two against each other retires that concern instead of arguing
     about it, which is why this is a stage and not a paragraph.  Duplicating
-    physics deliberately and saying so is what `CONVENTIONS.md` section 9
-    licenses; duplicating a utility is not.
+    physics deliberately and saying so is acceptable; duplicating a utility is not.
 
     Imported by path insertion, not by `exec`: `tests/` has no `__init__.py`,
     so it is an ordinary top-level module once `tests/` is on `sys.path`.
-    `CONVENTIONS.md` section 7 forbids `exec`-ing a source file to import it.
+    We do not `exec` a source file to import it.
     """
     sys.path.insert(0, str(HERE.parent.parent/'tests'))
     import test_independent_kernel as IK
@@ -395,7 +394,7 @@ def _recursion_gate(cases, stage):
             print(f'n={n:2d} q={q} {sector:5s}: max|dK| {d:.2e} | rowsum '
                   f'rec {rs_r:.2e} enum {rs_d:.2e} | {t_enum:8.3f}s -> '
                   f'{t_rec:7.4f}s  ({t_enum/max(t_rec, 1e-9):7.1f}x)')
-            # The tolerance scales with the object (`PATTERN.md` Phase 0): a
+            # The tolerance scales with the object: a
             # fixed 1e-12 starts firing around n=12 for pure accumulation.
             tol = 64*NO.row_functional_floor(n)
             if d > tol:
@@ -423,7 +422,7 @@ def stage_recursion_teeth():
     """ Teeth for the measure guard: reject a non-uniform mixture, and MEASURE
     what accepting one would have cost.
 
-    `PATTERN.md` section 0.8 rule 4 and `CONVENTIONS.md`'s house rule: the
+    House rule: the
     commit that adds a guard either demonstrates it firing or marks it
     unvalidated.  This is exactly the case that rule exists for, because the
     wrong answer here is invisible to everything else we own.

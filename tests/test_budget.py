@@ -4,7 +4,7 @@
 `shared/budget.py`: does the cap actually fire, and where does it not?
 
 THE HOUSE RULE THIS FILE EXISTS FOR.  A gate never shown to fail is worth what
-no gate is worth (`CONVENTIONS.md`).  For a cap that is *itself* the project's
+no gate is worth.  For a cap that is *itself* the project's
 central constraint, an unfired one is worse than that: every "ran inside the
 cap" report downstream of it is then an unchecked assertion.  So the cap is
 demonstrated firing here, on a deliberate divergence, in the shared location.

@@ -1,5 +1,5 @@
 """
-Tier-3 (`CONVENTIONS.md` section 6): the pre-projection drift guard, pinned in
+Tier-3: the pre-projection drift guard, pinned in
 the REFUTED direction -- a planted failure that the guards it is supposed to
 complement do not see.
 
@@ -59,7 +59,7 @@ def balance_residual(L, pi):
 
 def drift(L, pi, start, T=80):
     """ `(abs, rel)` pre-projection drift, worst over `T` depths, ratio gauge
-    with the reprojection of `PATTERN.md` 0.6 item 6. """
+    with the deviation reprojected every step. """
     u = -np.ones(len(pi))
     u[start] += 1.0/pi[start]
     a = r = 0.0

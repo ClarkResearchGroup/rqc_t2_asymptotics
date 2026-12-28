@@ -1,8 +1,7 @@
 """Promoted to `shared/budget.py`; this module is a shim.
 
 The in-process 120s cap now lives in `shared/budget.py` -- it was needed by a
-second family, and `CONVENTIONS.md` section 9 forbids duplicated
-infrastructure. Every name below is re-exported so existing call sites in this
+second family, and infrastructure is not duplicated. Every name below is re-exported so existing call sites in this
 family keep working unchanged.
 
 New code should `from shared import budget` directly. The shared version adds

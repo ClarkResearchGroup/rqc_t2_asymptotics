@@ -20,12 +20,10 @@ local re-derivation using the same reusable pieces (`dual_qsd.dual_kernel`,
 `dual_qsd.build_layer_operator`, both already parameterized by q via the
 kernel argument) with general q substituted in by hand.
 
-Formulas (mn_exact.py's, generalized to q -- ONE correction found along the
-way: mn_exact.py writes `phi0 = 1/(2^n+1)`, which reads at its fixed q=2 as
+Formulas (mn_exact.py's, generalized to q; mn_exact.py writes `phi0 = 1/(2^n+1)`, which reads at its fixed q=2 as
 "label-count base" and "local-dimension base" coinciding; cross-checked here
 against the independent QSD-flux phi0 (`compute_qsd_q`), the general form is
-`phi0 = 1/(q^n+1)` -- the two formulas agree only at q=2. See
-mn_arity_tight.md):
+`phi0 = 1/(q^n+1)` -- the two formulas agree only at q=2):
     phi0 = 1/(q^n+1)
     N = -phi0 / f1(b=0)
     m_n = ((N^2+phi0^2)*(q^{2n}-1) + 1) / q^n
@@ -96,7 +94,7 @@ def mn_formulas(n, q, f1_at_0, f1_at_bv, Epi_abs_f1):
     q=2, which reads as base-2 label-COUNT and base-q LOCAL DIMENSION
     coinciding by accident; verified against the independent QSD-flux
     definition of phi0 (`compute_qsd_q`) that the general form is `q^n`, not
-    `2^n` -- they differ starting at q=3 (see mn_arity_tight.md). """
+    `2^n` -- they differ starting at q=3. """
     phi0 = 1.0 / (q ** n + 1)
     N = -phi0 / f1_at_0
     m_n = ((N ** 2 + phi0 ** 2) * (q ** (2 * n) - 1) + 1) / q ** n
@@ -824,7 +822,7 @@ def compute_qsd_q(n, edge_list, q):
     # phi0 = per-step absorption flux into the empty label, divided by
     # (1-lam1) (dual_qsd.compute_qsd's definition) -- NOT the closed form
     # `1/(2^n+1)` mn_exact.py uses, which is a q=2-SPECIFIC coincidence
-    # (verified: differs from this flux already at q=3; see mn_arity_tight.md).
+    # (verified: differs from this flux already at q=3).
     P0 = np.asarray(P[idx, 0].todense()).ravel()
     phi0_flux = float(np.dot(qv, P0))
     phi0 = phi0_flux / (1 - lam1)
@@ -936,7 +934,7 @@ def stage_ternary_n40_leaf(m=10, budget_s=560):
     """ dim=236M at n=40 leaf (vs 27.6M at root): ~30s/matvec measured, so
     even `m=10` (20 matvecs total across both passes) is close to the 600s
     cap and unlikely to reach a converged residual -- kept as a documented
-    attempt, not a claimed result (see mn_arity_tight.md). """
+    attempt, not a claimed result. """
     _, leaf = root_leaf_vertices(40, 3)
     lanczos_run_gen(40, 3, 2, 'leaf', leaf, m=m, budget_s=budget_s)
 

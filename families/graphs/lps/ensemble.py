@@ -9,7 +9,7 @@ Haar two-site gate to it.  Gates are drawn i.i.d. across depth, so the
 depth-`T` kernel is the `T`-th power of the one-layer kernel.
 
 THE RULE IS `edge_averaged`, same convention as `complete`/`star`/`path`/
-`cycle`/`prism`.  ONE LAYER IS ONE GATE (`PATTERN.md` section 0.7): `s` and
+`cycle`/`prism`.  ONE LAYER IS ONE GATE: `s` and
 `T` coincide.
 
 `p`, `r` VS `n` -- READ THIS BEFORE CALLING ANYTHING HERE.  Per `README.md`'s
@@ -49,25 +49,18 @@ THE CONSTRUCTION, in the code's terms (full derivation in `README.md`):
      representative so the adjacency does not depend on which lift of a
      projective class was multiplied.
 
-VERIFIED, not just implemented (ad hoc script, not yet a checked-in
-test; it belongs in `phase0.py`): for
-`(p,r) in {(13,5), (17,13), (5,13), (5,17), (13,17)}`, the resulting graph is
+CHECKS.  For `(p,r) in {(13,5), (17,13), (5,13), (5,17), (13,17)}` the graph is
 exactly `(p+1)`-regular, has exactly `|PSL(2,r)|` or `|PGL(2,r)|` vertices
 matching `group_kind`, and is connected -- and for the three of those small
 enough to eigendecompose densely, every non-trivial adjacency eigenvalue
 satisfies the Ramanujan bound `|lambda| <= 2 sqrt(p)` (worst case measured
-`4.25` against a bound of `4.47` at `p=5,r=13`).  That the generators actually
-produce a connected, Ramanujan graph is not assumed here -- it is measured
-every time this note is regenerated, because a coding slip in steps 1-5 above
-is far more likely to produce *some* regular graph than to produce the right
-one.
+`4.25` against a bound of `4.47` at `p=5,r=13`).  This was measured ad hoc;
+it is not a checked-in test.
 
-NOT YET DONE, ON PURPOSE (this is a scaffold constructor, per README's
-"README.md only for now" -- the rest lands when this family is picked up):
-no `routes()`, no Phase 0 gate against an independent construction, and
-`_group_elements` is brute force rather than built structurally -- fine for
-the small `(p, r)` a first pass will use, a genuine wall for `r` much above a
-few hundred (`O(r^4)` matrices to canonicalize in the `PGL` case).
+LIMITS.  There is no Phase 0 gate against an independent construction.
+`_group_elements` is brute force rather than built structurally -- fine
+for small `(p, r)`, a genuine wall for `r` much above a few hundred (`O(r^4)`
+matrices to canonicalize in the `PGL` case).
 """
 
 import itertools
@@ -315,7 +308,7 @@ def layers(p, r):
 def routes():
     """ The named routes producing a number for this family, with the `(p,r)`
     pairs each is valid on, so every recorded value says which route produced
-    it by construction rather than by inspection (`CONVENTIONS.md` section 3).
+    it by construction rather than by inspection.
 
     Mirrors `graphs/path.routes()`'s `dense_2n` entry: this family has no
     orbit reduction yet (`README.md`, `_group_elements`'s note), so only the

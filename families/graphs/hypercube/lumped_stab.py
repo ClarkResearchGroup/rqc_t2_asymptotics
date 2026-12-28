@@ -16,7 +16,7 @@ on Stab(v)-orbits of labels at every depth and propagates EXACTLY on the orbit c
 
     M[O, O'] = sum_{a' in O'} K(rep_O, a')            (mass-carrying)
 
-(`PATTERN 10`: masses, never representatives).  Because the lumping group is
+(Masses, never representatives.)  Because the lumping group is
 Stab(b) itself, every Stab(b)-fixed eigenmode of K is a mode of the lumped chain and
 is therefore LABEL-COMPLETE at b (unlike the Aut-lumped chain of lumped_aut.py,
 which sees only the Aut-invariant modes).
@@ -45,7 +45,7 @@ CASES (`--case`).
     same_even   sector (2,0), even-parity labels, query b = 0 (fixed by all of Aut;
                 used only as a gate against the Aut-lumped chain, n <= 16).
 
-THE ABSORBING ALL-ONES LABEL (CONVENTIONS section 11).  In the mixed sector the
+THE ABSORBING ALL-ONES LABEL.  In the mixed sector the
 all-ones label is a SECOND stationary measure (identity Pauli), unreachable from any
 other label (asserted at build time: no target of a live row is outside the listed
 live orbits).  It is a singleton orbit with Haar row delta; for a query row b !=
@@ -960,7 +960,7 @@ def cluster_amplitudes(V, lam, Pi, b, idx, chunk=1 << 22):
         A_rel_i  = max_O |d_i(O)|/Pi_O
         s_rel_i  = d_i(O*)/Pi_O*, O* = argmax_O |d_top(O)|/Pi_O  (top-mode argmax)
         c_diag_i = V_bi^2/Pi_b                      (all positive)
-    kappa_C = sum|s_i| / |sum s_i| per readout (PATTERN 17).  The cluster is basis-
+    kappa_C = sum|s_i| / |sum s_i| per readout.  The cluster is basis-
     dependent inside an exact multiplet; here the modes are the computed eigenvectors
     and `idx[0]` is the top one. """
     N = V.shape[0]
@@ -1106,7 +1106,7 @@ def label_visibility(ev, V, b, Pi, pair=True, resid=None, converged=True,
     vector: modes are grouped into clusters the solver cannot separate and judged by the
     cluster weight against the cluster's own noise floor (residual / gap)^2.
 
-    D1_PATTERN15 = ln(lam1/lam_next)/ln(1/lam1) for the top eigenvalue alone, lam_next =
+    D1_PATTERN15 (a JSON field) = ln(lam1/lam_next)/ln(1/lam1) for the top eigenvalue alone, lam_next =
     the first VISIBLE cluster below it.  It is a number only if (a) the solver CONVERGED
     (otherwise every D/lam_next field is None: never a D from a partial set), (b) the top
     cluster is certified visible and is one eigenvalue (pure ties within LINK_ABS), and
@@ -1137,7 +1137,7 @@ def label_visibility(ev, V, b, Pi, pair=True, resid=None, converged=True,
                     for i, i2 in zip(top['members'][:-1], top['members'][1:]))
     if not converged:
         msg = (f'NULL: the eigensolver did not fully converge ({solver_status}); no D or '
-               f'lam_next is computed from a partial set (F-hc-23)')
+               f'lam_next is computed from a partial set')
         out.update(lam_next_visible=None, D1_PATTERN15=None, D1_bracket=None, D_status=msg)
         if pair:
             out.update(lam_next_visible_below_top_pair=None, D_top_pair_as_cluster=None,
@@ -1301,7 +1301,7 @@ def run_spec(n, case, workdir=WORKDIR, json_path=None, threads=4, k=12, ncv=None
         rec = dict(rows=N, method=meth, status=status, k=0, spectrum_complete=False,
                    n_matvec=n_matvec, tol=tol, top=[], residual=[], lam1=None,
                    D1_PATTERN15=None, lam_next_visible=None, D_top_pair_as_cluster=None,
-                   D_status='NULL: no Ritz pair converged; no D or lam_next (F-hc-23)',
+                   D_status='NULL: no Ritz pair converged; no D or lam_next',
                    threads=thr, wall_s=time.time() - t0, peak_rss_MB=peak_rss_mb(),
                    wall_split_s=dict(load=t_load, eigensolve=t_eig))
         merge_write(json_path, n, case, ['spec'], rec)
@@ -1405,7 +1405,7 @@ def propagate(ch, stop_l1=STOP_L1, stop_rel=STOP_REL, tmax=TMAX, ckpt=None,
 
 
 _LATE_RATIO_NOTE = {
-    'mixed': ('DIAGNOSTIC, NOT A RATE ESTIMATE for the L1 readout on mixed rows (F-hc-49): the mixed '
+    'mixed': ('DIAGNOSTIC, NOT A RATE ESTIMATE for the L1 readout on mixed rows: the mixed '
               'L1 tail is lam1^T (a + b T) (tunnelling between the even/odd members of the top pair), '
               'so its local ratio sits about 1/(T - T0) above lam1 until T >> 1/split (split 7.6e-8 '
               'at n = 32, so 1/split ~ 1e7); at n = 32 L1_last50 = 0.96770 against lam1 = 0.96692 '
@@ -1824,7 +1824,7 @@ def shared_orbits_chain_gate(n, case, ch):
 
 
 def run_gates(n, case, workdir=WORKDIR, json_path=None, threads=4, chain=None):
-    """ Reduced-route-vs-generic overlap (CONVENTIONS section 11) at n = 8, 16:
+    """ Reduced-route-vs-generic overlap at n = 8, 16:
     live dense 2^n propagation; the recorded exact-dense JSON (mixed); the generic
     shared.orbits lumped route; exact Fractions (T <= 4, n = 8 only; 16 is too slow in
     Fractions); the recorded spectrum (mixed). Written by this function, never by hand. """
@@ -1904,7 +1904,7 @@ def run_gates(n, case, workdir=WORKDIR, json_path=None, threads=4, chain=None):
             top_compared=kk2, max_abs_diff=dl, tolerance=1e-11, passed=bool(p))
     out['status'] = ('[V] verified numerically: reduced (Stab-lumped) route vs the generic '
                      'dense 2^n route and the generic lumped route on a non-empty overlap '
-                     f'(n = {n}; CONVENTIONS section 11)' if ok else
+                     f'(n = {n})' if ok else
                      '[FAILED] see the per-comparison `passed` flags')
     out['passed'] = bool(ok)
     out['wall_s'] = time.time() - t0

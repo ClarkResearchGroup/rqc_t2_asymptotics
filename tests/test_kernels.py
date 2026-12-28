@@ -2,14 +2,14 @@
 Tier-1 tests for `shared.kernels`: the label kernel, its sectors, its Haar
 reference rows and its assert-oracles.
 
-Per `CONVENTIONS.md` Section 6 this is the bottom of the three-tier gate --
+This is the bottom of the three-tier gate --
 nothing else is trusted that is not gated against an exact route.  The
 cross-check that earns its keep here is `edge_kernel` (closed form, any q)
 against `edge_kernel_from_moments` (derived from the Haar 4-copy Weingarten
 tensor, capped at q=3).  Two INDEPENDENT routes agreeing is a real check;
 duplicating one route would not be.
 
-Several tests below pin CONVENTIONS rather than values -- the row/column
+Several tests below pin conventions rather than values -- the row/column
 stochastic direction, the absorbing label, the two same-sign stationary
 measures.  Those are easy to get wrong, and a
 convention that is only in a docstring is one refactor from being lost.
@@ -151,7 +151,7 @@ def test_stationary_is_normalised_and_invariant(q, tol):
     So the mixed sector is pinned against the normaliser its own docstring
     states, `q^(2n) - 1`, which is an INDEPENDENT statement of the same fact.
     Demonstrated firing: drop the `row[N-1] = 0` line (i.e. let the identity
-    Pauli into the measure, `PATTERN.md` 0.6 item 5, a recorded
+    Pauli into the measure, a recorded
     failure) and the sum-to-one clause still reports exactly `0.0` while this
     one reports `6.25e-2` at q=2, n=2.
 

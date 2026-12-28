@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-`PATTERN.md` section 2.4 / section A G1+G3 for `graphs/star`: the spectrum at
+The spectrum of `graphs/star` at
 the top, per sector, **within the ergodic class**.
 
 WHAT THIS ANSWERS.  `graphs/path` and `graphs/cycle` both report `g_out(1)`
 decaying like `n^-3` with no cluster boundary at any rank -- the "polynomially
-tight continuum", `PATTERN.md` section 0.3 third case -- and the offered
+tight continuum" -- and the offered
 mechanism is **1D level spacing**.  A star is not 1D: it has diameter 2 and one
 hub.  So this family is the cheapest available test of whether the continuum is
 a fact about *connectivity* at all.
 
 ROUTE.  Matrix-free.  The dense layer has exactly `|E| + 1 = n` nonzeros per
 column, so `A @ v` costs `O(n 2^n)` and the `4^n`
-matrix is never formed.  `PATTERN.md` section 2.5 says to pick the gauge by
+matrix is never formed.  The gauge is picked by
 conditioning: below the family's measured ceiling, symmetrise and use `eigsh`.
 The symmetrised apply here is
 
@@ -24,7 +24,7 @@ which uses ONLY the row-carrying applier -- the identity
 assumed.  Note it never forms `sqrt(pi_i/pi_j) K_ij`; the only `pi` ratios that
 appear are between a vector entry and itself.
 
-THE RESTRICTIONS ARE DIFFERENT IN THE TWO SECTORS (`PATTERN.md` section A G1)
+THE RESTRICTIONS ARE DIFFERENT IN THE TWO SECTORS
 and the code asserts which decomposition it is enforcing:
 
   * same-sign -- restrict to each **parity block of the Hamming weight**, take
@@ -36,7 +36,7 @@ and the code asserts which decomposition it is enforcing:
 
 A star has a big automorphism group (`S_{n-1}` on the leaves), so its spectrum
 is highly degenerate and `lambda_2` in a bare sorted list is usually a repeat of
-`lambda_1`.  `PATTERN.md` section 0.6 item 7 is explicit that an index is not a
+`lambda_1`.  An index is not a
 place to put a multiplicity, so everything below reports **(value, multiplicity)
 pairs of DISTINCT eigenvalues** and `g_out(1)` is measured to the next distinct
 value.  Both numbers are reported: the raw-list ratio (which is `1.0` whenever
@@ -109,7 +109,7 @@ def restrict_indices(n, sector, block):
 
 
 def assert_class_structure(n, q, sector, tol=1e-12):
-    """ Assert the decomposition being enforced, per `PATTERN.md` A G1 -- and
+    """ Assert the decomposition being enforced, and
     name it in the message.  Cheap; dense, so small `n` only. """
     M = dense_layer(n, q, sector)
     out = {}
@@ -131,7 +131,7 @@ def assert_class_structure(n, q, sector, tol=1e-12):
     # sector's support measure is ~(q^2-1)^{n-|a|}, so an unnormalised
     # detailed-balance residual grows like 3^n and a fixed 1e-12 starts failing
     # at n=10 for reasons that are pure scale.  (It did, on the first run --
-    # exactly the false alarm PATTERN.md Phase 0 warns about, in a new place.)
+    # a false alarm from an absolute tolerance.)
     pi0 = stationary_full(n, q, sector)
     blocks = ((0, 1) if sector == 'same' else ('complement',))
     out['reversibility_rel_resid'] = {}
@@ -164,7 +164,7 @@ def sym_operator(n, q, sector, idx, pi):
 
 def distinct(vals, rtol=1e-9, atol=1e-12):
     """ Collapse a sorted-descending eigenvalue list into (value, multiplicity)
-    pairs.  `PATTERN.md` section 0.6 item 7: an index is not a place to put a
+    pairs.  An index is not a place to put a
     multiplicity. """
     out = []
     for v in vals:

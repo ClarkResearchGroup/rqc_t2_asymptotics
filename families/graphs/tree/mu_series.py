@@ -3,9 +3,9 @@
 """
 Large-q (small-p) series of the tree rate mu(q) = lim_n (n-1)(1-lambda_1),
 p = q/(q^2+1), beyond the known mu = 1 - p - 2p^2 + O(p^3)
-(`wall_reformulation_notes.md`, "Large-q (small-p) expansion").
+(large-q expansion).
 
-Reuses the subset/wall operator of `mu_closedform.py` / `wall_reformulation_notes.md`:
+Uses the subset/wall operator:
     (A u)(S) = |S| u(S) - p * sum_v deg_S(v) * u(S XOR d(v))
 on S subset of the E = n-1 edges of a complete binary tree, S = empty removed
 (absorbing). mu_1(q) = smallest eigenvalue of A.
@@ -17,13 +17,13 @@ diagonalisation of the full 2^E-1 subset space at q = 8..512, fit
 ROUTE 2 -- symbolic Rayleigh-Schrodinger (Bloch effective-Hamiltonian)
 degenerate perturbation theory in EXACT rational arithmetic, done on the
 n=7 tree after lumping by its automorphism group (order 8) into 21 orbits
-(orbit counts 3,21,903,1631721 for h=1,2,3,4 per the notes) -- this keeps the
+(orbit counts 3,21,903,1631721 for h=1,2,3,4) -- this keeps the
 degenerate model space (both |S|=1 orbits: the root-edge orbit and the
 leaf-edge orbit) at dimension 2 instead of 6, so the standard 2-state
 degenerate Bloch recursion applies with no further internal degeneracy to
 resolve. Orbit-lumping is exact (the generator commutes with Aut(tree), so it
 block-diagonalises and the Perron/ground eigenvalue lives entirely in the
-symmetric block) -- verified below against the notes' n=7 exact values at
+symmetric block) -- verified below against stored n=7 exact values at
 q=2,3,4 before trusting the derived series.
 """
 

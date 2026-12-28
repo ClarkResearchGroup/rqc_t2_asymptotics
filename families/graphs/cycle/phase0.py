@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-`PATTERN.md` Phase 0 and Phase 0b for `graphs/cycle`.
+Independent gate and deliberate corruptions ("Phase 0" and "Phase 0b") for
+`graphs/cycle`.
 
 Phase 0 gates the production route against an INDEPENDENT construction; Phase 0b
 feeds that gate deliberate corruptions and records the margin by which each is
@@ -16,17 +17,17 @@ with production only the conventions the two must agree on to be comparable.  It
 has no Weingarten calculus, no closed-form edge kernel, no closed-form Haar
 reference, and it propagates the full `q^(4n)` two-copy operator rather than a
 label vector, so a depth-2 comparison is a real test of A5/Markovianity rather
-than a restatement of it (`PATTERN.md` section 0.1).  Reusing it rather than
+than a restatement of it.  Reusing it rather than
 writing a third oracle is deliberate: duplicated *physics* is a cross-check,
-duplicated *plumbing* is drift (`CONVENTIONS.md` section 9).
+duplicated *plumbing* is drift.
 
-THE FIRST CORRUPTION IS THE OTHER CELL ON THIS CONNECTIVITY.  `PATTERN.md`
-Phase 0b names "an edge-averaged mixture over the same edges", which is
+THE FIRST CORRUPTION IS THE OTHER CELL ON THIS CONNECTIVITY.  "An edge-averaged
+mixture over the same edges" is
 `perfect_matching`'s wrong rule and is this family's RIGHT rule -- running it
 here would be a no-op and the stage would pass while testing nothing.  The wrong
 rule on the ring is `alternating_disjoint`, i.e. `brickwork/periodic_boundary`,
 the other family of `families/README.md`'s grid on this connectivity.  (The same
-defect occurs for `graphs/path`.)
+holds for `graphs/path`.)
 
 **That corruption needs an even `n` and this is a fact about the ring, not about
 the code.**  A periodic brickwork is a proper 2-colouring of the cycle's edges,
@@ -36,12 +37,8 @@ the odd sizes carry the transposed-applier corruption alone.  This is a genuine
 structural difference from `graphs/path`, where the alternating decomposition
 exists at every `n`.
 
-EXEMPTIONS, written down rather than skipped (`PATTERN.md` rule 17).
-
-  * *Phase 0 is exempt from section 0.6 item 6 (carry the deviation, reproject
-    every step): it compares whole kernels entrywise, so there is no reference
-    row to deviate from and no tail being read.*  This is the exemption
-    section 0.8 rule 5 uses as its worked example.
+Phase 0 compares whole kernels entrywise, so it has no reference row to deviate
+from and no tail being read, and therefore no deviation gauge or reprojection.
 
 THE CAP.  `shared/budget.py` enforces it in process.  The cap is 600 s; this
 file predicts and runs in
@@ -72,7 +69,7 @@ sys.path.insert(0, os.path.join(_ROOT, 'tests'))
 import test_independent_kernel as oracle                           # noqa: E402
 
 
-#: `PATTERN.md` Phase 0: the tolerance is not a constant, it scales like the
+#: The tolerance is not a constant, it scales like the
 #: size of the object.  `row_functional_floor(n) = 2^n * eps_mach`; a small
 #: multiple of it is the same scale Phase 1.1's floor-and-plateau uses, and
 #: quoting one number in two phases is the point.
@@ -123,7 +120,7 @@ def path_layer(n):
     """ A THIRD corruption, and it is the one this family is most exposed to:
     the same rule with the wraparound edge dropped, i.e. `graphs/path`.
 
-    Not in `PATTERN.md`'s list of two.  It is here because the cycle's whole
+    An extra corruption.  It is here because the cycle's whole
     difference from its nearest neighbour is one edge in a mixture of `n`, so
     "somebody built the edge list with `range(n-1)`" is the off-by-one this
     family will actually meet, and it is exactly the shape
@@ -166,7 +163,7 @@ def production_kernel(n, q, sector, depth=1, gatesets=None, transpose=False):
 
     `K[b, a] = K^T(b, a)`; row `b` is the probability vector `R_b`.  The
     delta-start and the readout are spelled out rather than hidden, because
-    which index is which is section 0.6 item 1 and getting it wrong is
+    which index is which matters, and getting it wrong is
     invisible to every diagonal readout.
 
     `transpose=True` is the transposed-applier corruption and lives here rather
@@ -228,7 +225,7 @@ def _oracle_calls():
 
 
 def stage_predict():
-    """ `PATTERN.md` Phase 0 / rule 16: state the size of the object and predict
+    """ State the size of the object and predict
     the wall time BEFORE running. """
     rows = []
     for (n, q, depths) in PLAN:

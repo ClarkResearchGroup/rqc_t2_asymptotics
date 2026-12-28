@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-`PATTERN.md` 2.5b for `graphs/complete`: a semi-empirical form for the DOMINANT
-EIGENVECTOR itself, as a function on labels, before and independently of any
-amplitude.
+A semi-empirical form for the DOMINANT EIGENVECTOR of `graphs/complete` itself,
+as a function on labels, before and independently of any amplitude.
 
 THE FORM.  Same-sign sector, `y = |a|/n`, `s = (q-1)/(q+1)`,
 `ybar = s/(1+s) = (q-1)/(2q)`:
@@ -11,8 +10,7 @@ THE FORM.  Same-sign sector, `y = |a|/n`, `s = (q-1)/(q+1)`,
     u_1(a) = sqrt(n) G(y),      G(y) = c * A(y)/B(y),
     A(y) = (1+s) y - s,         B(y) = (1-s) y + s,     c = 2 sqrt(s)/(1+s),
 
-orthonormal in `L^2(pi)` of the label's own parity block.  Equivalently, in the
-shape `PATTERN.md` 2.5b's worked instance uses,
+orthonormal in `L^2(pi)` of the label's own parity block.  Equivalently,
 
     G(y) = [ (y - ybar) / sqrt(ybar(1-ybar)) ]  x  Psi(y),
     Psi(y) = B(ybar)/B(y) = (q^2-1) / (q (2y + q - 1)),        Psi(ybar) = 1,
@@ -54,8 +52,8 @@ TWO ROUTES FOR THE EXACT EIGENVECTOR, BECAUSE ONE OF THEM HAS A TAIL WALL.
 symmetrised block.  `phi` is accurate in `L^2`, i.e. componentwise to ~`1e-16`
 ABSOLUTE, while `phi(0) = v(0) sqrt(Pi[0])` is ~`sqrt(2 (3/4)^n) sqrt(n)` at
 `q = 2` -- so the all-zeros component is noise beyond `n ~ 300` and the ALL-ONES
-component (`Pi[n] ~ 2 (1/4)^n`) beyond `n ~ 50`.  That is `PATTERN.md` 0.6
-item 4's eigenvector-tail ceiling, and it bites here at exactly the two labels
+component (`Pi[n] ~ 2 (1/4)^n`) beyond `n ~ 50`.  That is the
+eigenvector-tail ceiling, and it bites here at exactly the two labels
 this step is about.  So the exact data below comes from `shoot()`: the
 three-term recurrence integrated from EACH end toward the peak of `pi` (the
 direction in which the spurious solution decays) and matched in the middle,
@@ -328,7 +326,7 @@ def stage_eigenvalue(ns, qs=(2, 3, 4, 5), verbose=True):
 
 
 def stage_pointwise(ns, qs=(2, 3, 4, 5), verbose=True):
-    """ POINTWISE, never `L^2` (`PATTERN.md` 0.3): the relative residual of the
+    """ POINTWISE, never `L^2`: the relative residual of the
     form against the exact eigenvector at the two extremal labels and over the
     whole profile, and whether it falls like `1/n`.
 
@@ -363,7 +361,7 @@ def stage_equation(ns, qs=(2, 3, 4, 5), verbose=True):
     """ The eigenvalue equation COMPONENTWISE, for the form, against the exact
     `lambda_1` -- and the same for the untilted ablation.
 
-    `PATTERN.md` 2.5b: tabulate `n x deviation`, not the deviation.  A deviation
+    Tabulate `n x deviation`, not the deviation.  A deviation
     that falls like `1/n` (so `n x` is flat) passes; one that stalls points at a
     fast coordinate; one that grows condemns the profile.  There is no fast
     coordinate in this family, and the form's `n x` is flat. """
@@ -427,7 +425,7 @@ def stage_ablation_l2(ns, qs=(2, 3), verbose=True):
     """ The `L^2`-versus-pointwise instance, in this family.  The untilted
     Krawtchouk mode is `L^2`-accurate to `O(1/n)` and WRONG BY THE FACTOR
     `((q+1)/q)^2` at the amplitude label -- `2.25x` at `q = 2`.  This is
-    `PATTERN.md` 0.3's warning with a number attached. """
+    an `L2`-accuracy warning with a number attached. """
     out = []
     for q in qs:
         for n in ns:
@@ -449,8 +447,8 @@ def stage_ablation_l2(ns, qs=(2, 3), verbose=True):
 def stage_modes(ns, qs=(2, 3), verbose=True):
     """ The subleading modes come free, as in `graphs/star`: `u_j` is the
     probabilists' Hermite polynomial in the SAME profile,
-    `u_j -> He_j(sqrt(n) G)/sqrt(j!)`.  `G` is `PATTERN.md` 0.5's Koenigs
-    linearizer for this chain. """
+    `u_j -> He_j(sqrt(n) G)/sqrt(j!)`.  `G` is the Koenigs
+    linearizer of this chain. """
     def He(j, x):
         return {1: x, 2: x*x - 1.0, 3: x**3 - 3.0*x}[j]
 
@@ -483,7 +481,7 @@ def stage_exponent(ns, qs=(2, 3, 4, 5), verbose=True):
 
     with `y1 = 1` (all-ones) and `y2 = 1/2`.  This is the tooth that would catch
     an exponent which reads the same at `q = 2` and differs elsewhere -- the
-    mistake `PATTERN.md` 2.5b records `graphs/star` having had to spend a second
+    mistake of an exponent checked on `graphs/star` at one `q` only, which needed a second
     `q` on.  `n` must be divisible by `4` so that `h = n/2` is in the even
     block. """
     out = []
@@ -512,7 +510,7 @@ def stage_curve_gate(ns, qs=(2, 3), verbose=True):
     `graphs/star` calls a silent factor): the form's amplitude against the
     amplitude read off the EXACT DEPTH-PROPAGATED CURVE, which is a different
     route with no eigensolve in it.  Reported in relative terms and in layers,
-    the currency `PATTERN.md` 2.3 asks for. """
+    the depth currency. """
     from families.graphs.complete import phase1
     out = []
     for q in qs:

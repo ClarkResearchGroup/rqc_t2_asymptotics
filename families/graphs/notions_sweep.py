@@ -3,7 +3,7 @@
 """
 ADDITIVE AND MEASURABLE, WEAK AND STRONG, for the `edge_averaged` graph families.
 
-Fills four of the columns left `--` in `notes/superseded/all_families.tex` for
+Computes these notions for
 `graphs/complete`, `graphs/cycle` and `graphs/path`.  `relative_strong` is
 DELIBERATELY NOT COMPUTED HERE -- it is computed separately, it is in
 a different complexity class (`T = Theta(n)` against `Theta(ln n)`), and it is
@@ -13,7 +13,7 @@ raises rather than returning a number.
 WHY ONE FILE AND NOT THREE.  The only family-specific input below is
 `ensemble.layers(n)`.  Everything else -- the sector loop, the row convention,
 the readouts -- is identical across the four `edge_averaged` graph families, and
-`CONVENTIONS.md` Section 1 forbids duplicating family-independent code into
+family-independent code is not duplicated into
 `families/`.  It sits at `families/graphs/` because that is the scope it
 actually covers.  `graphs/star` is INCLUDED in the family table below but is
 NOT run by default: its own `notions_all.py` already computes these notions by
@@ -45,8 +45,7 @@ THE THREE THINGS THAT ARE NOT BOOKKEEPING:
    0.185 s at `n = 10`).  Recomputing a column we already have in closed form,
    at five times the price, to less precision, is not a check.
 
-3. **Depth-to-reach is read off the local rate, never off a fit.**  Per the
-   standing rule (no curve fitting): the adjacent-
+3. **Depth-to-reach is read off the local rate, never off a fit.**  The adjacent-
    amplitude is `A = eps(T)/lam^T` read in the plateau, and depth-to-reach
    follows in closed form.  The plateau has an UPPER end as well as a lower one
    -- the local rate turns back up at the float64 floor -- so the plateau

@@ -309,8 +309,7 @@ $A/n\to 1-q^{-2}$ from the eigenvector above, and solve for $T$.
 Because $\langle u_1,1\rangle_\pi=0$, the dominant mode gives
 $\eps_a(T)=\lambda_1^T\max_b|u_1(b)|\,\mathbb E_\pi|u_1|$. Substituting the
 closed-form eigenvector and the Gaussian limit
-$\mathbb E_\pi|u_1|\to\sqrt{2/\pi}$ gives \eqref{eq:addweakdepth}. No
-$\operatorname{erf}$ closure is used.
+$\mathbb E_\pi|u_1|\to\sqrt{2/\pi}$ gives \eqref{eq:addweakdepth}.
 
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
 
@@ -362,7 +361,7 @@ second route (ARPACK, other gauge) & $q=2$; $n=8192$ & $1.6\times10^{-12}$ \\
 \end{center}
 
 \noindent Two points are open. \emph{(i)} The $O(1)$ amplitude term: the fitted
-$(3/4)(n+2)$ holds at $q=2$ only and fails at $q=3$. \emph{(ii)} The two
+$(3/4)(n+2)$, for the amplitude at the all-zeros label, holds at $q=2$ only and fails at $q=3$. \emph{(ii)} The two
 extremal labels are degenerate at leading order; their ratio is measured as
 $1-2.68/n$ at $q=2$. The next eigenvalue term,
 $n(1-\lambda_1)=6/5-(4/5)/n+c/n^2$, has $c\to-2.935$, fitted over
@@ -381,7 +380,7 @@ eigenvector, reproduces the measured plateau to
 $1.000000$ at $q=2,3$, $n=16..128$, against two independent routes.
 Substituting the closed-form eigenvector and $\mathbb
 E_\pi|u_1|\to\sqrt{2/\pi}$ gives \eqref{eq:addweakdepth}. For comparison, an
-$\operatorname{erf}$ closure would cost $+0.57$ layers, flat in $n$, at $q=2$;
+$\operatorname{erf}$ closure (resumming the amplitude inside an error function) would cost $+0.57$ layers, flat in $n$, at $q=2$;
 at $q=3$ its error alternates in sign.
 
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
@@ -425,7 +424,7 @@ mixed sector.
 
 \subsection{Relative Error (Strong)}
 
-The mixed sector attains the global pair max by $10.7\to59.2$ nats over
+The global pair max is in the mixed sector, by $10.7\to59.2$ nats over
 $n=12..48$; the argmax is the weight-one Pauli shell (tie unit: $n$
 labels). $A_{\rm mix}$ carries no fitted constant, verified $q=2,3,4,5$,
 $n=12..256$. The depth law \eqref{eq:relstrongdepth} reproduces the exact

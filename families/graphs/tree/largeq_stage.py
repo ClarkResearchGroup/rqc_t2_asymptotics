@@ -4,14 +4,14 @@ largeq_stage.py -- fit-free test of the stage formula at large q (largeq_tight.m
 "fit-free stage test").  No amplitude data enter the prediction; the exact
 ln A1(root) from results/largeq/exact.jsonl is used only for comparison.
 
-Construction (stage_model.py, unchanged): stage rates = consecutive gaps of the
+Construction (the stage model): stage rates = consecutive gaps of the
 fully Aut-symmetric sector of the exact spectrum; A1(root) = E[exp(mu * max(tau,
 tau'))], tau = X_top + max(tau_below, tau_below'), X_k ~ Exp(nu_k).
 
 RULE, fixed before any comparison was run:
   mu = smallest nonzero symmetric-sector gap (the root pair's slow member);
   stage rates, leaf level first = the h-1 smallest symmetric-sector gaps strictly
-  above mu, ascending -- exactly stage_model.py's symmetric_band + ln_A_root.
+  above mu, ascending -- the stage model's symmetric band and root ln A.
   Justification (large-q mechanism, largeq_tight.md sec. 2): the stages are the
   non-slow rate-1 single-wall states, one per sub-root level; they sit at
   1 - O(p^2), below the root pair's fast partner (1 + p), so the partner is
@@ -24,7 +24,7 @@ test, since that constant cancels.
 
 E[exp(s tau)] is evaluated in closed form (survival functions as exponential
 sums, mpmath 50 digits), not on a time grid: at q >= 32 the integrand decays
-like exp(-p t) and stage_model.py's t <= 250 grid would truncate it.
+like exp(-p t) and a time grid to t <= 250 would truncate it.
 """
 import sys
 import json

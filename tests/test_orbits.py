@@ -262,8 +262,7 @@ def test_memory_dtype_sanity_n20():
 # ======================================================= lumped-chain helpers
 def _dense_row(n, q, sector, gatesets, b, depths):
     """ Dense K^t(b, .) for every requested t, via `shared.kernels.apply_layer`
-    (the ground truth the lumped route is checked against, `PATTERN.md` item
-    10's "no notion goes onto a reduced route until it has reproduced the
+    (the ground truth the lumped route is checked against, the rule "no notion goes onto a reduced route until it has reproduced the
     full-space route"). """
     N = 1 << n
     S = np.zeros((2,) * n + (1,))
@@ -483,9 +482,9 @@ def test_lumped_reproduces_cycle_reference_curve():
 
 # ============================================ validation 4: corruption tooth
 def test_corruption_drop_orbit_size_from_pi_mass():
-    """ `CONVENTIONS.md` section 11: drop the `|o|` factor from `pi_mass`
+    """ Corruption: drop the `|o|` factor from `pi_mass`
     (i.e. carry the per-representative reference value instead of the class
-    mass -- exactly the mistake `PATTERN.md` item 10 warns is "wrong
+    mass -- exactly the mistake that is "wrong
     plausibly") and confirm the comparison in validation 1 fails by a large,
     persistent factor -- a real test that PASSES BECAUSE the corrupted route
     FAILS. """

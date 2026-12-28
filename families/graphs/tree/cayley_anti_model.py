@@ -8,7 +8,7 @@ Models [APPROXIMATE, conditional on W_B = c*n and n-independent gaps]:
   binary:  anti(T) = w_R lam_R^T + c_B n lam_B^T,  lam_R = 1-mu/(n-1), lam_B = 1-nu2/(n-1)
 Calibration (exact mode sums, not fitted to the curves):
   Cayley c_C, nu_C : n=22 symmetric-sector eigenmodes (cayley_anti_modes.py), band = gap<~0.7 (q=2)
-  binary w_R, c_B  : weak_anatomy/weak_model at the largest n (31 q=2, 23 q=3).
+  binary w_R, c_B  : weak-anatomy/weak-model data at the largest n (31 q=2, 23 q=3).
 """
 import os, sys, json, glob
 import numpy as np

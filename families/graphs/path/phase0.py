@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-`PATTERN.md` Phase 0 and Phase 0b for `graphs/path`.
+Independent gate and deliberate corruptions ("Phase 0" and "Phase 0b") for
+`graphs/path`.
 
 Phase 0 gates the production route against an INDEPENDENT construction; Phase 0b
 feeds that gate two deliberate corruptions and records the margin by which each
@@ -16,49 +17,26 @@ with production only the conventions the two must agree on to be comparable.
 It has no Weingarten calculus, no closed-form edge kernel, no closed-form Haar
 reference, and it propagates the full `q^(4n)` two-copy operator rather than a
 label vector, so a depth-2 comparison is a real test of A5/Markovianity rather
-than a restatement of it (`PATTERN.md` section 0.1).  Reusing it rather than
+than a restatement of it.  Reusing it rather than
 writing a second oracle is deliberate: duplicated *physics* is a cross-check,
-duplicated *plumbing* is drift (`CONVENTIONS.md` section 9).
+duplicated *plumbing* is drift.
 
-THE FIRST CORRUPTION IS DIFFERENT FOR THIS FAMILY THAN FOR `perfect_matching`,
-AND THAT IS THE POINT.  `PATTERN.md` Phase 0b says to feed the gate "the wrong
-layer rule -- an edge-averaged mixture over the same edges".  For
-`perfect_matching` edge-averaging IS the wrong rule.  For `graphs/path` it is
-the RIGHT rule, so that corruption would be a no-op and the stage would pass
-while testing nothing.  The wrong rule on this connectivity is
-`alternating_disjoint` -- `brickwork/open_boundary`, the other family of
-`families/README.md`'s grid on the same graph.  So this stage measures exactly
-the same-graph-therefore-same-family error the taxonomy exists to prevent, in
-the direction that is live for this family.
+THE FIRST CORRUPTION IS DIFFERENT FOR THIS FAMILY THAN FOR `perfect_matching`.
+For `perfect_matching`, replacing the layer rule by an edge-averaged mixture
+over the same edges is a wrong rule.  For `graphs/path` it is the RIGHT rule, so
+that corruption would be a no-op and the stage would pass while testing nothing.
+The wrong rule on this connectivity is `alternating_disjoint` --
+`brickwork/open_boundary`, the other family of `families/README.md`'s grid on
+the same graph.  So this stage measures the same-graph-therefore-same-family
+error in the direction that is live for this family.
 
-*Recorded as a defect report, not worked around:* Phase 0b names one specific
-corruption ("an edge-averaged mixture over the same edges") rather than the
-general shape ("the layer rule from a different family on the same connectivity"),
-and the specific one is inert on several families.
+Phase 0 compares whole kernels entrywise, so it has no reference row to deviate
+from and no tail being read, and therefore no deviation gauge or reprojection.
 
-EXEMPTIONS, written down rather than skipped (`PATTERN.md` rule 17).
-
-  * *Phase 0 is exempt from section 0.6 item 6 (carry the deviation, reproject
-    every step): it compares whole kernels entrywise, so there is no reference
-    row to deviate from and no tail being read.*  This is the exemption
-    section 0.8 rule 5 uses as its worked example.
-  * No exemption is needed for the 120 s cap any more.  This file was written
-    against `families/perfect_matching/cap.py` with a written exemption, because
-    the only working in-process cap lived in another family's folder;
-    `shared/budget.py` landed mid-run and the exemption is deleted rather than
-    left as residue.
-
-THE CAP FIRED HERE, IN PRODUCTION, ON THE FIRST FULL RUN -- recorded rather than
-quietly fixed, because `PATTERN.md` rule 15 says a guard never seen to fire has
-not been shown to be a guard, and this one has now been seen.  `stage_predict`
-covered the Phase 0 gate plan and **not** `stage_teeth`, which ran the oracle at
-`n = 6`: `q^(4n) = 134 MB` per label against `0.5 MB` at `n = 4`, times 64
-labels, times three depths, times two sectors.  So the prediction was not wrong
-about what it modelled -- it did not model the stage that blew the cap, which is
-the more common shape and the one arithmetic alone does not catch.  Fixed two
-ways: the prediction now covers every stage, and Phase 0b's oracle comparison
-runs at `n = 4` where the oracle is affordable, with `n = 6, 8` kept as a
-corruption-margin scaling record against the already-gated production route.
+COST.  The oracle needs `q^(4n)` per label (`134 MB` at `n = 6` against `0.5 MB`
+at `n = 4`), so Phase 0b's oracle comparison runs at `n = 4`, with `n = 6, 8`
+kept as a corruption-margin scaling record against the already-gated production
+route.  `stage_predict` covers every stage.
 """
 
 import json
@@ -83,7 +61,7 @@ sys.path.insert(0, os.path.join(_ROOT, 'tests'))
 import test_independent_kernel as oracle                           # noqa: E402
 
 
-#: `PATTERN.md` Phase 0: the tolerance is not a constant, it scales like the
+#: The tolerance is not a constant, it scales like the
 #: size of the object.  `row_functional_floor(n) = 2^n * eps_mach`; a small
 #: multiple of it is the same scale Phase 1.1's floor-and-plateau uses, and
 #: quoting one number in two phases is the point.
@@ -167,7 +145,7 @@ def production_kernel(n, q, sector, depth=1, gatesets=None, transpose=False):
 
     `K[b, a] = K^T(b, a)`; row `b` is the probability vector `R_b`.  The
     delta-start and the readout are spelled out rather than hidden, because
-    which index is which is section 0.6 item 1 and getting it wrong is
+    which index is which matters, and getting it wrong is
     invisible to every diagonal readout.
 
     `transpose=True` is CORRUPTION 2 and is here rather than in the caller so
@@ -203,9 +181,8 @@ def oracle_kernel(n, q, sector, depth=1, gatesets=None):
 
 # ------------------------------------------------------------------- stages
 def stage_predict():
-    """ `PATTERN.md` Phase 0 / rule 16: state the size of the object and
-    predict the wall time BEFORE running.  Done by hand; `shared/budget.py`
-    does not exist yet and rule 14 says not to wait for it. """
+    """ State the size of the object and predict the wall time BEFORE running.
+    Done by hand, without `shared/budget.py`. """
     rows = []
     for (n, q, depths) in PLAN:
         # the oracle holds one q^(4n) float64 operator per label, and does
@@ -227,8 +204,7 @@ def stage_predict():
     # expensive stage.  `oracle_calls` below is the fix and it is derived from
     # the stages rather than restated, so adding a stage that skips it is
     # visible.  Sectors are run in the same process because the whole plan is
-    # now milliseconds; that is a statement about size, not a repudiation of
-    # PATTERN's split-by-sector rule, which applies when a sector is minutes.
+    # now milliseconds; splitting by sector matters when a sector takes minutes.
     for n, q, depths in _oracle_calls():
         rows.append(dict(n=n, q=q, depths=list(depths), stage='beyond PLAN',
                          oracle_state_mb=round(q**(4*n)*8/1e6, 3),
@@ -295,10 +271,9 @@ def stage_oracles(verbose=True):
             # because it shows the check is measuring convergence at the edge
             # rather than being satisfied at any `T`.
             #
-            # An earlier version asserted `half <= 4*far` here, on the reasoning
+            # Do not assert `half <= 4*far` here on the reasoning
             # that a chain which had merely not finished mixing could pass by
-            # being run longer.  That reasoning is wrong and the assert failed
-            # immediately: a WRONG reference gives an `O(1)` residual at every
+            # being run longer.  That reasoning is wrong: a WRONG reference gives an `O(1)` residual at every
             # depth (measured in `stage_teeth`: 1.6e-1 / 4.4e-1), so running
             # longer cannot make one look right, and there is nothing for that
             # assert to catch. Kept as a comment because the wrong version is

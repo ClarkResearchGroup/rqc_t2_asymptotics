@@ -17,8 +17,8 @@ depth-`T` kernel is the `T`-th power of the one-layer kernel.
 THE RULE IS `edge_averaged`, same convention as `complete`/`star`/`path`/
 `cycle`/`hypercube`/`lps`: the outer list `layers()` returns is a MIXTURE
 (averaged uniformly), the inner list is a PRODUCT of simultaneous disjoint
-gates, and every inner list here has exactly one edge.  ONE LAYER IS ONE GATE
-(`PATTERN.md` section 0.7): `s` and `T` coincide, no gates-per-layer factor to
+gates, and every inner list here has exactly one edge.  ONE LAYER IS ONE GATE:
+`s` and `T` coincide, no gates-per-layer factor to
 reconcile.
 
 WHAT MAKES THIS FAMILY DIFFERENT FROM EVERY OTHER `graphs/*` CELL: it is
@@ -29,9 +29,8 @@ first `graphs/*` family whose degree is a constant independent of size.
 `n` VS `m` -- READ THIS BEFORE CALLING ANYTHING HERE WITH AN INTEGER.  Per
 `README.md`'s project-wide resolution, `n` is reserved for the qubit count,
 and every function below takes `n`, MATCHING `graphs/hypercube`'s convention
-(`layers(n)` there, internally resolving `m = m_of(n)`) rather than the
-inherited scaffold's `layers(m)` -- taking `m` directly broke the two pieces
-of shared tooling that call every family's `layers` positionally with `n`
+(`layers(n)` there, internally resolving `m = m_of(n)`), because shared tooling
+calls every family's `layers` positionally with `n`
 (`shared.registry`'s interface contract and
 `families/graphs/lps/rank_r_sweep_local.py`'s `instances()`, which tries
 `mod.layers(n_target)` before falling back to `routes()`).  `m = n // 2` is
@@ -162,7 +161,7 @@ def automorphism_generators(n):
 def routes():
     """ The named routes producing a number for this family, with the `n`
     range each is valid on, so every recorded value says which route produced
-    it by construction rather than by inspection (`CONVENTIONS.md` section 3).
+    it by construction rather than by inspection.
 
     Mirrors `graphs/path.routes()`'s `dense_2n` entry. """
     return {

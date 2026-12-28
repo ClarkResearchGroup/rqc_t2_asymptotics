@@ -25,7 +25,7 @@ is what `edge_averaged` means.  `[[e] for e in edges]` and `[edges]` are
 different operators and only the first is this family -- and on `K_n` the second
 is not even well formed, since the edges are not disjoint.
 
-ONE LAYER IS ONE GATE HERE (`PATTERN.md` section 0.7).  A perfect-matching layer
+ONE LAYER IS ONE GATE HERE.  A perfect-matching layer
 is `n/2` gates; a `graphs/*` layer is one.  So the paper's circuit-size variable
 `s` and the layer count `T` coincide for this family and there is no factor of
 order `n` to reconcile.  Any comparison against `perfect_matching` at equal `T`
@@ -46,8 +46,8 @@ below exists to be obviously correct and to gate the reduced one; it is not the
 production route and its `n` range is not this family's reach.
 
 Aliases: this family is also called `complete` (`families/README.md`), but
-`figure_common.FIGURE_MAX_N['complete'] = 20` is **not** a reach -- it is where
-an old cluster run stopped.  See `working_notes.md`.
+`figure_common.FIGURE_MAX_N['complete'] = 20` is **not** a reach -- it is only
+where a figure run stopped.
 """
 
 import itertools
@@ -92,7 +92,7 @@ def layers(n):
 def routes():
     """ The named routes producing a number for this family, with the `n` range
     each is valid on, so every recorded value says which route produced it by
-    construction rather than by inspection (`CONVENTIONS.md` section 3). """
+    construction rather than by inspection """
     return {
         'dense_2n': {
             'what': 'full 2^n label kernel, layer applied as a mixture over '
@@ -111,7 +111,7 @@ def routes():
                     'dense_2n',
             'valid_n': (2, 4),
             'exact': True,
-            'note': 'the Phase 0 gate, per PATTERN.md section 0.1. Cost is '
+            'note': 'the Phase 0 gate. Cost is '
                     'q^(4n) per label: 0.5 MB at n=4, 134 MB at n=6, times '
                     '2^n labels times C(n,2) edges per depth.',
         },
@@ -170,7 +170,7 @@ def routes():
                     'neither of the other two. Reading v = phi/sqrt(Pi) off an '
                     'eigh instead -- what amplitude.dominant_mode does -- asks '
                     'for an eigenvector entry O(n) nats below the vector own '
-                    'norm, which is the correctness audit class 2: at q=2 the '
+                    'norm, which is below the attainable precision: at q=2 the '
                     'refusal bound at the all-zeros component is 3.2e-09 at '
                     'n=128, 2.2e-01 at n=256 and inf at n=384, and the true '
                     'error there is 2.5e-11 / 1.8e-11 / 1.0. So the eigh route '
@@ -203,9 +203,7 @@ def routes():
                     '(ii) The two EIGENVECTORS of the cluster are basis-'
                     'dependent from n ~ 56 / 40 / 32 / 32 at q = 2,3,4,5, '
                     'where the pair splitting hits the float64 floor '
-                    '(mixed_eigenvector.stage_basis_wall; an earlier version '
-                    'of this line said 32 / . / 16 / 16 and was wrong by '
-                    'eight decades). This route therefore returns the '
+                    '(mixed_eigenvector.stage_basis_wall). This route therefore returns the '
                     'PROJECTOR and the two canonical members and never '
                     'u_1, u_2. Gated against the dense 2^n kernel at '
                     'n = 6, 8 (q = 2, 3) for the claim that both members are '

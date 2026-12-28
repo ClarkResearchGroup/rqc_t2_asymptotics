@@ -25,7 +25,7 @@ Routes (everything exact except the A1 handling above):
         exact adjoint, all nine notions via shared.notions.notions_at_depth.
   'fixed-word single rows'  n >= 13: one 2^n row vector per start label, gates
         applied in sequence (row_exact machinery, deviation form, no helix map).
-        Forward prefix only; the reversed prefix is NOT included (see report).
+        Forward prefix only; the reversed prefix is NOT included.
         rows: 'same' label 0 (weak notions); 'mixed' hub=1 with exactly one
         leaf = 0 (n-1 rows) and hub=0 with all leaves 1 (hub-only row).
 

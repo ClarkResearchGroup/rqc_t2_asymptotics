@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-`PATTERN.md` Phase 1.3 for `perfect_matching`, weak relative error: gate the
+For `perfect_matching`, weak relative error: gate the
 lumped routes, then use them.
 
     python -m families.perfect_matching.phase13 gate     # first, always
@@ -18,8 +18,8 @@ risk is in getting the bookkeeping right, which is what `gate` and `teeth` are
 for -- see `lumped.py`'s docstring for the trap and the four guards.
 
 ORDER, and it is not arbitrary.  `gate` runs before any number is kept:
-`PATTERN.md` section 1.3 says the reduced route is done when it agrees with 1.1
-on a NON-EMPTY overlap, and section 0.8 rule 4 says a gate never seen to fail
+The reduced route is done when it agrees with the full route
+on a NON-EMPTY overlap, and a gate never seen to fail
 has not been shown to be a gate.  `teeth` is that second half, and it is **not
 optional** -- no upper-bound assertion can catch a dropped multiplicity, so
 these guards are the only thing between this route and a plausible wrong number.
@@ -41,7 +41,7 @@ bridge `TVD <= 0.5 sqrt(chi^2)` is Cauchy--Schwarz between two quantities formed
 from the **same `(P, Pi)` pair**, so it holds for every normalised `Pi > 0` and
 never uses the fact that `Pi` is the *correct* reference.  Measured on `C3` at
 `n=8`, `T` in {2,4,8}, every `h`: the bridge passes **27 of 27**, worst ratio
-0.72.  That is the same mechanism `PATTERN.md` section C gives for a wrong
+0.72.  That is the same mechanism as for a wrong
 reference row, so the two collapse into one reason.
 
 WHAT THE DIRECTION ACTUALLY IS, since it was asked and is now measured.  On the
@@ -83,9 +83,9 @@ GENERATED_BY = 'families/perfect_matching/phase13.py'
 LEVELS = (1e-1, 1e-2, 1e-3)
 SECTOR = 'same'
 
-#: The overlap window with Phase 1.1's full `2^n` route.  Asserted non-empty
-#: below; `PATTERN.md` section 1.3, "agreement on an empty overlap is not
-#: agreement".  `n = 10` is in 1.1's reach but its full-route deviation run is
+#: The overlap window with the full `2^n` route.  Asserted non-empty
+#: below; "Agreement on an empty overlap is not
+#: agreement".  `n = 10` is in the full route's reach but its full-route deviation run is
 #: 13 s, so the structural comparison stops at 8 and `shell` carries 10.
 OVERLAP_N = (4, 6, 8)
 OVERLAP_T = tuple(range(1, 25))
@@ -198,15 +198,13 @@ def pair_readouts(n, q, h, depths, dp=None, reproject=True, check=True, **kw):
     plausible and geometric in depth.  `stage_addgate` is what turns this
     paragraph into a measurement.
 
-    THE COORDINATE, named in the same sentence as the quantity
-    (`PATTERN.md` 0.6 item 3): `Pi @ max(u, 0)` is `sum_C Pi[C] u[C]^+` with
+    THE COORDINATE, named in the same sentence as the quantity: `Pi @ max(u, 0)` is `sum_C Pi[C] u[C]^+` with
     `u = P/Pi - 1`, i.e. `sum_C (P[C] - Pi[C])^+`.  MASS.  The multiplicity
     `m(C)` enters exactly once, inside `lumped.reference`, and appears nowhere
     in this reduction -- so writing `sum_C m(C) (P-Pi)^+` here would count it
-    twice, which is `PATTERN.md` 0.6 item 3's worked example in this file's own
-    coordinate.
+    twice: a class-multiplicity error.
 
-    NO CANCELLATION, TWICE OVER.  `PATTERN.md` section C Phase 1 asks for the
+    NO CANCELLATION, TWICE OVER.  We use the
     positive part rather than `(1/2) sum |.|` so that the sum cannot cancel;
     `Pi >= 0` and `max(u, 0) >= 0`, so this is a sum of non-negative terms and
     the ratio gauge's own floor (`~eps_mach` relative, no additive floor --
@@ -239,7 +237,7 @@ def pair_curve(n, q, h, depths, dp=None, reproject=True, check=True, **kw):
     `curve[i]` is `max_C |P[C]/Pi[C] - 1|` at `depths[i]` -- the weak relative
     error of row `b`, `|b| = h`, over ALL labels `a`, not only the diagonal.
     The lumping gives the whole row for free, so this route never needs the
-    diagonal collapse of `PATTERN.md` section 0.2 as a licence; it computes the
+    diagonal collapse as a licence; it computes the
     pair max directly.
 
     `check=True` runs `lumped.assert_no_drift` on the PRE-projection drift.  It
@@ -344,7 +342,7 @@ def stage_gate():
 def stage_teeth():
     """ Corrupt the lumping on purpose; confirm the guards reject it.
 
-    `PATTERN.md` section 0.8 rule 4 and `CONVENTIONS.md`: the same commit that
+    House rule: the same commit that
     adds a guard either demonstrates it firing or marks it unvalidated.  Three
     corruptions, chosen so that each is caught by a DIFFERENT guard and the
     third is caught by none of the cheap ones:
@@ -485,7 +483,7 @@ def stage_shell():
 
 # ------------------------------------------------------------------- plateau
 def stage_plateau():
-    """ Floor-and-plateau for the lumped routes -- `PATTERN.md` section 1.1.
+    """ Floor-and-plateau for the lumped routes.
 
     Exact data that has not passed this is not exact data, whatever the route
     is labelled.  Three things are reported per `n`:
@@ -496,7 +494,7 @@ def stage_plateau():
         identically zero and the `sum_C P[C] = 1` guard is vacuous,
         so the drift is where that guard still has content.
       * the reprojection ABLATION: the same curve with the guard off.  Reported
-        as a measurement whichever way it comes out; `PATTERN.md` warns that a
+        as a measurement whichever way it comes out; a
         surviving stationary component makes the plateau look BETTER, so
         "the ablation showed nothing" is a fact about the sizes reached, not a
         licence to drop the guard.
@@ -555,7 +553,7 @@ def stage_sweep(lo=4, hi=80):
     """ The pair chain across `n`: exact `eps_r`, its argmax over `h`, ties.
 
     This is the step that extends the dominant-row claim past `n = 10`.  Every
-    argmax carries a tie count (`PATTERN.md` section 2.1) and the curve is
+    argmax carries a tie count and the curve is
     above the floor everywhere reported.  Cheapest-first and checkpointed, so a
     120 s window always yields rows.
 
@@ -659,7 +657,7 @@ def stage_deep():
 
     Valid as `eps_r` only where `sweep` measured the argmax to be the extremal
     row.  Outside that range it is a LOWER BOUND, and the rows say so in
-    `status`/`route` rather than in a comment -- `PATTERN.md` section 0.5:
+    `status`/`route` rather than in a comment:
     a shared route that silently defaults a label claim is making an
     unrecorded family claim.
     """
@@ -801,7 +799,7 @@ def stage_addgate():
     disagreeing with the family; the assertion is written so that losing the
     exception is a failure, not a silent improvement.
 
-    THE OVERLAP IS ASSERTED NON-EMPTY (`PATTERN.md` 1.3).  `q = 2` only: the
+    THE OVERLAP IS ASSERTED NON-EMPTY.  `q = 2` only: the
     dense route was never run at `q = 3` for this notion, so a
     `q = 3` comparison would be agreement on an empty overlap.
     """
@@ -880,7 +878,7 @@ def stage_addgate():
             f'the sizes at which h=0 is NOT the additive argmax came out as '
             f'{excepts}, against the recorded {list(ADD_ROW_EXCEPTIONS)}. '
             f'n=4 is a MEASURED exception of this family and a route that '
-            f'loses it is wrong, not improved (PATTERN.md 2.2).')
+            f'loses it is wrong, not improved.')
     _add_record(rows, n=None, T=None, notion='addgate_points_checked',
                 value=checked, route='pair_chain vs dense_2n', unit='count',
                 eps_unit=None)
@@ -907,8 +905,8 @@ def stage_addteeth():
     a corruption that shifts every row equally leaves the argmax alone.
 
     Reported per corruption: the relative error of `2 max_h tvd` against the
-    clean route, and the argmax weight set.  `PATTERN.md` 0.8 rule 4: a gate
-    never shown to fail is worth what no gate is worth, and `stage_addgate`
+    clean route, and the argmax weight set.  A gate
+    never shown to fail proves nothing, and `stage_addgate`
     passed first time.
     """
     rows = []
@@ -955,7 +953,7 @@ def stage_addsweep(lo=4, hi=80):
     is exhaustive wherever the pair chain reaches.
 
     **It is a different claim from `stage_sweep`'s and does not inherit it.**
-    `PATTERN.md` section C 2.1: the additive argmax is empirically a different
+    The additive argmax is empirically a different
     label from the relative one, and a dominant-label claim proved for
     `relative_weak` does not transfer.  They happen to coincide on this family
     -- `{0, n}` for `n >= 6`, the weight-2 class at `n = 4` -- and that
@@ -993,8 +991,7 @@ def stage_addsweep(lo=4, hi=80):
     MERGED, not replaced, so two windows compose.
     """
     rows = _load_section('addsweep')
-    # The PROJECT cap is 120 s and `shared.budget.CAP_SECONDS` is 600 s
-    # (`CONVENTIONS.md`).  This stage installs
+    # The PROJECT cap is 120 s and `shared.budget.CAP_SECONDS` is 600 s.  This stage installs
     # its own, smaller, deadline rather than inheriting the larger one --
     # `hard_cap` permits only downward.
     deadline = cap.hard_cap(float(os.environ.get("PM_PHASE13_CAP", 120)))

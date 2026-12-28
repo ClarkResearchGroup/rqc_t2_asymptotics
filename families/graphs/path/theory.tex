@@ -98,7 +98,7 @@ eigenvector at $\lambda_k$ is
     \end{cases}\;}
 \end{gather}
 normalised so that $\mathbb{E}_\pi[u_k^2]=1$. This is \emph{exact} at finite
-$n$, for every $n$ and every $q\ge2$. Here $\pi$ is the Haar measure on the
+$n$, for every $n$ and every $q\ge2$. These are the one-wall modes (one domain wall, \S3.1). Here $\pi$ is the Haar measure on the
 labels of one weight parity.
 
 Its transport to the mixed sector depends on the label through two integers ---
@@ -225,10 +225,22 @@ over the same-sign one.
 
 Each formula comes from an expansion in small $\varepsilon$ or large $n$ along
 one order of limits; that it holds along other paths is an assumption. The
-derivations of the spectrum, both dominant eigenvectors and the amplitudes are in
-\texttt{theory\_working\_notes.tex} and in the headers of
+derivations of both dominant eigenvectors and the amplitudes are in the headers of
 \texttt{wall\_form.py}, \texttt{mixed\_form.py} and \texttt{asymptotics.py}.
-The fixed-$\varepsilon$ strong additive form is derived here.
+The spectrum and the fixed-$\varepsilon$ strong additive form are derived here.
+
+\subsection{The spectrum}
+
+In the same-sign sector, on the characters $\chi_A(a)=(-1)^{|A\cap a|}$ an edge gate leaves $\chi_A$
+unchanged if $A$ contains both ends or neither, and otherwise maps it to $c$
+times the sum of the two characters with both ends in, or out. Call a bond where
+membership in $A$ changes a \emph{domain wall}: walls hop one bond with weight
+$c$, annihilate in pairs and fall off the open ends. So the kernel is block
+triangular in wall number $k$. A parity block is spanned by $\chi_A$ with
+$0\notin A$ (complementing $A$ changes at most the sign, and is needed only in
+terms that lower $k$). Each diagonal block is $k$ hard-core particles hopping on the
+$n-1$ bonds with Dirichlet ends, that is, free fermions; this gives
+\eqref{eq:rate} and the subset sums.
 
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
 

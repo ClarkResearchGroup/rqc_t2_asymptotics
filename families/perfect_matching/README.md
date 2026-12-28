@@ -50,15 +50,8 @@ candidate for the fastest anticoncentration.
 
 ## Files
 
-Documents, in `docs/`:
-
-- `theory/theory.tex`: the formulas, their derivations and their accuracy.
-- `theory_working_notes/theory_working_notes.tex`: further derivations,
-  structure and open questions.
-- `addstrong_T_equation_notes.md`: working notes on the strong additive depth equation.
-- `optimizations.md`: how the exact computations are made fast.
-- `working_notes.md`: the research log.
-- `old_pcg_theory_notes/`: an earlier write-up, kept for its derivations.
+Document: `docs/theory/theory.tex`, the formulas, their derivations and their
+accuracy.
 
 Code:
 

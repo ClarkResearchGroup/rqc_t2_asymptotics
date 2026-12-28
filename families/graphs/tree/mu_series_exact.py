@@ -3,7 +3,7 @@
 Exact rational small-p series of mu(q) = lim_n (n-1)(1-lambda_1) for the
 complete binary tree, p = q/(q^2+1).
 
-Operator (wall_reformulation_notes.md):
+Operator:
     (A u)(S) = |S| u(S) - p * sum_v deg_S(v) u(S ^ d(v)),   S != empty.
 mu = smallest eigenvalue of A.
 

@@ -11,7 +11,7 @@ constants differ by a factor 5).
 
 Two q, not four: q = 2 carries 11 sizes and is the primary curve; q = 3 is on
 the plot because these constants are the case where a q = 2 decimal was right
-for the wrong reason (PATTERN.md 2.5b), so ONE q would restate the coincidence
+for the wrong reason, so ONE q would restate the coincidence
 the derivation retired.  q = 4, 5 are a verification step and live in
 theory.tex's numbers.
 

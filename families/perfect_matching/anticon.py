@@ -9,7 +9,7 @@ the semi-empirical formula.
     python -m families.perfect_matching.anticon regime
     python -m families.perfect_matching.anticon ladder
 
-`PATTERN.md` section B: **the relative-error playbook with the label step
+**The relative-error procedure with the label step
 deleted.**  The query label is all-zeros by definition, so 2.1, 2.2 and 2.3
 are gone -- there is no argmax to measure and no dominant-label claim to
 record.  What is left is 2.4 (the rank), 2.5 (the amplitude, which under `A6`
@@ -24,7 +24,7 @@ multiplicity `C(n,0) = 1`.  So `u[0] = P[0]/Pi[0] - 1` in the ratio gauge is
 *exactly* this notion, with no multiplicity in it anywhere -- the one place in
 this family where a lumped route reads a single label rather than a class.  The
 notion therefore inherits the shell chain's reach for free, which is why
-`ORDERING.md` puts it first: it reaches further than `relative_weak` because it
+it comes first: it reaches further than `relative_weak` because it
 never needs the whole row.
 
 **THIS IS A LOWER BOUND ON `relative_weak`, NEVER AN UPPER ONE.**
@@ -37,7 +37,7 @@ argmax coinciding inside a regime, which `stage_regime` below measures.
 WHAT LICENSES *EVALUATING* IT is `A5` and `A3` and nothing else -- not `A1`,
 not `A1''`, not `A2`.  What licenses the *scheme* below is `A2` (so the depth
 curve is a power), `A6` + `A7` (so the amplitude is `u_1(0)^2`) and `A1''` (so
-the truncation is a lower bound and section 0.4's free check applies).  All
+the truncation is a lower bound and the free sign check applies).  All
 five hold for this family; they are listed apart because this is the notion
 where the two lists differ most, and a reader carrying this file to
 `brickwork/*` at even depth can compute the number and cannot approximate it.
@@ -85,8 +85,7 @@ def write(rows, stage):
 def shell_curve(n, q, depths):
     """ `{T: anticoncentration(T)}` from the shell chain, ratio gauge.
 
-    The deviation is carried and reprojected every step (`PATTERN.md` section
-    0.6 item 6); `lumped.run` does both, and the pre-projection drift it
+    The deviation is carried and reprojected every step; `lumped.run` does both, and the pre-projection drift it
     returns is the guard.  The state space is restricted to the even-parity
     weights, which is `A7`: `b = 0` has `|b| = 0`, so its Haar reference is the
     EVEN block's stationary measure and the odd block is a different chain with
@@ -115,7 +114,7 @@ def rate_and_amplitude(n, q, target=1e-13, window=4, Tcap=200):
     2.5's amplitude WITHOUT reading an eigenvector, and after measurement that
     is the RIGHT way round here rather than a convenience -- see
     `amplitude_from_eigenvector`, which is the gate and not the production
-    route.  `PATTERN.md` section 0.3 warns that an `L2`-accurate eigenvector
+    route.  An `L2`-accurate eigenvector
     does not pin a pointwise amplitude at a label in the tail of `pi`, and
     `k = 0` is the extreme tail; the plateau is a property of the curve and has
     no eigenvector in it.
@@ -124,7 +123,7 @@ def rate_and_amplitude(n, q, target=1e-13, window=4, Tcap=200):
     The plateau still carries the second mode, decaying like
     `(lambda_2/lambda_1)^T`, so the amplitude wants `T` as large as possible --
     and the ratio gauge's roundoff floor is `~20 eps_mach`, INDEPENDENT of `n`
-    (`docs/working_notes.md`, Phase 1.3), so "as large as possible" means running the
+    (measured), so "as large as possible" means running the
     curve down to `target` and stopping. A fixed `Tmax = 40` leaves a `4e-7`
     residual at `n = 16` and is wasteful at `n = 512`. The returned
     `plateau_drift` is the amplitude's error bar and must be quoted with it.
@@ -165,10 +164,10 @@ def amplitude_from_eigenvector(n, q):
     2.5's identity in its literal form, and it is here ONLY as a gate on the
     plateau route, at `n <= 14`.  Two reasons it is not the production route:
 
-      * `PATTERN.md` section 0.3 -- an `L2`-accurate eigenvector does not pin a
+      * an `L2`-accurate eigenvector does not pin a
         POINTWISE amplitude at a label in the tail of `pi`, and `k = 0` is the
         extreme tail (`Pi[0] ~ 2 (3/4)^n`);
-      * `PATTERN.md` section 0.6 item 4 -- this symmetrises, and the shell
+      * this symmetrises, and the shell
         chain's measured gauge ceiling is `N ~ 200`, past which a dense solve
         returns plausible noise in exactly these tails rather than erroring.
 
@@ -298,7 +297,7 @@ def stage_curve(q=2):
 
 
 def stage_regime(q=2):
-    """ **Settle the regime.**  `PATTERN.md` section B records it in two
+    """ **Settle the regime.**  It was recorded in two
     unreconciled currencies and says the argmax table is what settles it.
 
     The two currencies:
@@ -395,9 +394,9 @@ def lam_star(n, q):
     The `1/(N-1)` variant, not `1/N`: measured on this family's own shell chain
     the two give ratios `1.000384` and `1.00098` at `n = 64` against the exact
     `lambda_1`, and the `1/(N-1)` form's error improves like `N^-2`, which is
-    the conjecture's own stated error bar.  `PATTERN.md` 2.6 names this
-    near-tie as a standing hazard; the choice is recorded with the evidence
-    rather than inherited (`docs/working_notes.md`).
+    the conjecture's own stated error bar.  This
+    near-tie is a standing hazard; the choice is recorded with the evidence
+    rather than inherited.
     """
     return 2.0/(q*q + 1.0) + 1.0/(n - 1.0)
 
@@ -413,7 +412,7 @@ def stage_ladder(q=2, epss=(1e-1, 1e-2, 1e-3)):
       E2  + semi-empirical eigenvalue    A exact, lambda = lam_star(n, q)
       E3  + fitted amplitude             A = c n + d, lambda = lam_star
 
-    E1's sign is a free correctness proof and not a diagnostic (section 0.4):
+    E1's sign is a free correctness proof and not a diagnostic:
     anticoncentration is a quadratic readout, so a truncation **cannot exceed
     the exact answer at any depth**.  An E1 curve above E0 would be a bug in
     the applier direction, the reference row or the sign convention -- not a
@@ -523,15 +522,15 @@ def stage_depth(q=2, epss=(1e-2, 1e-4), Tmax=60):
     -- four rungs at three targets, whose content is the increments between
     rungs -- and this is one rung on a different grid.  Merging them would put
     36 sizes' worth of `[F]` rungs into the file that nobody asked for, or
-    else leave a ragged table.  `CONVENTIONS.md` section 7: append.
+    else leave a ragged table.  Records are appended.
 
     THE CROSSING IS `phase1.crossing_depth`, the same function `ladder.py` and
     `stage_ladder` use, so the numbers compose with everything already
     recorded rather than merely agreeing with them.
 
     THE GATE is the 7-size overlap with `anticoncentration.json:ladder`'s
-    `depth_to_reach_E0_exact` at `eps = 1e-2`, asserted here.  See
-    `docs/working_notes.md` for what it found: 6 of 7 reproduce
+    `depth_to_reach_E0_exact` at `eps = 1e-2`, asserted here.  Result:
+    6 of 7 reproduce
     BITWISE and `n = 64` is one ULP away, because `lumped.py` changed after
     those records were written.  The assertion is therefore at `1e-9` layers,
     with the bitwise count printed -- a bitwise assert would be a gate that

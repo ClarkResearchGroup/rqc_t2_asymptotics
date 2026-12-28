@@ -45,8 +45,7 @@ single-edge layer \emph{whose edge distribution has connected support}
 (\textbf{A7}, Fact~1$'$). Every graph family in the repository has connected support
 (\texttt{graphs/random\_regular} rejects disconnected draws in its
 \texttt{ensemble.py}). The
-hypercube-specific material is in
-\texttt{families/graphs/hypercube/theory\_working\_notes.tex}.
+hypercube-specific material is in \texttt{families/graphs/hypercube/derivations.tex}.
 
 \section{Setup, and the two facts the bounds use}
 \label{sec:gbsetup}
@@ -276,8 +275,8 @@ class top \emph{is} $S_n$-invariant, so there no single-edge graph has a larger
 even-class gap than $K_n$. The odd class top of $K_n$ is not $S_n$-invariant at
 $n=3,4,5$ (e.g. $n=4$: class $1.509$, weight chain $2.0$). \textbf{[VERIFIED]}
 The weight-chain value is $n(1-\lambda^{\rm sym}_{1})=\frac65-\frac{4}{5n}+O(n^{-2})$,
-measured to $n=8192$ (\texttt{families/graphs/complete/working\_notes.md}, item 1,
-\textbf{[IMPORTED]}; reproduced here to $n=8192$, below). Since $\{|a|\}$ is a weight
+measured to $n=8192$ (\textbf{[IMPORTED]} from
+\texttt{families/graphs/complete/spectral.py}; reproduced here to $n=8192$, below). Since $\{|a|\}$ is a weight
 function, Theorem~\ref{thm:gbweight} contains Theorem~\ref{thm:gbdeg1}; the
 latter is kept because it is closed-form.
 
@@ -400,7 +399,8 @@ entry is $(\nu(g)+t\tilde\nu(g))/(1+t)$ for a degree-$\le4$ polynomial $g$ with
 $\mathrm{poly}(n)$ coefficients. That is a routine perturbation argument, with
 the constant not made explicit. At small $n$ the difference is not small, and
 \eqref{eq:gbdeg2} undershoots the exact gap. On the hypercube at $m\le3$ it is
-not a bound (\texttt{families/graphs/hypercube/theory\_working\_notes.tex}). Parity-exact replacements, with explicit constants, are
+not a bound
+(\texttt{families/graphs/hypercube/derivations.tex}). Parity-exact replacements, with explicit constants, are
 \texttt{thm:glupper} and \texttt{prop:glspec} of \texttt{gap\_lower\_bound.tex}. There
 $c(\tau)$ turns out to be a floor on the deficit on every regular graph, not its value: on
 vertex-transitive graphs the coefficient is spectral (formal; the equality is false in
@@ -456,11 +456,10 @@ Theorem~\ref{thm:gbw2}).
 \item Everything here at $q\ne2$ is open.
 \end{itemize}
 
-\section{Note: Laplacian-eigenvector trials, and the weight-one shell}
+\section{Laplacian-eigenvector trials and the weight-one shell}
 \label{sec:gblaplace}
 
-See also \texttt{sec:hcladder} of the
-hypercube \texttt{theory\_working\_notes.tex}. Both statements hold for every $d$-regular graph with
+See also \texttt{sec:hcladder} of the hypercube \texttt{derivations.tex}. Both statements hold for every $d$-regular graph with
 $\mu$ uniform; neither uses vertex transitivity.
 
 \begin{proposition}[Laplacian-eigenvector trial]\label{prop:gblaplace}
@@ -504,7 +503,8 @@ kernel restricted to the $n$ weight-one labels is
 $I-\frac1{|E|}\big[\frac35D+\frac15(D-A)\big]$. On a $d$-regular graph its
 eigenvalues are $1-\frac1n\big(\frac65+\frac{2\ell}{5d}\big)$, the $t=0$
 values above. \textbf{[VERIFIED]} On the same four graphs, to
-$8\times10^{-16}$. For $\varphi=\mathbf 1$ this is item~4b of \texttt{graphs/complete/working\_notes.md}: ``escape rate equals bulk rate''. \textbf{Not claimed:} that
+$8\times10^{-16}$. For $\varphi=\mathbf 1$ this is the complete-graph fact that the shell's escape
+rate equals the bulk relaxation rate (\texttt{complete/mixed\_eigenvector.py}). \textbf{Not claimed:} that
 this coincidence causes the near-degeneracy of the mixed top pairs. Those pairs
 are the even and odd tops stacked (\texttt{prop:mixedparity}), and how close
 they are is measured, not derived.

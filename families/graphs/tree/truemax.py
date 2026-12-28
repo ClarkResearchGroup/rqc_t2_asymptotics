@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Corrected `additive_strong` upper series for `graphs/tree` (d=2, binary):
+`additive_strong` upper series for `graphs/tree` (d=2, binary):
 TRUE max over ALL 2^n labels (both sectors), not just the n single-zero
 sites `exact_addstrong.py`/`rank8_maxsite.py` sweep.
 
-Motivation (see `working_notes.md`, `argmax_check.json`): the MIXED sector's
+Motivation (see `argmax_check.json`): the MIXED sector's
 true argmax over all labels IS a single-zero label at every n checked (ratio
 true/probe 1.00-1.03x) -- the existing max-over-sites route already reports
 this sector correctly. The SAME sector's true argmax is NOT single-zero: a

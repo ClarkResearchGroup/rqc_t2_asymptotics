@@ -7,7 +7,7 @@ dominant-label claim, tested by an EXHAUSTIVE max over all `2^n` labels.
 **Separate from `tn_phase.py` on purpose.**  Every other stage of this route
 gets cheaper per unit of `n` as `n` grows; this one gets more expensive, so it
 would break the cap from inside a file that otherwise fits it.
-`CONVENTIONS.md` section 4 asks for exactly this: short chained scripts, never a
+Hence short chained scripts, never a
 monolith.
 
 **Even `n` only, and `2^(n/2)` propagations rather than `2^n`.**  The row

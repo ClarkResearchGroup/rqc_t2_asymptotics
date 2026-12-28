@@ -9,12 +9,40 @@
 \newtheorem{definition}[proposition]{Definition}
 \newtheorem{remark}[proposition]{Remark}
 
-\title{Hypercube graphs: working notes}
+\title{Hypercube graphs: derivations of the gap, amplitudes and depths}
 \date{}
 
 \begin{document}
 \maketitle
 \sloppy
+
+\noindent This document derives the formulas of \texttt{theory.tex} for the
+random circuit on the hypercube $Q_m$ ($n=2^m$ qubits, one uniformly random
+edge per layer, $q=2$). It covers upper bounds on the spectral gap, the
+leading-mode amplitudes, the higher eigenvalues at a single-site label, lower
+bounds on the gap, the amplitudes at the all-zero label, and the even/odd
+splitting behind the strong additive depth. \emph{Proved:} the gap limit $6/5$
+and its $1/m$ correction; the amplitude powers at the all-zero label; the strong
+relative depth at leading order, from both sides; lower bounds on the other
+depths. \emph{Not proved:} the upper bounds on the anticoncentration and weak
+depths, and the strong additive coefficient.
+
+\paragraph{Notation.} A \emph{label} is a bit string with one bit per site,
+indexing a state of the second-moment chain, in a \emph{same-sign} or a
+\emph{mixed} sector (\texttt{theory/convergence\_notions.tex}). The same-sign
+sector splits into two closed parity classes, even and odd. A class's
+\emph{top} is its largest non-unit eigenvalue. $b=0$ is the all-zero label; the
+\emph{single-zero} label is the mixed label with one non-identity site. $K_n$ is
+the complete graph on the same $n$. ``Aut-lumped'' and ``Stab-lumped'' chains
+are reduced exactly by $\mathrm{Aut}(Q_m)$ and by the stabiliser of the label's
+site. A1$''$, A2, A4, A6, A7 are the assumptions of
+\texttt{theory/convergence\_reductions.tex}. (RL$_0$) says that the leading
+mode sets the depth at $b=0$; (ARG) says that no label is worse than $b=0$ by
+more than a constant (both stated in \texttt{theory.tex}). Tags: [D] or
+[DERIVED], proved from stated assumptions; [V], checked numerically; [F],
+fitted; [I], imported from the literature; [exact], free of truncation; [formal], non-rigorous asymptotics;
+[GUARD], not established (of a check: it can only catch code errors); c,
+conditional on the top of the odd class being $\mathrm{Aut}$-invariant.
 
 \section{Spectral gap: bounds and exact data}
 \label{sec:hcgap}
@@ -27,7 +55,7 @@ one layer is one gate), $q=2$. Same-sign class $P$, $\pi_P(a)\propto3^{n-|a|}$
 per gate times $n$. This is \emph{not} the summary table's log-rate $r$.
 Numbers: \texttt{gap\_theory.py} $\to$ \texttt{results/gap\_theory.json}.
 
-\paragraph{Where the general results live.} Every bound below that holds for
+\paragraph{General results.} Every bound below that holds for
 all graphs is proved in \texttt{theory/gap\_upper\_bound.tex}. This section
 specialises them to $Q_m$ and adds what is cube-specific: the trial spaces
 built from cube distances, their product-measure closed forms, and the $1/m$
@@ -41,7 +69,7 @@ deficit.
 \item[(a)] \textbf{[D]} \emph{Even class, mixed sector, worst sector}, every
 $m\ge2$: $n(1-\lambda_1)\le\frac65\rho_{\rm even}(n)<\frac65$.
 ($\rho$ is as in \texttt{thm:gbdeg1}; $\frac65\rho_{\rm even}=1.0303,\,1.1308,\,1.1993,\,1.19999998$ at $n=4..32$.)
-The licences are each gate being a conditional expectation (Fact~1 there,
+The inputs are that each gate is a conditional expectation (Fact~1 there,
 i.e.\ the one-layer \textbf{A6}) and \textbf{A7}. A7 holds because $Q_m$ is
 connected (Fact~1$'$ there).
 The mixed sector also needs \texttt{prop:mixedparity}, and the worst sector
@@ -80,7 +108,7 @@ small.
 \end{enumerate}
 \end{proposition}
 
-\paragraph{Lower bounds.} This subsection lists upper bounds only. The lower
+\paragraph{Lower bounds.} The proposition above lists upper bounds only. The lower
 bounds, and the limit $n(1-\lambda_1)\to6/5$ with coefficient exactly $12/25$, are
 \textbf{[D]}: Prop.~\ref{prop:hclimit}.
 
@@ -104,7 +132,7 @@ full class operator was built from the $4\times4$ kernel and diagonalised
 (dense for $m\le3$, \texttt{eigsh} tol $10^{-13}$ for $m=4$), with residual
 $\le5\times10^{-14}$. For $m=5$ they are the
 tops of the \emph{Aut-invariant} sector, from the cached
-\texttt{lumped\_aut} chains \textbf{[V]}. The chain gates pass: detailed
+\texttt{lumped\_aut} chains \textbf{[V]}. The chain checks pass: detailed
 balance $2.7\times10^{-20}$, the orbit sizes sum to $2^{31}$, and the top
 agrees with \texttt{lumped\_aut\_n32.json} to $3\times10^{-15}$. The even value is the
 class top unconditionally (Prop.~\ref{prop:hclimit}(a)). The odd value is a class
@@ -263,7 +291,7 @@ $m$ & exact $m\cdot$deficit (even / odd) & bound side: $V_2$ & $V_3$\\
 deficit $\sim c/m$ and $c=\frac{12}{25}$ exactly, is \textbf{[D]}
 (Prop.~\ref{prop:hclimit}). Degree $\ge3$ enters only at $O(m^{-2})$. At $m=5$, $V_3$
 moves the bound from $0.622$ to $0.695$, because $O(m^{-2})$ is not small there.
-\textbf{Do not fit} an order or a $c$ to the three exact points. On $K_n$ the degree-two coefficient
+The three exact points do not determine an order or a $c$. On $K_n$ the degree-two coefficient
 $c(1)=\frac45$ is the whole $1/n$ term (\texttt{prop:gbdeg2}, coverage). That
 is a different graph and is not evidence here.
 
@@ -277,12 +305,12 @@ the value (\texttt{prop:glspec}).
 Script \texttt{amplitude\_theory.py} $\to$ \texttt{results/amplitude\_theory.json};
 table draft \texttt{reference/table\_entry\_draft.json}. Every row is
 $\varepsilon(T)\approx A(n)\,\lambda_1^T$ at one label. $A$ is read off the
-eigenvectors \emph{at the label} (PATTERN~18), never fitted to a curve. With $f_j$
+eigenvectors \emph{at the label}, never fitted to a curve. With $f_j$
 normalised in $L^2(\pi_p)$ of the label's class,
 $c_j(b)=f_j(b)^2$ (diag), $A_{L1}=|f_1(b)|\,\mathbb E_\pi|f_1|$ and
 $A_{\rm rel}=|f_1(b)|\max|f_1|$. Labels: weak rows and anticoncentration at
-$b=0$, strong rows at the single-zero mixed label (argmaxes from
-\texttt{pattern\_walk\_tight.md} item~14).
+$b=0$, strong rows at the single-zero mixed label (the slowest labels found; at $n=32$
+the search was not exhaustive, see \texttt{theory.tex}).
 
 \emph{Routes.} \textbf{Exact} $=$ eigenpairs of the $\pi$-symmetrised
 Aut-lumped ($b=0$) or Stab$(v)$-lumped (single-zero) chain: dense \texttt{eigh},
@@ -291,11 +319,11 @@ or Lanczos at $n=32$ with residual $\le10^{-12}$. Exact curves are read from
 \texttt{lumped\_stab\_n*\_mixed.json}. \textbf{$K_n$ analogue} $=$ the exact
 $K_n$ chain at the \emph{same} $n$: weight-lumped (same sector) or lumped by
 $(a_v,|a_{-v}|)$ (mixed). Its same-sector top is also the $V_w$ optimum on
-$Q_m$ (\texttt{thm:gbweight}), so it is the ``weight mode'' of PATTERN~19 with
-$K_n$'s tilt included. \textbf{Oracle} [V]: it reproduces
+$Q_m$ (\texttt{thm:gbweight}), so it is the best function of weight alone, with
+$K_n$'s tilt included. \textbf{Check} [V]: it reproduces
 $c_1(0)/(n+2)\to0.75$, $A_{L1}/\sqrt n\to0.6910$ and
 $A_{\rm mix}\,n\pi_b/(1-\kappa_2/n)\to1$ ($0.99993$ at $n=256$), the values
-in \texttt{complete/README.md} items 4, 5 and 7.
+of the complete graph (\texttt{complete/theory.tex}).
 
 \subsection{One-sided depth bounds from positivity}
 
@@ -363,7 +391,7 @@ at $n=4$ for the odd top, which is not Aut-invariant, as it must.
 \textbf{Second family [V]:} on $K_n$, the mixed $(a_v,k)$ chain against the two
 same-sector weight chains agrees to $3\times10^{-13}$ at $n=8..256$, and
 $n(1-\theta_{K})=0.898,1.199,0.845,0.745,0.703,0.685$ ($n=8..256$) approaches
-$\kappa_2=\frac23$. So README item~7's $\kappa_q/n$ is the affine-overlap deficit
+$\kappa_2=\frac23$. So the $\kappa_q/n$ correction of \texttt{complete/theory.tex} is the affine-overlap deficit
 of the same-sector tops. That is a second route to it, checked at $q=2$ only.
 
 \textbf{Scope.} The proof uses only \texttt{prop:sectorsim} and A6, so it
@@ -371,10 +399,7 @@ holds for \emph{every} family at $q=2$. For general $q$, replace $1-4a_v$ by
 $(q-1)-2qa_v$ and $\frac{4^n-1}9$ by $\frac{q^{2n}-1}{(q^2-1)^2}$
 [D, not checked numerically]. The covariance form needs a vertex-transitive
 invariance group: $K_n$, cycle, hypercube, PM, periodic brickwork; not path,
-star, tree or open brickwork. \textbf{It belongs in
-\texttt{convergence\_reductions.tex} next to \texttt{rem:transportscope}.} It is
-kept here only until that move is approved, and it should then be moved, not
-copied.
+star, tree or open brickwork.
 
 \begin{proposition}[variational floor on $\theta$]\label{prop:hcthetalb}
 \textbf{[D]} For a unit $f$ with gap-Rayleigh quotient $\mu$,
@@ -392,7 +417,8 @@ $1$. The pair itself needs the odd top's identity.
 \end{proposition}
 
 So the strong-relative amplitude is an $L^2$ quantity. The overlap with $|a|$
-certifies it, which is the opposite of PATTERN~18's warning. That warning does
+certifies it, although $L^2$ accuracy in general does not fix an eigenvector at
+one label. That caveat does
 apply to the $b=0$ rows below, where the pointwise value comes from positivity
 instead (Prop.~\ref{prop:hcperron}). The ratio to $K_n$ is
 $\theta_Q/\theta_K\approx\alpha_1^2$ ($0.912$ against $0.925$ at $n=32$).
@@ -420,7 +446,7 @@ f_1,u_1^K\rangle$; $P_w$ is the projector onto weight functions. Here
 $A_{\rm rel}=c_1(0)$ at $n=8,16,32$, since $\arg\max|f_1|=0$; at $n=4$ it is not.}
 \end{center}
 
-\textbf{Attribution [D identity, V numbers].} $0$ is alone in its weight
+\textbf{Why the ratio to $K_n$ exceeds 1 [D identity, V numbers].} $0$ is alone in its weight
 shell, so the part of $f_1$ orthogonal to weight functions vanishes there. Hence,
 exactly, $f_1(0)=\sum_j\alpha_ju_j^K(0)$. At $n=32$ this is
 $5.537=4.903+0.772-0.188+0.054-\dots$, against $u_1^K(0)=5.097$. The overlap
@@ -433,12 +459,12 @@ $\alpha_2\sqrt n=0.17,0.40,0.24$ ($n=8..32$). These sizes are not in the
 asymptotic regime, so do not fit them. The limit is \textbf{[D]}: $c_1(0)/n\to\frac34$,
 so the ratio tends to 1 (Prop.~\ref{prop:hcperron}(b)), and the first correction is
 $1+0.7331/m$ [formal]. Both come from the Perron law at the label, not from an
-overlap; PATTERN~18 is right that no $L^2$ bound certifies the value there.
+overlap; no $L^2$ bound certifies the value there.
 
 \textbf{The affine mode is not the mean-field mode at the label, even on $K_n$.}
 $f=|a|-\mathbb E|a|$ gives $c(0)=(\mathbb E|a|)^2/\operatorname{Var}|a|\to n/3$
 against $K_n$'s $\frac34n$, because the M\"obius tilt is $\Psi(0)=\frac32$
-(\texttt{complete/README.md} item~4). On $Q_m$, $c_1/c_{\rm aff}=0.98,1.47,3.26,2.87$.
+(\texttt{complete/theory.tex}). On $Q_m$, $c_1/c_{\rm aff}=0.98,1.47,3.26,2.87$.
 
 \subsection{Mixed sector, single-zero label}
 
@@ -460,24 +486,25 @@ on the Aut-lumped tops, \textbf{conditional} on the class tops being
 Aut-invariant; the Stab-lumped mixed chain at $n=32$
 (\texttt{lumped\_stab\_n32\_mixed.json}, Lanczos) has the same top pair to $10^{-9}$. $D_{\rm pair}
 =\ln(\lambda_1/\lambda_3)/\ln(1/\lambda_1)$, where $\lambda_3$ is the next
-Stab-visible mode (a non-Aut same-sector second mode). ``$L^1$ cluster'' is the
+Stab-visible mode (a non-Aut same-sector second mode). $\kappa_C$ is the
+cancellation factor of \texttt{theory/approximations.tex}. ``$L^1$ cluster'' is the
 pair projector's $L^1$ at $T=0$. Pair splittings are in the next table.}
 \end{center}
 
 \textbf{Strong additive: projector for the amplitude, members' eigenvalues for
-the curve (PATTERN~17) [V].} At $n=16$, $\varepsilon=10^{-3}$, exact
+the curve [V].} At $n=16$, $\varepsilon=10^{-3}$, exact
 $T=205.04$. Rank 1 gives $233.97$, which fails ($\kappa_C=22.4$). The cluster
 projector with one rate gives $198.35$. Rank 2 with both members' eigenvalues gives
 $205.00$, and rank 12 gives $205.04$. At $10^{-6}$: exact $322.49$, rank 2
 $322.49$. There is no constant amplitude: $\varepsilon/\lambda_1^{T}$ at the
 crossing is $451$ at $10^{-3}$ and $781$ at $10^{-6}$. \textbf{Caveat:} the
 next Stab-visible modes approach the pair ($D_{\rm pair}=0.44,0.25,0.169$). If
-$D_{\rm pair}\to0$, the rank-2 cut is not legal asymptotically (PATTERN~15).
+$D_{\rm pair}\to0$, the rank-2 cut is not justified asymptotically.
 At $n\le32$ they move $T$ by $\le0.05$ gate (\S\ref{sec:hcladder}).
 
 \textbf{$K_n$'s shape on $Q_m$.} On $K_n$ the curve is
 $\lambda_1^Tb(n)(T-T_0)$ with $b\to c_2\sqrt n$, $c_2=1.244$ [D]
-(\texttt{complete/README.md} item~6), so the depth coefficient is
+(\texttt{complete/theory.tex}), so the depth coefficient is
 $(\frac12+1)/r=1.25$. Three facts, exact unless marked (\texttt{amplitude\_theory.py
 --stage tunnel}):
 (a) $K_n$ is not in its own regime at $n\le16$. Its local slope
@@ -507,7 +534,7 @@ $n$ & $\delta_Q$ & $\delta_K$ & $\delta_Q/\delta_K$ & $b_K/\sqrt n$ & $b_Q/\sqrt
 \end{tabular}
 
 \smallskip
-{\small c: conditional. $\delta_Q(32)$ is from the Aut-invariant tops
+{\small c: conditional. $\delta_Q(32)$ is from the Aut-invariant tops.
 The member ratio $A_{\rm mem}^Q/A_{\rm mem}^K$ is $0.86,0.96$ ($n=8$) and
 $0.85,0.90$ ($n=16$). $b$ is at the $10^{-3}$ crossing. $A_Q/A_K$ is $Q_m$'s curve over the $K_n$ curve rescaled to $Q_m$'s rate, at $Q_m$'s crossing $T^*$.
 $n=32$ $b_Q$ and $A_Q/A_K$ are from the exact dense $L^1$ curve of \texttt{hc\_p32}
@@ -528,16 +555,17 @@ to $1.01$ at $n=2^{24}$ [approximate], with limit $1.0307$ [formal, lower side D
 exponent of $\delta_Q/\delta_K$, and that difference falls to about $0.02$ by
 $n=2^{16}$ [approximate]. So $K_n$ and $Q_m$ share the exponential scale $2^{-n}$,
 and the polynomial prefactor sets the coefficient. Like the $b=0$ amplitudes, $b$ is
-read at the extremal label, so no $L^2$ overlap certifies it (PATTERN~18).
+read at the extremal label, so no $L^2$ overlap certifies it.
 
-\textbf{The test at $n=32$ (\texttt{hc\_p32}, exact dense).}
+\textbf{The test at $n=32$} (exact dense runs: \texttt{hc\_p32} at the
+single-zero mixed label, \texttt{hc\_z32} at $b=0$)\textbf{.}
 Strong relative: Prop.~\ref{prop:hcsim} with one rate gives $T=1384.8$ ($10^{-3}$)
 and $1590.1$ ($10^{-6}$) [conditional]. Exact: $T_{\rm rel}(10^{-3})=1384.82$, i.e.\
 $+0.055$ gate ($4\times10^{-5}$). The dense run stops at $\mathrm{rel}<10^{-4}$,
 $T=1454$, so it does not reach $10^{-6}$ (\S\ref{sec:hcladder} has $1590.11$, exact
 spectral). Strong additive: the $K_n$ curve on $Q_m$'s rate gives $424.5$ and
 $646.6$. Exact: $T_{L^1}=445.26$ and $668.93$, i.e.\ $+20.8$ and $+22.3$ gates, past
-the pre-set threshold of 15. So $K_n$'s curve does not transport. With
+the threshold of 15 set in advance. So $K_n$'s curve does not transport. With
 the amplitude ratios of the $n=8,16$ range the estimate is $448$--$452$ and
 $669$--$673$ [approximate; conditional on the odd top, on
 $A^Q_{\rm mem}/A^K_{\rm mem}(32)$ in that range and
@@ -560,7 +588,7 @@ local rel rate at $T=1400$ is $0.033652$ against $-\ln\lambda_1=0.033642$
 ($3\times10^{-4}$, falling toward it); the local $L^1$ rate is $0.03282$ and still
 rising (the $(T-T_0)$ factor). \texttt{hc\_z32} ($b=0$, same sector) matches the
 exact Aut-lumped curve over $T\le444$ to $7.9\times10^{-13}$ (rel, diag) and
-$1.3\times10^{-9}$ ($L^1$) .
+$1.3\times10^{-9}$ ($L^1$).
 
 \subsection{Finite-\texorpdfstring{$n$}{n} accuracy of \texorpdfstring{$T_{\rm pred}=\ln(A_{\rm pred}/\varepsilon)/\ln(1/\lambda_1)$}{T\_pred}}
 
@@ -622,20 +650,19 @@ strong relative & diag $=$ rel, single-zero & $n$ & $\ln4/r=1.16$ & two-sided [D
 \end{center}
 
 \noindent $r=\frac65$ is \textbf{[D]} (Prop.~\ref{prop:hclimit}). Order of limits: $n$
-first at fixed $\varepsilon$ (PATTERN~2). For the strong-additive row this
+first at fixed $\varepsilon$. For the strong-additive row this
 matters in shape: $\varepsilon$ first resolves the pair and gives an exponential
-amplitude ($2829$ at $n=16$), i.e.\ form $n$ (item~3 of the walk).
+amplitude ($2829$ at $n=16$), i.e.\ a depth linear in $n$.
 \textbf{Subleading, not $o(1)$:} if $n(1-\lambda_1)=\frac65-c/m$, then
 gates/site picks up $+p\,c\ln2/r^2$, an $O(1)$ term. With $c=\frac{12}{25}$ \textbf{[D]}
 (Prop.~\ref{prop:hclimit}) that is $0.231p$ (formal expansion of $1/R_m$). The observed
 $n=32$ excess over the closed form is larger and a different quantity: it also carries
-the $\varepsilon$ term and an amplitude part (README).
+the $\varepsilon$ term and an amplitude part (\texttt{theory.tex}).
 
 \paragraph{Open.} The gap limit, the $b=0$ amplitude powers and $\theta$ are
 proved. What stays open on these rows is listed at the end of \S\ref{sec:hcperron}
 (upper sides of the weak rows, the second gap) and of \S\ref{sec:hctunnel} (strong
-additive). Here: $D_{\rm pair}$ at large $n$, and moving Prop.~\ref{prop:hcsim} to
-\texttt{theory/}.
+additive). Here: $D_{\rm pair}$ at large $n$.
 
 %% ===================================================================
 \section{The eigenvalue ladder at the single-zero mixed label}
@@ -647,8 +674,8 @@ Script \texttt{ladder\_theory.py} $\to$ \texttt{results/ladder\_theory.json}
 $b$ is the single-zero mixed label (one non-identity site, at vertex $v$).
 At $n=32$ its visible levels come in pairs $1.0586,1.2342,1.4142,1.6003,1.7945$
 (in $n(1-\lambda)$), so $D_{\rm pair}=0.44,0.25,0.169$ ($n=8,16,32$) and
-PATTERN~15 says escalate. This section identifies the ladder and shows what it
-does to each strong readout. \textbf{Summary.} The ladder is the Walsh-momentum
+a rank-2 cut becomes doubtful. This section identifies this sequence of
+levels (the \emph{ladder}) and shows what it does to each strong readout. \textbf{Summary.} The ladder is the Walsh-momentum
 decomposition of the label. It enters the diag (strong-relative) readout
 linearly with exact weights $\binom mk/n$, and is suppressed there by
 $T\sim n^2$. In the $L^1$ (strong-additive) readout its first-order term
@@ -738,7 +765,7 @@ two members are nearly degenerate, with $\delta_k$ falling fast in $k$, is
 n\,R_P(Y_S)\;=\;2\kappa+\tfrac65(1-\kappa)\,\frac{1+4t}{1-4t},
 \]
 and $\frac65\rho_P(n)$ for $k=0$ (\texttt{thm:gbdeg1}). This is an upper bound on
-$n(1-\lambda)$ for the top of the class-$P$ momentum-$S$ block. Licences:
+$n(1-\lambda)$ for the top of the class-$P$ momentum-$S$ block. Assumptions used:
 Fact~1 (one-layer \textbf{A6}) and Fact~2 of \texttt{gap\_upper\_bound.tex}.
 \textbf{A7} is not needed for $k\ge1$: the block contains no constants. Since
 $\langle Y_S,f_j\rangle\ne0$ is exactly visibility at $b$
@@ -819,7 +846,7 @@ $L^1$-isometries (label permutations), so the triangle inequality applies, with
 equality iff no orbit mixes signs. \emph{Unconditional.}
 \item[(ii)] $\mathrm{diag}_b(T)=\sum_k\mathrm{diag}_k(T)$, with each shell term
 $\sum_{j\in k}c_j\lambda_j^T\ge0$, so $\mathrm{diag}_b\ge\mathrm{diag}_0$.
-\emph{Licences:} $c_j=f_j(b)^2$ needs \textbf{A6}, and $\lambda_j\ge0$ needs
+\emph{Assumptions used:} $c_j=f_j(b)^2$ needs \textbf{A6}, and $\lambda_j\ge0$ needs
 \textbf{A1$''$} (as in Prop.~\ref{prop:hcposlb}).
 \item[(iii)] With $w_0=P_0w_T$ and $w_h=w_T-w_0$,
 $\sum_a\mathrm{sign}(w_0(a))\,w_h(a)=0$. \emph{Proof:} $w_0$, hence its sign,
@@ -842,9 +869,7 @@ inequality). By (iii), its slope tends to $\rho_h$ as $s\to\infty$.
 So dropping the ladder ($k\ge1$) gives an exact \emph{lower} bound on both
 strong depths, and (iv) gives the matching upper bound $0\le\Delta\le\rho_h$
 on $L^1$. Nothing derived bounds $\rho_h$. \textbf{Scope:} any automorphism group acting on the label's
-orbit, any family. It belongs in \texttt{convergence\_reductions.tex} next to
-\texttt{rem:transportscope}. It is kept here until that move is approved, and
-should then be moved, not copied.
+orbit, any family.
 \end{proposition}
 
 The two readouts therefore differ in kind. \textbf{Diag} is \emph{linear} in
@@ -882,7 +907,7 @@ whether the ladder stays second order there.
 uncorrelated and near-Gaussian under $\pi$, so their $L^1$ adds in quadrature; the
 reason is Parseval for the hole field, \S\ref{sec:hctunnel}).
 With the per-shell tunnelling slopes $b_k=\delta_kA_{{\rm mem},k}/\lambda_k$
-(\texttt{complete/README.md} item 6(c), applied shell by shell),
+(the relation $b=\delta A_{\rm mem}/\lambda_1$ of \S\ref{sec:hcamp}, applied shell by shell),
 \[
 \varepsilon_{L^1}(T)\;\approx\;L^1_0(T)\,\Big[1+\sum_{k\ge1}(b_k/b_0)^2(\lambda_k/\lambda_0)^{2T}\Big]^{1/2}.
 \]
@@ -983,7 +1008,7 @@ is $K_n$'s tunnelling form, [D] on $K_n$ and transported here. On $Q_m$ its
 constants are fitted ($b_Q=12.14$, $T_0=181.7$ at $n=32$, \S\ref{sec:hcamp}).
 It needs a rank-2 cut inside shell 0 and $\delta_0T\ll1$. The top pair is the
 even/odd Aut-invariant pair, and the next visible level gives
-$D_0=1.38,0.51,0.81$ ($n=8,16,32$) [exact], so the cut is legal at these $n$.
+$D_0=1.38,0.51,0.81$ ($n=8,16,32$) [exact], so the cut is justified at these $n$.
 Formally $D_0\to1$ (\S\ref{sec:hcperron}); no lower bound exists. The ``1'' in
 $K_{\rm SA}=(1+p_b+q)/r$ is this factor's $T$, so the coefficient depends on it.
 \item \textbf{[heuristic; V at $n=16$]} RSS law:
@@ -1039,8 +1064,7 @@ the RSS law beyond $n=16$, $\rho_h$ at large $n$.
 observations. Prop.~\ref{prop:hcshellweight} and Prop.~\ref{prop:hcsymlb} are
 general.
 
-\textbf{Open.} (i) $\rho_h$ at $n=32$, and the $s$-scan there. Record both the next
-time the $n=32$ Stab chain is on the group computer. (ii) A lower bound on $g_1-g_0$;
+\textbf{Open.} (i) $\rho_h$ at $n=32$, and the $s$-scan there; both need the $n=32$ Stab chain. (ii) A lower bound on $g_1-g_0$;
 it is needed to close the strong-relative ladder statement. (iii) $\delta_k$ and
 $A_{{\rm mem},k}$ at large $m$, the direct test of $q$. (iv) The variational floor of
 Prop.~\ref{prop:hcthetalb} per shell, which needs the shell's second
@@ -1051,7 +1075,7 @@ invariant level.
 \label{sec:hclower}
 
 Script \texttt{gap\_lower.py} $\to$ \texttt{results/gap\_lower.json}. General
-statements are in \texttt{theory/gap\_lower\_bound.tex} (pointers, not copies).
+statements are in \texttt{theory/gap\_lower\_bound.tex}, cited here by label.
 $R_m=n(1-\lambda_1)$ is the slowest class.
 
 \textbf{Summary.} $6/5$ is the $K_n$ limit, and it is \emph{also} the $Q_m$ limit:
@@ -1065,7 +1089,7 @@ is well below $6/5$.
 \subsection{What is proved}
 
 \begin{proposition}[gap on $Q_m$]\label{prop:hclimit}
-\textbf{[D]} Licences: Fact~1 of \texttt{gap\_upper\_bound.tex} (one-layer \textbf{A6}),
+\textbf{[D]} Assumptions used: Fact~1 of \texttt{gap\_upper\_bound.tex} (one-layer \textbf{A6}),
 \textbf{A7} ($Q_m$ is connected, Fact~1$'$); \texttt{prop:mixedparity} for the mixed
 sector and \textbf{A4} for the worst sector.
 \begin{enumerate}
@@ -1132,7 +1156,7 @@ R_m=\frac65-\frac{12}{25\,m}-\frac{464}{625\,m^2}+O(m^{-3}).
 \textbf{[V]} On explicit sets, $(UF-\frac{Rm}2F)/F$ falls by $2^{1.9986}$ at first order and
 $2^{3.9984}$ at second over $m=1024\to4096$, the factors $4$ and $16$ expected. A wrong
 $232/625$ would leave the second residual at the first-order rate. The order $m^{-3}$
-term was not derived. \textbf{Do not read $464/625$ as general:} it uses codegree
+term was not derived. \textbf{$464/625$ is not general:} it uses codegree
 exactly 2. It is also \emph{not} a bound.
 
 \begin{center}
@@ -1166,7 +1190,7 @@ at $m=5$, $5.6\times10^{-30}$ at $m=6$). It is also a near-exact estimate of $R_
 $4.8\times10^{-5}$ above the exact value at $m=5$, where it reads $1.05868$. Upper, $W_{\mathcal T}$: the Perron
 root on all $\mathrm{Aut}$-orbits of subsets of size $\le W$ (up to $1.68\times10^6$ orbits at $m=10$),
 rigorous by \texttt{prop:glcw}(c); at $m=5$ the certified run gives $[1.05757,1.06041]$, $W=8$, around
-the imported exact value. $m\ge16$: Prop.~\ref{prop:hclimit}(b). Bounds are rounded outward, lower
+the exact value. $m\ge16$: Prop.~\ref{prop:hclimit}(b). Bounds are rounded outward, lower
 down and upper up. All entries are rigorous up to float round-off, except the series column, which
 is formal, and the near-exact reading of the Ritz column.}
 \end{center}
@@ -1176,10 +1200,12 @@ is formal, and the near-exact reading of the Ritz column.}
 term is negative: $R_m=\frac65-\frac{12}{25\,m}-\frac{464}{625\,m^2}-c_3m^{-3}+\dots$ with
 $c_3\approx1.189$ [approximate: one Richardson step on $\phi$-Ritz at $m=128..1024$; $|S|\le4$ and
 $\le5$ agree to five digits; not derived]. No coefficient was fitted. $m\cdot$deficit falls through the
-whole table toward $0.48$. It looked like $0.707$ at $m=5$ because $464/625$ and the $m^{-3}$ term
-are not small there; reading $0.707$ as $c$ would have been wrong.
+whole table toward $0.48$. It is $0.707$ at $m=5$ because $464/625$ and the $m^{-3}$ term
+are not small there, so that value is not an estimate of $c$.
 
 \subsection{Other routes}
+
+Four other approaches, and what each gives.
 
 \textbf{(A) Subcube recursion.} \texttt{prop:glcover}. In a
 class, each $\Pi_l$ minus the global kernel has rank 1, and $G_{m-1}$ must be the
@@ -1202,12 +1228,12 @@ Walsh basis factors the Haar mode out exactly. No mode can give $r<6/5$: that po
 \textbf{excluded}.
 
 \textbf{(C) $1/m$ expansion.} $c_1=12/25$: \textbf{[D]} by (b), (c). Degree 3
-does not change it : degree-3 trials move only $O(m^{-2})$. $c_2=464/625$
+does not change it: degree-3 trials move only $O(m^{-2})$. $c_2=464/625$
 \textbf{[D, formal]}. Weight-truncated Dirichlet eigenvalues are \emph{not} rigorous
 lower bounds on $\lambda_1$ in the Pauli basis (\texttt{prop:glphi}(c):
 $0.747<0.789$ at $m=3$); they are in $W_{\mathcal T}$.
 
-\textbf{(D) Degree scan.} Nothing in it bears on the limit, and it could not have.
+\textbf{(D) Degree scan} (\texttt{degree\_scan.py}, 143 graphs). It does not bear on the limit.
 (i) ``Even slowest, 143/143'' is a theorem, so the check is a \textbf{[GUARD]}.
 (ii) ``Degree alone does not set $R$'' is explained: $R$ is set by the boundary profile of
 small sets, and at the next order by the adjacency spectrum. (iii) Its $c(\tau)$ column is a floor,
@@ -1236,7 +1262,7 @@ cube's. Everything else in this section is a specialisation of
 \label{sec:hcperron}
 
 Script \texttt{amplitude\_perron.py} $\to$ \texttt{results/amplitude\_perron.json}. General statements are in
-\texttt{theory/gap\_lower\_bound.tex}, \texttt{sec:glamp} (pointers, not copies). Here: $Q_m$, $q=2$.
+\texttt{theory/gap\_lower\_bound.tex}, \texttt{sec:glamp}, cited here by label. Here: $Q_m$, $q=2$.
 
 \textbf{Summary.} The power is provable. $c_1(0)/n\to\frac34$, $A_{L1}/\sqrt n\to\sqrt{3/2\pi}=0.69099$, $\operatorname{Corr}^2(|a|,f_1)\to1$ and $\theta\to1$ (as the window sum of \texttt{prop:glmirror}), all \textbf{[D]}, with $K_n$'s
 constants. So $p=1,1,\frac12$ are \textbf{[D]} as amplitude powers, and $b=0$'s depth has the \emph{lower} bound of that coefficient. The strong-relative row is \textbf{[D]} from both sides. The
@@ -1249,7 +1275,7 @@ $Q_m$ is vertex-transitive with $d=m\to\infty$, and (E) is in the proof of Prop.
 $N=\mathbb E_p[1-m_A]$, $Q=\mathbb E_p[|A|2^{-|A|}]$ and $E$ the degree-$\ge2$ to degree-1 variance ratio of $f_1$:
 
 \begin{proposition}[amplitudes at $b=0$]\label{prop:hcperron}
-\textbf{[D]} Licences: \texttt{lem:glwalsh} (Haar edge), one-layer \textbf{A6}, \textbf{A7}, \textbf{A2}; Harper for (E).
+\textbf{[D]} Assumptions used: \texttt{lem:glwalsh} (Haar edge), one-layer \textbf{A6}, \textbf{A7}, \textbf{A2}; Harper for (E).
 \begin{enumerate}
 \item[(a)] $f_1(0)=Y'N$ exactly, $N\ge\frac12(1+o(1))$. $c_1(0)=nN^2/(3Q^2(1+E))$ and $\operatorname{Corr}^2(|a|,f_1)=1/(1+E)$, up to exponentially small terms. $P_w\to2^{-w}$ and $\mathbb E_p[t^{|A|}]$ is bounded for each $t<2$.
 \item[(b)] $E=O(m^{-1+\delta})$, so $c_1(0)/n\to\frac34$ and $A_{L1}/\sqrt n\to\sqrt{3/(2\pi)}$. For (b) the $\mathbb E_\pi|f_1|\to\sqrt{2/\pi}$ needs no CLT for $f_1$: $f_1$ is $L^2$-close to the
@@ -1294,7 +1320,7 @@ $N,Q$ are tail-sensitive. So it is not used.}
 \end{center}
 
 \noindent Second family \textbf{[V]}: $K_{d,d}$, codegree $d$, far from the tree regime, exact occupancy chain with a cut at $w\le40$: $c_1/n=0.7646,\,0.7535,\,0.7509,\,0.7502$ at $d=64..4096$, $dE\to0.395$ [approximate at the cut].
-$K_n$: $E=\kappa_2/n$ is item~7's $\frac23$, derived from the pair excess (\texttt{sec:glamp}).
+$K_n$: $E=\kappa_2/n$ is the $\frac23$ of \texttt{complete/theory.tex}, derived from the pair excess (\texttt{sec:glamp}).
 
 \subsection{First order in \texorpdfstring{$1/m$}{1/m}}
 
@@ -1385,16 +1411,16 @@ $c_2\sim c_1^2/2$ is a $K_n$ fact ($c_2/c_1^2=0.148,0.475,0.479,0.489,0.494$ at 
 Rigorous upper bound on the depth (\texttt{prop:glsuper}, Harper's profile):
 $T_J(10^{-3})/n=11.44,11.47,12.08,14.18,16.81,19.80,23.06$ at $m=4,5,6,8,10,12,14$, against exact $9.60$ at $m=5$ and, at $m=11$ where $T_J/n=18.27$, the rank-1 estimate $\frac56\ln(\frac34n/\varepsilon)=11.87$, which uses the limit $c_1/n=\frac34$ (FV has $0.81$ there) and is not a bound at finite $m$. So at $m=11..14$ and $\varepsilon=10^{-3}$, $T_{\rm diag}/n\le T_J/n\le2.40\ln n$. This is a bound at those sizes, not a coefficient: the ratio carries the $\frac56\ln(1/\varepsilon)$ offset, it fails at small $m$ ($T_{\rm diag}/n=9.60$ at $m=5$ against $2.4\ln n=8.32$), and $T_J/(n\ln n)$ turns upward at $m=14$. Increments per $m$ are still rising ($1.46,1.53,1.60,1.66$ at $m=11..14$): the Harper chain does not give $\frac56\ln n$, and its large-$m$ law is not derived.
 
-\textbf{$D$ is not the right test, and is not bounded below.} (\texttt{sec:glamp}; the residual is \texttt{eq:truncexp}.) With $c_2\sim c_1^2/2$ [formal on $Q_m$] the residual at $c_1\lambda_1^T=\varepsilon$ is $c_1^{1-D}\varepsilon^D$, so uniform legality needs $D\ge1-O(1/m)$, not $D=\Theta(1)$. Exact $D=1.38,0.514,0.814$ ($n=8,16,32$; $n=8$ is a parity accident, its $c_2$ is tiny). Formal: the Aut sector has a Fock structure, $R_2\to\frac{12}5$, $D\to1$. $\phi$-Ritz (all orbits, $|S|\le3$, $\le4$) gives an \emph{upper} bound on $R_2$ only: $D\le0.833,0.909,0.953$ at $m=5,6,7$ ($|S|\le4$), $1.002,1.002,1.001$ at $m=10,16,20$ ($|S|\le3$). That is the useless direction: the exact $m=5$ value is below the Ritz one by $0.019$ in $D$, and $|S|\le4$ is not converged in $R_2$. No lower bound on $R_2$ exists. \texttt{sec:glamp} says why the Perron structure cannot give one.
+\textbf{The truncation exponent $D$ is not the right test, and is not bounded below.} (\texttt{sec:glamp}; the residual is \texttt{eq:truncexp}.) With $c_2\sim c_1^2/2$ [formal on $Q_m$] the residual at $c_1\lambda_1^T=\varepsilon$ is $c_1^{1-D}\varepsilon^D$, so a rank-1 cut justified uniformly in $n$ needs $D\ge1-O(1/m)$, not $D=\Theta(1)$. Exact $D=1.38,0.514,0.814$ ($n=8,16,32$; $n=8$ is a parity accident, its $c_2$ is tiny). Formal: the Aut sector has a Fock structure, $R_2\to\frac{12}5$, $D\to1$. $\phi$-Ritz (all orbits, $|S|\le3$, $\le4$) gives an \emph{upper} bound on $R_2$ only: $D\le0.833,0.909,0.953$ at $m=5,6,7$ ($|S|\le4$), $1.002,1.002,1.001$ at $m=10,16,20$ ($|S|\le3$). That is the useless direction: the exact $m=5$ value is below the Ritz one by $0.019$ in $D$, and $|S|\le4$ is not converged in $R_2$. No lower bound on $R_2$ exists. \texttt{sec:glamp} says why the Perron structure cannot give one.
 
 \subsection{Open}
 
-(i) (RL$_0$), between anticoncentration and [D], and with (ARG) between the weak rows and [D]. Together they are $G_n=O(1)$. For (ARG), the Gram bound $\mathrm{diag}_b(2s+t)\le\mathbb E_{x\sim K^s(b,\cdot)}\mathrm{diag}_x(t)$ [D, \textbf{A1$''$}] moves the question to typical labels after a shift $O(n)$, which $T/n=\frac pr\ln n+O(1)$ tolerates, but \texttt{prop:glargweight} is exponential there, so this is a lead and not a proof. For (RL$_0$), a proof must control the voter process with killing from \emph{bulk} sets, $|A|\approx n/3$, on the whole depth, where $\bar b$ under the time-dependent law is not the quasi-stationary one. (ii) A lower bound on $R_2$. (iii) The odd top's identity. (iv) Moving Prop.~\ref{prop:hcsim} to \texttt{theory/}; \texttt{cor:glstrongrel} cites it.
+(i) (RL$_0$), between anticoncentration and [D], and with (ARG) between the weak rows and [D]. Together they are $G_n=O(1)$. For (ARG), the Gram bound $\mathrm{diag}_b(2s+t)\le\mathbb E_{x\sim K^s(b,\cdot)}\mathrm{diag}_x(t)$ [D, \textbf{A1$''$}] moves the question to typical labels after a shift $O(n)$, which $T/n=\frac pr\ln n+O(1)$ tolerates, but \texttt{prop:glargweight} is exponential there, so this is a lead and not a proof. For (RL$_0$), a proof must control the voter process with killing from \emph{bulk} sets, $|A|\approx n/3$, on the whole depth, where $\bar b$ under the time-dependent law is not the quasi-stationary one. (ii) A lower bound on $R_2$. (iii) The odd top's identity.
 
 \section{The shell-0 pair and the strong-additive shape}
 \label{sec:hctunnel}
 
-Script \texttt{tunnelling.py} $\to$ \texttt{results/tunnelling.json}. General statements are in \texttt{theory/gap\_lower\_bound.tex}, \texttt{sec:glsweep} (pointers, not copies). Here: $Q_m$, $q=2$, $\eta=\frac25$, $\alpha=\frac45$, $\beta=\frac15$.
+Script \texttt{tunnelling.py} $\to$ \texttt{results/tunnelling.json}. General statements are in \texttt{theory/gap\_lower\_bound.tex}, \texttt{sec:glsweep}, cited here by label. Here: $Q_m$, $q=2$, $\eta=\frac25$, $\alpha=\frac45$, $\beta=\frac15$.
 
 \textbf{Summary.} The splitting of the pair is one functional $\mathfrak S$ of the biased voter sweeping the cube (\texttt{prop:glsecular}, [D]), and $\mathfrak S(X)=\mathbb E[e^{X\tau};\text{sweep}]$ is the exponential moment of the sweep time (\texttt{prop:glsweeplower}). \textbf{Proved} (Prop.~\ref{thm:hcsandwich}): $\delta2^n\ge c\,n^{\nu_2-1}/\sqrt m$ for the Aut-invariant pair, with $\nu_2=2.03069$ the first-moment number, so $\delta_Q/\delta_K\to\infty$ and the hypothesis ``$Q_m$ is $K_n$ with a $1/m$ drift'' is false, though only by $0.03$ in the exponent. The upper bound is only quasi-polynomial, $n^{O(\ln\ln n)}$, with its last step a sketch; that $\nu_2$ is the exact value is [formal]. Also proved: $K_{\rm SA}\ge0.979$, from the light cone. The local exponent $2.05$ of $\delta2^n$ is finite-size: a direct estimate of $\delta$ at $n=64..2^{24}$ [approximate] gives $1.55,1.32,1.23,1.13,1.06,1.02,1.02,1.01$, still below the limit $1.0307$ at the end, a transient located below. So $p_b=0.5307$ [formal], not $\frac12$ and not near 2. The shell-0 coefficient is $K_0=1.2756$ and with the ladder $K_{\rm SA}=1.282$ [formal], against $K_n$'s $1.25$. The constant is larger than the power at every reachable $n$: $\delta_Q/\delta_K$ is $6.14$ at $n=2^{24}$.
 
@@ -1488,7 +1514,7 @@ After the front, holes decay. $\sum_xv_x$ is the $k=0$ mode, rate exactly $\frac
 t_{\rm half}=t_f(\tfrac12)=1.17489,\qquad t_{\rm fill}=\max_\xi\big[t_f(\xi)+\tfrac53h(\xi)\big]=2.34594\ \ (\xi=0.5656),\qquad
 \nu_2=\frac{3t_{\rm fill}}{5\ln2}=2.03069.
 \]
-$K_n$: $1.15525$ and $2.31049$, $\nu_2=2$. \textbf{Lower side [D]}, Prop.~\ref{thm:hcsandwich}: no closure, no front for $\beta>0$. \textbf{Upper side [formal]}, three steps unproved: mean-field closure at leading order in $m$; $\ln\mathbb E[e^{X\tau}]\le X\,t_{\rm fill}+o(m)$, i.e.\ the tilt does not pick an atypical sweep; and the front for $\beta>0$. The closed forms were checked three ways. \textbf{[V]} The full nonlinear shell ODE (\texttt{--stage mf}, $m\le1280$, no front assumed) gives $t_{\rm half}=1.17489$, $t_{\rm fill}=2.34594$, $\nu_2=2.03069$ after one Richardson step on a remainder that is $0.09/m$ flat. \textbf{[I]} At $\beta=0$ the same formula returns $t_f(1)=\ln(1+\sqrt2)=0.88137$, the known antipodal first-passage constant of Richardson's model on the cube (Fill--Pemantle; Bollobás--Kohayakawa; Martinsson; quoted from memory, not in \texttt{theory/sources}). \textbf{[V]} Simulated sets: mean distance from the seed at $w=n/2$ is $7.56$ and $9.44$ at $m=16,20$ (uniform: $8$, $10$; mean field $7.45$, $9.32$), and the last hole sits at mean distance $0.523,0.530,0.530,0.533\,m$ at $m=8,10,12,16$, past $m/2$. The comparator is not $\xi^*=0.5656$: the hole flow at zero momentum is $\dot\xi=\beta(1-2\xi)$, so the saddle relaxes from $0.5656$ at $t_f(\xi^*)$ to $0.5416$ at $t_{\rm fill}$. That is also the sign pattern of the ladder splittings: even above odd at $k=0$, odd above even at $k=1$ (table in \S\ref{sec:hcladder}).
+$K_n$: $1.15525$ and $2.31049$, $\nu_2=2$. \textbf{Lower side [D]}, Prop.~\ref{thm:hcsandwich}: no closure, no front for $\beta>0$. \textbf{Upper side [formal]}, three steps unproved: mean-field closure at leading order in $m$; $\ln\mathbb E[e^{X\tau}]\le X\,t_{\rm fill}+o(m)$, i.e.\ the tilt does not pick an atypical sweep; and the front for $\beta>0$. The closed forms were checked three ways. \textbf{[V]} The full nonlinear shell ODE (\texttt{--stage mf}, $m\le1280$, no front assumed) gives $t_{\rm half}=1.17489$, $t_{\rm fill}=2.34594$, $\nu_2=2.03069$ after one Richardson step on a remainder that is $0.09/m$ flat. \textbf{[I]} At $\beta=0$ the same formula returns $t_f(1)=\ln(1+\sqrt2)=0.88137$, the known antipodal first-passage constant of Richardson's model on the cube (Fill--Pemantle; Bollobás--Kohayakawa; Martinsson; quoted from memory). \textbf{[V]} Simulated sets: mean distance from the seed at $w=n/2$ is $7.56$ and $9.44$ at $m=16,20$ (uniform: $8$, $10$; mean field $7.45$, $9.32$), and the last hole sits at mean distance $0.523,0.530,0.530,0.533\,m$ at $m=8,10,12,16$, past $m/2$. The comparator is not $\xi^*=0.5656$: the hole flow at zero momentum is $\dot\xi=\beta(1-2\xi)$, so the saddle relaxes from $0.5656$ at $t_f(\xi^*)$ to $0.5416$ at $t_{\rm fill}$. That is also the sign pattern of the ladder splittings: even above odd at $k=0$, odd above even at $k=1$ (table in \S\ref{sec:hcladder}).
 
 \textbf{The boundary profile.} The even top is exactly the chain with the mean boundary $\bar b_w$ (\texttt{rem:glmeanchain}). At $n=32$ [exact], $\bar b_w/[m\,w(n-w)/(n-1)]=0.855,0.786,0.760,0.749,0.745,0.747,0.752,0.758$ at $w=2,4,\dots,16$: flat, as if $\bar b_w\approx(m-c)w(1-w/n)$ with $c\approx1.25$. That form with $c$ bounded is false past $m=5$. Simulated $b/[mw(1-w/n)]$ at $w=n/64,n/8,n/2,7n/8$ is $0.842,0.814,0.834,0.921$ at $m=16$ and $0.865,0.830,0.840,0.925$ at $m=20$, so $c=2.7$, $3.2$ at $n/2$. The growth is in the mean-field part. Against the mean-field boundary, $(1-b_{\rm sim}/b_{\rm mf})m$ at $w=n/64,n/2,7n/8$ is $2.14,1.70,0.93$ at $m=16$ and $2.20,1.68,0.92$ at $m=20$: the correlation part is $m-c'$ with $c'$ bounded and stable. So the sets are not random-like, and what decides $\nu_2$ is the seed's cloud, not unusual small-boundary sets. The correlation at scale $1/m$ gives the constant, not the power.
 
@@ -1497,8 +1523,8 @@ $K_n$: $1.15525$ and $2.31049$, $\nu_2=2$. \textbf{Lower side [D]}, Prop.~\ref{t
 
 Edges ring at rate 1, $t=T/|E|$, $p(t)=\frac12(1-e^{-2\alpha t})$. The front formula above is not a closure on the first moment: $U^{\{0\}}_x(t)=e^{s_0mt}p^{|x|}(1-p)^{m-|x|}$ is $e^{tL}$ exactly, and \texttt{prop:glfirstmoment}(a) makes it an upper bound on the occupation. $t_f$ and $t_{\rm fill}$ are therefore exact properties of $L$; only their reading as the true front and the true sweep time is formal. Harper's profile: a $w$-set in $Q_m$ spans at most $f(w)=\sum_{i<w}\operatorname{popcount}(i)$ edges, so $b(A)\ge b_{\min}(w)=mw-2f(w)$ with $w=\min(|A|,n-|A|)$.
 
-\begin{proposition}[the proved side of the cell]\label{thm:hcsandwich}
-\textbf{[DERIVED]} Licences: \texttt{lem:glbiased}, \texttt{lem:gldual}, \texttt{prop:glsecular}, \textbf{A7}. $q=2$, $X_\pm$ the Aut-invariant tops.
+\begin{proposition}[the proved side of the strong-additive entry]\label{thm:hcsandwich}
+\textbf{[DERIVED]} Assumptions used: \texttt{lem:glbiased}, \texttt{lem:gldual}, \texttt{prop:glsecular}, \textbf{A7}. $q=2$, $X_\pm$ the Aut-invariant tops.
 \begin{enumerate}
 \item[(i)] For $m\ge5$: $X_-<\frac35m<X_{\mathcal I}$. So \texttt{prop:glsecular} holds at both tops as positive expectations.
 \item[(ii)] For $0\le X\le\frac35m$ and $\xi^*=0.5656$: $\ln\mathfrak S(X)\ge X\,t_{\rm fill}-\frac{X}{2s_0m}\ln m-C$. At $X_+$: $\mathfrak S(X_+)\ge c\,n^{\nu_2}/\sqrt m$, with $\nu_2=2.03069$.
@@ -1561,9 +1587,9 @@ $n$ & $\varepsilon$ & exact shell 0 & form & $T_0$ local & $T_0$ form\\
 
 \textbf{Ladder.} By \texttt{lem:gldual} the occupancy deviation from a fixed seed is the hole field $\frac34v_x$, and the bulk is close to a product law, so $L^1$ small needs $\chi^2=3\sum_xv_x^2$ small: Parseval over the shells. This is the reason for the RSS law of \S\ref{sec:hcladder}. Shell 0 alone is $3(\sum v_x)^2/n=1$ at $t_0=t_{\rm fill}-\frac56\ln2=1.76832$, so $K_0=t_0/(2\ln2)=(\nu_2-\frac12)/r=1.2756$. The two forms are one algebraic identity, not two checks. All shells: $t_\chi=1.77705$ from the ODE, $K_{\rm SA}=1.2819$. So $q=r(K_{\rm SA}-K_0)=0.0076$ [formal]. The factor $n^{0.0076}$ reaches 2 near $m=130$.
 
-\textbf{The form at large $n$} (path $n\to\infty$ at fixed $\varepsilon$, $T\ll1/\delta$). (i) There is no $\ln\ln n$: $T-T_0=\Theta(n)$ at fixed $\varepsilon$, so the depth is $T/n=\frac1R(\ln g_0+\ln(1/g_\varepsilon))$. (ii) The $\ln(1/\varepsilon)$ coefficient is $1/r$: each momentum's deviation enters through a convolution with the wait, so the tail at rate $r$ dominates. Argued, not checked: $q$ is unobservable at any size this project can reach, and on the path $\varepsilon\to0$ at fixed $n$ the ladder is gone anyway. (iii) $b_Q/\sqrt n$ does not keep its local exponent at $n=16..32$, which is about $1.2$ through $b=\delta A_{\rm mem}/\lambda$ ($1.5$ from the curve slopes, whose $n=16$ point is low). It reaches $\approx7$ and then creeps as $n^{0.03}$.
+\textbf{The form at large $n$} (path $n\to\infty$ at fixed $\varepsilon$, $T\ll1/\delta$). (i) There is no $\ln\ln n$: $T-T_0=\Theta(n)$ at fixed $\varepsilon$, so the depth is $T/n=\frac1R(\ln g_0+\ln(1/g_\varepsilon))$. (ii) The $\ln(1/\varepsilon)$ coefficient is $1/r$: each momentum's deviation enters through a convolution with the wait, so the tail at rate $r$ dominates. Argued, not checked: $q$ is unobservable at any computable size, and on the path $\varepsilon\to0$ at fixed $n$ the ladder is gone anyway. (iii) $b_Q/\sqrt n$ does not keep its local exponent at $n=16..32$, which is about $1.2$ through $b=\delta A_{\rm mem}/\lambda$ ($1.5$ from the curve slopes, whose $n=16$ point is low). It reaches $\approx7$ and then creeps as $n^{0.03}$.
 
-\subsection{The cell}
+\subsection{The strong-additive table entry}
 
 \begin{center}
 \small\setlength{\tabcolsep}{4pt}

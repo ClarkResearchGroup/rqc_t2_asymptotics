@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-`PATTERN.md` 2.5b for `graphs/star`, same-sign sector: a POINTWISE closed form
+`graphs/star`, same-sign sector: a POINTWISE closed form
 for the dominant EIGENVECTOR itself, as an object, before and independently of
 any amplitude.  The amplitude then falls out with no fitted constant, at every
 label at once rather than at the two that happen to have been measured.
@@ -19,8 +19,7 @@ with the eigenbasis orthonormal in `L2(pi)` of `b`'s OWN PARITY BLOCK (`A7`),
 
 `G` is the normalised degree-1 Krawtchouk mode TIMES A TILT.  The tilt is `1` at
 `y = ybar` -- which is why the `L2(pi)` overlap with the plain linear mode tends
-to `1` while the POINTWISE values at the two extremes are off by `23%` at `q=2`
-(`working_notes.md`).  The tilt is the whole content of the form.
+to `1` while the POINTWISE values at the two extremes are off by `23%` at `q=2`.  The tilt is the whole content of the form.
 
 `H` is the hub bit's back-reaction.  The hub is a FAST coordinate -- every gate
 touches it -- while the leaf weight is slow, so `H` is `O(1/n)` in the
@@ -30,7 +29,7 @@ the amplitude and costs a factor of `~7` in the componentwise residual (stage B)
 WHERE IT COMES FROM.  Not fitted: derived from the `2n`-state lumped chain by
 adiabatic elimination of the hub bit, which turns `K u = lambda u` into a first
 order ODE for `G` with `theta = n(1 - lambda_1) = 1 - q^-2` as the eigenvalue
-input.  The derivation is in `theory_working_notes.tex`, the subsection deriving
+input.  The derivation is in `derivations.tex`, the subsection deriving
 the dominant eigenvector from the `2n`-state lumped chain ("Where it comes
 from"); it introduces exactly one
 approximation (`G` smooth on the scale `1/n`) and no free constant.
@@ -53,8 +52,8 @@ THREE CONSTRAINTS, cheapest first, each able to fail (stages B, C, D):
      `lambda_1`, i.e. the local rate `[(Qu)-u]/u` at every state
   C  the ratio `u_1(0,n-1)/u_1(0,0) -> -s^(-(1-q^-2))` (`-3^(3/4)` at `q=2`)
   D  the POINTWISE relative residual against exact data, at both labels and at
-     every component -- never an `L2` distance, which `PATTERN.md` 2.5b and 0.3
-     say is structurally unable to certify an amplitude
+     every component -- never an `L2` distance, which
+     is structurally unable to certify an amplitude
 
 Run: python families/graphs/star/eigenvector.py
 """
@@ -77,7 +76,7 @@ from families.graphs.star import reduced                           # noqa: E402
 
 OUTDIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'results')
 
-#: `PATTERN.md` 0.3: a relative rate is `0/0` at the node `y = ybar`, where the
+#: A relative rate is `0/0` at the node `y = ybar`, where the
 #: eigenvector changes sign.  Components below this fraction of the peak are
 #: excluded from RELATIVE residuals and reported as a count, never silently.
 NODE_TOL = 0.15
@@ -256,9 +255,9 @@ def stage_D_pointwise(qs, ns):
     """ CONSTRAINT 3.  POINTWISE relative residual `|u_exact/u_form - 1|`, at
     the two labels and as a max over every component away from the node.
 
-    Never an `L2` distance: `PATTERN.md` 0.3 says an `L2`-accurate eigenvector
+    Never an `L2` distance: an `L2`-accurate eigenvector
     pins the amplitude only to `2 eta/sqrt(sigma(b))`, and this family's own
-    measurement (`working_notes.md`) is a `1.2e-3` `L2` error sitting beside a
+    measurement is a `1.2e-3` `L2` error sitting beside a
     `23%` amplitude error, at `pi_max` rather than in the tail.
     """
     rows = []
@@ -329,7 +328,7 @@ def stage_parity(qs, ns):
     blocks are the same chain to `O(q^-n)` -- which is why one `G` serves both,
     and it predicts the splitting decays like `q^-n`.
 
-    `theory_working_notes.tex` records the splitting as "geometric with ratio ~0.53 per unit
+    `derivations.tex` records the splitting as "geometric with ratio ~0.53 per unit
     `n`" at `q=2`, not `1/n^2`.  `q^-n` is the closed form for
     that `0.53`, and it is checked here at three `q` rather than one.
     """
@@ -358,10 +357,10 @@ def stage_ladder(qs, ns, jmax=3):
         u_j              ->  He_j(x)/sqrt(j!),    x = sqrt(n) G(y),
 
     with `He_j` the probabilists' Hermite polynomial.  `G` is the Koenigs /
-    Schroeder linearizer of `PATTERN.md` 0.5: every mode at the top is a
+    Schroeder linearizer: every mode at the top is a
     polynomial in the SAME coordinate, and `j=1` is the amplitude-carrying one.
 
-    This DERIVES two things `theory_working_notes.tex` had as `[F]`: the gap constant
+    This DERIVES two things previously only fitted (`[F]`): the gap constant
     `1-q^-2`, and the equally spaced ladder `1-lambda_2 = 2(1-lambda_1)`.
     """
     rows = []
@@ -425,7 +424,7 @@ def stage_teeth(n=128, q=2):
                 'decays': bool(errs[256] < errs[64]/2.0),
                 'caught': bool(errs[256] > 0.1)})
 
-    # (c) the q=2 collision the brief warns about: at q=2 the tilt exponent
+    # (c) a q=2 collision: at q=2 the tilt exponent
     #     1/q^2 = 1/4 and the alternative reading 1-q^-2 = 3/4 are different
     #     numbers, but 2/(q^2+1) and q/(q^2+1) both read 0.4 there.  Check the
     #     WRONG exponent is refuted at q=2 as well as at q=3.

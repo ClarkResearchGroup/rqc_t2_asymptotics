@@ -27,11 +27,17 @@ Licensing Them}
 \maketitle
 
 \begin{abstract}
-This is a working reference, not a paper. It records the simplified and
+This is a reference document. It records the simplified and
 rearranged forms of each convergence notion that the code actually evaluates,
 and the architecture assumptions each one rests on. Read
 \texttt{convergence\_notions.tex} first: definitions live there, and this
 document is about how the notions are computed and why that is allowed.
+A \emph{route} is one way of computing a quantity; a \emph{family} is a circuit
+architecture, with its own folder under \texttt{families/}; a \emph{row
+functional} is a quantity computed from a whole row of the kernel; \#1--\#8 are
+the numbers of the notions in \texttt{convergence\_notions.tex}, with \#2$'$ the
+strong version of the spectral gap \#2. The tags in brackets, such as
+\textbf{[DERIVED]}, are defined there too.
 \end{abstract}
 
 \section{Notation and the shared object}
@@ -49,8 +55,7 @@ reference; two sectors at $k=2$, same-sign $(2,0)$ and mixed $(1,1)$.
 
 \subsection*{Every notion is a readout on one array}
 
-This is the framing worth carrying, and it is what the rest of this document
-exploits. Three consequences, in decreasing order of obviousness.
+Three consequences, in decreasing order of obviousness.
 
 \begin{itemize}
   \item One implementation of $\cK$ serves every notion and every family; the
@@ -60,10 +65,9 @@ exploits. Three consequences, in decreasing order of obviousness.
         costs rather than nine independent derivations.
   \item \textbf{A bug in $\cK$ is a bug in all nine numbers simultaneously and
         in a correlated way.} Cross-checking one notion against another
-        therefore certifies almost nothing. The kernel has to be gated against
+        therefore certifies almost nothing. The kernel has to be checked against
         an \emph{independent} construction --- one that does not share the
-        closed forms, the factorisation, or the Haar reference --- and every
-        gate quoted in \S2(e) is of that kind.
+        closed forms, the factorisation, or the Haar reference --- and every check quoted in \S2(e) is of that kind.
 \end{itemize}
 
 \paragraph{Three readout classes.} Cost and numerical behaviour track the class,
@@ -100,7 +104,7 @@ it carries.
 \paragraph{Support. Ratios need a relative tolerance, not \texttt{> 0}.}
 Ratios are formed only where $\pi_{\vec b}(\vec a)>0$. A reference row computed
 from traces places its exact zeros at $\pm10^{-17}$, and a bare \texttt{> 0}
-test admits them, after which the ratio is noise: an earlier implementation produced a
+test admits them, after which the ratio is noise: this has produced a
 spurious $\varepsilon_r=1.078$ on an ensemble whose true value is exactly $0$.
 Closed-form references have exact zeros and are safe; computed ones are not.
 
@@ -116,9 +120,8 @@ $0$ --- do not exclude it.} With the correct reference its TVD is exactly zero,
 so including it changes no number; excluding it means \textbf{no row functional
 ever exercises the reference at the one label where a closed form is most likely
 to be wrong}. Converting the exclusion into a standing
-assertion costs nothing and turns a masked case into a test. The current shared
-implementation is correct at that label, which
-is exactly the moment to install the assertion rather than after it is not.
+assertion costs nothing and turns a masked case into a test. The shared
+implementation is correct at that label; install the assertion anyway.
 
 \section{The reductions}
 
@@ -135,7 +138,7 @@ is carried across from a paper. Where a reduction is only a bound, the
 under-reports an error is dangerous in a way that one which over-reports is not.
 
 \paragraph{On (e).} Every cost and reach figure below was \textbf{measured with
-an earlier implementation}, on its own hardware, and has \textbf{not been
+an implementation that is not part of this code}, on its own hardware, and has \textbf{not been
 re-run}. Treat the figures as order-of-magnitude guidance, not as benchmarks of
 this code. The consolidated table:
 
@@ -150,7 +153,7 @@ full $2^n$, one row   & $2^n$ sparse & $n\approx20$ & single label only \\
 full $2^n$, all rows  & $2^n\times2^n$ & $n\approx12$ & $2.1$\,GB at $n{=}14$ \\
 spectral, dense       & $2^{n}$ block & $n\approx14$ & \\
 spectral, iterative   & matvec        & beyond $14$ & certified \\
-lumped, exchangeable  & $O(n^2)$      & $n\approx36$--$40$ & \S2.9; \textbf{not} general \\
+lumped, exchangeable  & $O(n^2)$      & $n\approx36$--$40$ & \S\ref{sec:lumped}; \textbf{not} general \\
 shell, fixed label    & $O(n)$        & $n\gtrsim10^3$ & lower bound only \\
 \bottomrule
 \end{tabular}
@@ -159,7 +162,7 @@ shell, fixed label    & $O(n)$        & $n\gtrsim10^3$ & lower bound only \\
 \noindent In that implementation the all-$h$ lumped
 route reaches $n=36$ in $17$\,s, and \textbf{everything on a production path is
 inside the $120$\,s cap.} The single exception is the
-tester SDP ($\sim9$ minutes), which certifies \S2.8 and is a one-time validation
+tester SDP ($\sim9$ minutes), which certifies \S\ref{sec:measurable} and is a one-time validation
 oracle rather than a computational route; its result is quoted here, not
 re-run.
 
@@ -197,8 +200,8 @@ $(2,0)$ rather than a third sector. \emph{(e)} Free.
 \subsection{A common cause for A1, A1$''$ and reversibility}
 \label{sec:palindrome}
 
-\textbf{Derived here.} It generalises the argument Belkin
-uses for brickwork in \texttt{app:psd\_circuits}, and it is why a
+\textbf{Derived here.} It generalises the argument that Belkin, Allen and Clark (``Belkin''
+below) use for brickwork in their appendix \texttt{app:psd\_circuits}, and it is why a
 \emph{depth-parity} restriction keeps reappearing --- \textbf{not always the
 same parity}, which is the trap \S\ref{sec:parity} exists to defuse. One lemma,
 three consequences (A1, A1$''$, A6), and a parity that is \emph{derived} from
@@ -288,7 +291,7 @@ unitary word $U=g_T\cdots g_1$, which the second moments do not determine.
 \textbf{Every family here has layers
 of independent Haar gates}, where (P$_\Lambda$) and (P$_L$) coincide, but the
 separation is what makes (1) and (2) usable for a family specified by a moment
-operator alone, which is how an exchangeable family arrives at the shared seam
+operator alone, which is how an exchangeable family enters the shared code
 (\texttt{approximations.tex}, ``Why one is separable'').
 \end{remark}
 
@@ -297,8 +300,8 @@ The lemma is stated for a word of \emph{layer} moment operators, which presumes
 the layers independent. Where they are not, the same argument runs after
 conditioning on whatever makes the two halves independent and
 inversion-related --- which is exactly the middle-layer conditioning by which
-Belkin proves A1$''$ for permuted brickwork despite its layers being drawn from
-one another. So PB is not an exception to the mechanism; it is the mechanism
+Belkin proves A1$''$ for permuted brickwork (PB), despite its layers being drawn
+from one another. So PB is not an exception to the mechanism; it is the mechanism
 applied conditionally.
 \end{remark}
 
@@ -407,8 +410,10 @@ $\Delta$ with eigenvalues $\mu$: $\Delta^{T}$ has eigenvalues $\mu^{T}$, which
 are $\ge0$ for all $\mu$ when $T$ is even, and $\ge0$ for some odd $T$ only if
 every $\mu\ge0$. $\square$
 
-\noindent\textbf{Measured, not only derived} ($40$ seeds on the
-constructed non-PCG witness): $\Delta_T=\Delta^{T}$ to $1.2\times10^{-16}$,
+\noindent\textbf{Measured, not only derived} ($40$ seeds on the constructed
+non-PCG ensemble of \texttt{tests/witness.py}, ``the witness'' below; PCG,
+parallel complete graph, is Belkin's name for the perfect-matching family):
+$\Delta_T=\Delta^{T}$ to $1.2\times10^{-16}$,
 $\Delta$ Hermitian to $10^{-17}$, $\lambda_{\min}$ of the symmetric part
 $\approx-3\times10^{-15}$ at even $T$ and genuinely negative
 ($-1.6\times10^{-2}$ to $-5.5\times10^{-1}$) at every odd $T$ --- the
@@ -442,7 +447,7 @@ even/odd distinction never arises. The parity clause bites in exactly two
 places: \textbf{brickwork}, which fails A2 and so is governed by
 Lemma~\ref{lem:period} with $p=2$; and \textbf{ensembles specified only by a
 moment operator} rather than as a gate rule --- constructed witnesses, and the
-exchangeable seam of \texttt{approximations.tex} --- where nothing forces
+exchangeable families of \texttt{approximations.tex} --- where nothing forces
 $\Delta\succeq0$ and the even-depth clause is the only thing available.
 \textbf{So the trap is not academic and it is not brickwork's:} it fires on the
 non-gate-rule ensembles, which are precisely the ones outside
@@ -683,8 +688,8 @@ every ensemble, every gate, every depth. The lemma's symmetry hypothesis is
 \textbf{also} automatic there: every two-state chain is reversible, so A6 comes
 free.
 
-\textbf{So a two-state class is a \texttt{[GUARD]} on the block shape and can
-never be evidence about the collapse}: the answer to
+\textbf{So a two-state class is a \texttt{[GUARD]} on the block shape (recorded,
+not evidence) and can never be evidence about the collapse}: the answer to
 ``what would have to change for this to fail?''
 is \emph{nothing}. Check $|C|$ and the rank of $u$ before quoting any collapse
 observation as a confirmation.
@@ -753,8 +758,7 @@ deviation --- rather than being an unexplained observation.
 \textbf{A confounded experiment.} Projecting
 the single \emph{negative} eigenvalue out of $\Delta$, re-propagating and
 getting $1.00$
-at every $T=1\dots6$ looks like confirmation ``by deletion rather than by
-inference''.
+at every $T=1\dots6$ looks like confirmation.
 \textbf{It does not discriminate the mechanism}, because
 deleting the \emph{positive} eigenvalue instead \emph{also} gives
 $1.00/1.00/1.00/1.00/1.00/1.00$ (\textbf{[VERIFIED]}, both directions run
@@ -803,7 +807,7 @@ Rem.~\ref{rem:coecontrol}.
 non-vacuous confirmation of Lemma~\ref{lem:palindrome}(2)]\label{rem:coecontrol}
 \textbf{[VERIFIED]} Built twice independently (one construction is an $n$-site
 same-sign label kernel written
-from the per-site invariant theory, gated against \texttt{tests/witness.py} at
+from the per-site invariant theory, checked against \texttt{tests/witness.py} at
 $n=2$ to $8\times10^{-16}$ before being used at $n=3$).
 
 Take the same locally invariant ensemble $\cE_T=V_TGV_{T-1}G\cdots GV_0$ at
@@ -839,9 +843,8 @@ degenerate, not merely small.} Its same-sign classes are two-state, so
 \emph{two} of the three hypotheses in play are forced --- rank one by
 Cor.~\ref{cor:twostate}, and A6 because every two-state chain is reversible. A
 control pinned at $n=2$ is testing neither. The COE ensemble is counterexample
-material and is not one of the circuit families; it belongs
-in \texttt{tests/}, for the reason \texttt{tests/witness.py}'s own docstring
-gives.
+material and is not one of the circuit families; it is kept in
+\texttt{tests/witness.py} (\texttt{symmetric\_gate}).
 \end{remark}
 
 \subsection{A1 fails at even brickwork depth, and what that costs}
@@ -1208,7 +1211,7 @@ given \#2.
 
 \begin{remark}[two things that must \emph{not} be inherited from
 Prop.~\ref{prop:sectorsim}]\label{rem:simnotfree}
-\textbf{(1) A cross-sector agreement check is now vacuous.} Any guard that
+\textbf{(1) A cross-sector agreement check is vacuous.} Any guard that
 compares the two sectors' gaps and passes cannot fail, for any family, any $n$,
 any $q$. Keep the field if it is free, but agreement is not evidence of
 anything.
@@ -1393,13 +1396,11 @@ T_\varepsilon\;\le\;\frac{\ln\frac1{2\varepsilon}+\tfrac12\ln\frac1{\pi_{\min}}}
 
 \textbf{The restriction in that sentence is not a technicality.} The same-sign
 kernel has \emph{two} eigenvalues equal to $1$, one per parity block --- measured
-on PM at $n=4$, $|\text{eig}|=1,\,1,\,0.546667,\,0.333333,\dots$ --- so a
+on the perfect-matching family (PM) at $n=4$, $|\text{eig}|=1,\,1,\,0.546667,\,0.333333,\dots$ --- so a
 $\lambda_1$ read off the unrestricted sector kernel is $1$ and
 \eqref{eq:gaptotvd} becomes vacuous \emph{without erroring}. With the
 within-class $\lambda_1$ the bound holds with slack $9.6\times$ (even block) and
-$4.2\times$ (odd block), flat in $T$. The (c) discussion above makes this point
-about \#2 versus \#2$'$; it is repeated on the equation because the equation is
-what gets implemented.
+$4.2\times$ (odd block), flat in $T$.
 
 The conversion cost is $\sqrt{1/\pi_{\min}}$, and $\pi_{\min}$ is exponentially
 small in $n$ in \emph{both} sectors. In the mixed sector
@@ -1572,8 +1573,7 @@ same-sign collapse survives while the mixed one does not.
 (\S\ref{sec:a7}) --- A7 is ``the parity split'' named in (c) above.
 \textbf{For \texttt{brickwork/*} at even depth A1$''$ is not proved, so the
 diagonal route is unlicensed there} and its output is a lower bound of unknown
-tightness. Restated from \S3 and from \S\ref{sec:palindrome} because this is the
-single easiest place in the document to walk past a restriction.
+tightness. (See also \S3 and \S\ref{sec:palindrome}.)
 
 \emph{(e)} $O(|E|2^n)$ per layer per label; the diagonal for all labels needs
 either $2^n$ row propagations or the $2^n\times2^n$ matrix. Reaches
@@ -1596,16 +1596,15 @@ $5.7\times$ at $T=1$ and $5.1\times$ at $T=3$. That it happens to hold at even
 $T$ on that ensemble is not luck --- it tracks hypothesis~(ii), i.e.\ A1$''$,
 which that ensemble satisfies only at even $T$.
 
-\textbf{This is the case the whole citation rule exists for.} ``The relative
+\textbf{This is why a reduction must be cited with its hypothesis.} ``The relative
 error is the max over the diagonal'' is true for the perfect-matching family and
 is true in the same-sign sector wherever A1$''$ holds. Stated without its
-hypothesis it is a family theorem wearing the costume of a general reduction,
+hypothesis it is a theorem about particular families posing as a general reduction,
 and the failure it produces is silent and in the under-reporting direction. The
 family-side statement of the PCG case lives in
 \texttt{families/perfect\_matching/docs/theory/theory.tex} and stays there.
 
-\textbf{That sentence has a proof, and its scope is wider than
-``perfect matching''.} It is Corollary~\ref{cor:gramgaterule} via
+\textbf{The diagonal-max statement has a proof, and its scope is wider than ``perfect matching''.} It is Corollary~\ref{cor:gramgaterule} via
 Lemma~\ref{lem:gramcollapse}, licensed by \textbf{A2} together with
 Prop.~\ref{prop:haarlayerpsd} (whence \textbf{A1$''$}), plus \textbf{A7} for the
 reference row and \textbf{A3}/\textbf{A5} for the kernel form. It is an
@@ -1622,9 +1621,9 @@ $1013$ of $1024$ rows), and it does not contradict
 (Rem.~\ref{rem:witnessreconciled}, where the two are reconciled and the
 witness's $5\times$ is given its mechanism).
 
-\textbf{So (b) above stands unchanged.} The reduction this document licenses for
-the strong relative error is still the full pair max, because \texttt{shared/}
-serves families that do not have A2. What changes is that a \emph{family} route
+\textbf{So (b) above is the general rule.} The reduction this document licenses for
+the strong relative error is the full pair max, because \texttt{shared/}
+serves families that do not have A2. But a \emph{family} route
 which has discharged A2 may compute the diagonal instead and report an equality,
 citing Cor.~\ref{cor:gramgaterule} rather than measuring the ratio.
 
@@ -1644,8 +1643,8 @@ $O(|E|2^nT)$ --- one factor of $2^n$, which is the entire difference between
 the table's $n\approx20$ (one row) and $n\approx12$ (all rows). Memory becomes
 the binding constraint only
 around $n=14$, where several live copies of a $2.1$\,GB array are needed at
-once. This is arithmetic on a reach figure measured with an earlier
-implementation and not re-measured (\S2, note on (e)).
+once. This is arithmetic on a reach figure measured with an
+implementation that is not part of this code, and not re-measured (\S2, note on (e)).
 
 \subsection{\#5, \#6 Additive error}
 
@@ -1657,7 +1656,7 @@ same-sign only for \#5, worst sector for \#6.
 $\TVD=\sum_{\vec a}(R_{\vec b}-\pi_{\vec b})^{+}$ --- the positive part, not
 $\tfrac12\sum|\cdot|$, so that no cancellation occurs in the sum.
 
-\emph{(c)} \textbf{An equality, and an unusually strong one.} Prop.~1 states
+\emph{(c)} \textbf{An equality, and an unusually strong one.} Prop.~\texttt{prop:add} states
 that $\tfrac12\|\Phi_\cE-\Phi_{\rm Haar}\|_\diamond$ \emph{equals}
 $\max_{\vec b}\TVD$: the inequality direction is Hölder, and achievability is
 exhibited at $\rho=\Pi_{\vec b^*}/\operatorname{Tr}\Pi_{\vec b^*}$, so there is
@@ -1695,6 +1694,7 @@ over most of the depth range. Anything reported past the largest $n$ at which an
 all-label sweep was actually run is a lower bound and must be labelled one.
 
 \subsection{\#7, \#8 Measurable error}
+\label{sec:measurable}
 
 \emph{(a)} \texttt{convergence\_notions.tex} Prop.~\texttt{prop:meas}:
 $\varepsilon_m=\varepsilon_a$.
@@ -1713,8 +1713,7 @@ tester (co-strategy) SDP at $n=2$ \emph{sites}, depths $T=1,2$, in
 \textbf{both} sectors, on a \emph{deliberately non-PCG} locally invariant
 ensemble ($\cE_T=V_TGV_{T-1}G\cdots GV_0$ with each $V_i$ a product of
 independent single-site Haar unitaries and $G$ one fixed entangling gate);
-adaptive $=$ parallel $=2\max_{\vec b}\TVD$ to $10^{-6}$. Non-vacuity is gated
-two ways: the cone reproduces
+adaptive $=$ parallel $=2\max_{\vec b}\TVD$ to $10^{-6}$. Non-vacuity is checked two ways: the cone reproduces
 $\tfrac12\|\mathrm{id}-\mathcal D\|_\diamond=3/4$ exactly at $k=1$, and on a
 generic Hermitian objective the adaptive cone strictly beats the parallel one
 by $33$--$48\%$. Underneath it, Prop.~\texttt{prop:add}'s parallel-cone value is
@@ -1724,7 +1723,7 @@ depths, same ensemble, machine precision, importing no PCG code.
 both sectors, and an ensemble chosen to satisfy A3 while \emph{failing}
 PCG-specific facts --- the same file pins a mixed-sector counterexample to the
 diagonal collapse, so it is demonstrably not a friendly ensemble. The SDP solve
-takes $\sim9$ minutes; it was run with an earlier implementation, its script is
+takes $\sim9$ minutes; it was run with an implementation that, like its script, is
 not part of this code, and it has not been re-run.
 
 \textbf{The $k=2$ caveat travels with the statement, always.} The proof turns on
@@ -1974,7 +1973,7 @@ numerical range at roughly half the depth of the direct row route} --- and the
 deep tail it gives up first is exactly where the amplitudes are read
 (\texttt{numerics.tex} \S4).
 
-\textbf{So this lemma is a gate and a retrofit, not a substitute for keeping the
+\textbf{So this lemma is a check and a retrofit, not a substitute for keeping the
 row.} Three uses, in order of value. (i) A \emph{free assertion} on any row
 route: both quantities fall out of the same propagation, so checking
 $\varepsilon_a(T)\le\sqrt{\varepsilon_r^{\rm diag}(2T)}$ costs nothing and
@@ -1995,8 +1994,7 @@ lumped route that drops $m(C)\ge1$ replaces the class term
 $|P[C]-\Pi[C]|$ by $|P[C]-\Pi[C]|/m(C)$, so it \textbf{always under-reports the
 TVD} --- and an under-report satisfies an upper bound trivially. Measured on
 PM at $n=4$, same-sign: true $\TVD=1.1866\times10^{-1}$, multiplicity-dropped
-$6.9218\times10^{-2}$, assertion passes at $T=2,4,6,8$. The guard that does fire
-is the normalisation gate of \S\ref{sec:lumped}: $\sum_CP[C]$ comes back
+$6.9218\times10^{-2}$, assertion passes at $T=2,4,6,8$. The guard that does fire is the normalisation check of \S\ref{sec:lumped}: $\sum_CP[C]$ comes back
 $0.768$ instead of $1.000$, immediately and at every depth.
 
 \textbf{Wrong reference row: invisible when both sides use it.} For the most
@@ -2013,8 +2011,7 @@ push the bounded quantity through the inequality.} An error that
 \emph{deflates} the left side, or that transforms both sides consistently, is
 invisible to it by construction --- not by bad luck, and not fixably. Before
 listing what an assertion catches, ask of each failure mode which way it moves
-the two sides; if the answer is ``down'' or ``both together'', the assertion is
-not the guard for it and a positive gate is needed instead.
+the two sides; if the answer is ``down'' or ``both together'', the assertion is not the guard for it and a positive check is needed instead.
 \end{quote}
 \noindent This is the same conclusion \S\ref{sec:lumped} reaches for
 multiplicities from the other direction, and the two should be read together.
@@ -2135,8 +2132,7 @@ Lemma~\ref{lem:equivariance} applies with $G=S_n$, and:
         under $(j,i)=(s,k-s)$; the general-$h$ chain is one index wider.
         \textbf{The explicit general-$h$ transition matrix is a family fact and
         belongs in \texttt{families/perfect\_matching/docs/theory/theory.tex}}, not here ---
-        it needs the four-block pairing law of a uniform perfect matching, which
-        mentions matchings and therefore fails this document's test.
+        it needs the four-block pairing law of a uniform perfect matching, which is specific to matchings.
 \end{itemize}
 
 \paragraph{The rule. Carry masses, never representatives.}
@@ -2168,7 +2164,7 @@ A lumped TVD with the multiplicities forgotten is not obviously broken. It is a
 sum of positive numbers, it decays with depth, it has the right order of
 magnitude, and it will fit an exponential. \textbf{It is wrong, and it is wrong
 plausibly.} Symmetry reduction is exactly what family code does, so this is the
-most likely silent failure. Gate it against a full-space answer at
+most likely silent failure. Check it against a full-space answer at
 overlapping $n$ rather than against itself: \textbf{no notion goes
 onto a reduced route until it has reproduced the full-space route at every $n$
 where both run.}
@@ -2179,8 +2175,7 @@ two facts must not be generalised to each other.}
 which is the only reason $\varepsilon_r$ is lumpable at all. It does not divide
 out of a difference. \textbf{Corollary: the normalisation guard above does not
 apply to a ratio route} --- $\sum_C P[C]/\Pi[C]\ne1$ --- so a route computing
-\#3 or \#4 on lumped states has no analogous cheap check and needs the
-full-space gate instead.
+\#3 or \#4 on lumped states has no analogous cheap check and needs the full-space check instead.
 
 \paragraph{Lumpability of the kernel is not enough for \emph{either} readout,
 and the deficit is one-sided.}
@@ -2267,8 +2262,7 @@ layer against a true $0.2$: same failure, less obvious.
 known.} \eqref{eq:lumpunder} is one-sided in the same direction as the
 multiplicity-dropping error of \S\ref{sec:chi2} --- \textbf{both
 \emph{under}-report}, which is precisely why a one-sided upper-bound assertion such as
-the $\chi^2$ bridge cannot catch any of them, and why the normalisation and
-mass-conservation gates (which are two-sided) are the ones that fire. Do not
+the $\chi^2$ bridge cannot catch any of them, and why the normalisation and mass-conservation checks (which are two-sided) are the ones that fire. Do not
 expect a bound to serve as a guard against a lumping.
 
 \emph{(c)} \textbf{Equality when the lumping is exact, otherwise not a bound in
@@ -2318,8 +2312,7 @@ expensive families --- nothing to do with their spectra.
 \paragraph{Two readings that are invalid below the numerical floor.}
 Argmax and tie counts. Every class ties at roundoff, so a tie count read below
 the floor reports ``all classes are optimal'' and a bare \texttt{argmax} reports
-index order as a finding. Report a tie count alongside every argmax, and gate
-both on the floor \emph{and} the plateau check of
+index order as a finding. Report a tie count alongside every argmax, and test both against the floor \emph{and} the plateau check of
 \texttt{numerics.tex} \S4.
 
 \subsection{From an exact eigenvector to an asymptotic amplitude: the label sum
@@ -2364,8 +2357,7 @@ are $\pi$-orthogonal, and $\langle f,\mathbf 1\rangle_\pi=\mathbb E_\pi[f]=0$.
 \noindent\textbf{Why this is worth a lemma and not a line.} It converts the
 constant in a closed form from a thing to be discovered into a thing to be
 \emph{computed}, and the computation is one moment of $\pi$ --- available before
-any eigenvector work. It is also the cheapest available gate on an eigenvector
-claim: it is a scalar identity, it is insensitive to the normalisation, and
+any eigenvector work. It is also the cheapest available check on an eigenvector claim: it is a scalar identity, it is insensitive to the normalisation, and
 unlike a residual check it does not run through the same kernel construction
 the claim came from. On \texttt{graphs/path} the wall term $w$ of the
 same-sign closed form is exactly $-\mathbb E_\pi$ of the sine sum, to machine
@@ -2740,7 +2732,7 @@ and the orbit spread are safe and \textbf{the identity residual alone is
 not} --- it is a one-label read and inherits the freedom.
 
 This is \texttt{approximations.tex}'s ``never cut inside a cluster''
-(\texttt{prop:nocutinside}, cited by name because it lives in another file)
+(\texttt{prop:nocutinside})
 arriving as an \emph{exactness} condition rather than a tightness one, and it is
 a second reason never to cut inside a cluster. It also sharpens
 \texttt{approximations.tex}'s \texttt{rem:exactdegen}, whose second bullet says
@@ -2787,7 +2779,7 @@ cluster]\label{prop:orbitdeficit}
 \textbf{[DERIVED, unconditional]} Let $m:=1-\|\Pi_Ce_O\|^2$, let
 $\nu_{\min}=\min_{j\in C}\nu_j$ and $\nu_{\rm next}=\nu_{r+1}>\nu_{\min}$. Then
 \[
-  m\;\le\;\frac{R_O-\nu_{\min}}{\nu_{\rm next}-\nu_{\min}} .
+  m\;\le\;\frac{R_O-\nu_{\min}+\nu_{\rm next}\,\pi(O)}{\nu_{\rm next}-\nu_{\min}} .
 \]
 \end{proposition}
 
@@ -2797,10 +2789,10 @@ $c_0^2=\langle e_O,\mathbf 1\rangle_\pi^2=\pi(O)$. The Dirichlet form is
 diagonal in the eigenbasis, so $R_O=\sum_{j\ge1}c_j^2\nu_j$ \emph{exactly}
 (the $j=0$ term contributes $\nu_0=0$). Bound the cluster terms below by
 $\nu_{\min}$ and every other $j\ge1$ term below by $\nu_{\rm next}$:
-$R_O\ge\nu_{\min}(1-m)+\nu_{\rm next}(m-\pi(O))\ge\nu_{\min}(1-m)+\nu_{\rm
-next}m-\nu_{\rm next}\pi(O)$, and $\pi(O)\ge0$ may be dropped only in the
-direction that weakens the bound; solving gives the statement with the
-$\nu_{\rm next}\pi(O)$ term retained, and dropping it is the stated form.
+$R_O\ge\nu_{\min}(1-m)+\nu_{\rm next}(m-\pi(O))$. Solving for $m$ gives the
+statement. The term $\nu_{\rm next}\pi(O)$ is the weight of $e_O$ on the
+stationary mode and cannot be dropped: that would strengthen the bound. It is
+negligible when $O$ carries little stationary mass.
 \end{proof}
 
 \paragraph{The reduction, and the exact condition licensing it.}
@@ -2808,11 +2800,11 @@ Under Lemma~\ref{lem:equivariance}'s hypotheses, with $C$ a union of complete
 eigenspaces and \emph{$G$-invariant} (Prop.~\ref{prop:orbitsymmetric}),
 \[
   \boxed{\;A_C(\vec b)=\frac{1-m}{|O|\,\pi_{\vec b}(\vec b)},\qquad
-  m\;\le\;\frac{R_O-\nu_{\min}}{\nu_{\rm next}-\nu_{\min}}\;}
+  m\;\le\;\frac{R_O-\nu_{\min}+\nu_{\rm next}\,\pi(O)}{\nu_{\rm next}-\nu_{\min}}\;}
 \]
-\textbf{so the amplitude is constant-free precisely when the argmax orbit's
-escape rate sits close to the cluster's relaxation rate \emph{on the scale of
-the gap below the cluster}.} Every quantity in the bound is a spectral read with
+\textbf{so the bound shows the amplitude to be constant-free when the argmax
+orbit has small stationary mass and its escape rate sits close to the cluster's
+relaxation rate \emph{on the scale of the gap below the cluster}.} Every quantity in the bound is a spectral read with
 nothing fitted, and nothing in it is asymptotic --- it is a bound at each $n$.
 
 \textbf{Direction, and why it is the safe one.} $m\ge0$, so the constant-free
@@ -2830,7 +2822,8 @@ $R_O\approx\nu_{\min}$ alone does \emph{not} give small $m$. Witness,
 whole leaf shell have the \emph{same} escape rate $R_O/\nu_1=1.1837$, and
 $|O|\pi_{\vec b}(\vec b)A_C(\vec b)$ is $0.1062$ for the singleton against
 $0.9557$ for the shell. The bound is vacuous for both there
-($\nu_3/\nu_1=1.145$ puts the right-hand side at $1.27>1$) and correctly refuses
+($\nu_3/\nu_1=1.145$ puts the right-hand side at $1.27>1$ even without the
+$\pi(O)$ term) and correctly refuses
 to separate them. \textbf{``$R_O\approx\nu_1$'' is the available wrong reason
 here}; the criterion is the ratio, and it needs the separation below the
 cluster.
@@ -2904,7 +2897,8 @@ row is \textbf{untested}, not \textbf{negative}.
 \begin{remark}[what the family must still supply]\label{rem:orbitfamilyinput}
 Proposition~\ref{prop:orbitdeficit} reduces the constant-free claim to two
 spectral numbers, $\nu_{\min}$ and $\nu_{\rm next}$, against one closed-form
-number $R_O$, plus one multiplicity comparison. \textbf{That is the whole
+number $R_O$ (and the stationary mass $\pi(O)$, also in closed form), plus one
+multiplicity comparison. \textbf{That is the whole
 family-specific content}, and it is a statement about a \emph{spectrum}, not
 about eigenvectors --- which matters, because the families reporting this
 amplitude are exactly the ones that do not have their mixed-sector eigenvector
@@ -3051,7 +3045,7 @@ computation that makes the splitting available at all.
 proved]\label{rem:balancedunproved}
 Corollary~\ref{cor:balancedsplit}(1)'s hypothesis is discharged \emph{as a
 measurement} in the one family that uses it, and this document does not have a
-proof of it. Nothing instructed anywhere depends on the proof: the operative
+proof of it. No instruction here depends on the proof: the operative
 instruction is clause (3)'s ratio test, which is a check, and the statement below
 is the \emph{explanation} of why that check passes rather than its warrant. The
 distinction is what keeps the resulting amplitude a derivation rather than a
@@ -3217,8 +3211,7 @@ structural proof, which is the more useful form for a new family:
         per-row max, which is false here (Rem.~\ref{rem:rowvsglobal}).
 \end{itemize}
 
-\noindent The per-architecture table, summarised in
-\texttt{belkin\_2designs\_summary.md} \S2:
+\noindent The per-architecture table, after Belkin et al.:
 
 \begin{center}
 \begin{tabular}{lll}
@@ -3245,8 +3238,8 @@ is a genuine restriction on both of those families.
 \emph{An i.i.d.\ family with an indefinite $\Delta$ gets A1$''$ only at
 \textbf{even} depth} --- the opposite half. No such family has a folder here,
 because every gate-rule layer is PSD; the case arises for an ensemble given as a
-moment operator. It is not hypothetical: the constructed non-PCG witness this
-document already cites for the $5.7\times$ off-diagonal is one, measured over
+moment operator. It is not hypothetical: the constructed non-PCG witness
+cited above for the $5.7\times$ off-diagonal is one, measured over
 $40$ seeds (Prop.~\ref{prop:iidparity}).
 
 \emph{PB is not a counterexample to A1$''$.} It is the case where the property
@@ -3406,9 +3399,9 @@ rule --- but ``expected'' is the right word: it is verified at $n\le5$ and
 proved nowhere. A new family should run the one-line check rather than inherit
 the row.
 
-\subsection*{A1$'$. What is NOT an instance of A1 or A1$''$}
+\subsection*{A1$'$. What is not an instance of A1 or A1$''$}
 
-The mistake is easy to make.
+The following is easy to mistake for one.
 
 The perfect-matching label tie $A(h)=A(N-h)$ --- all-zeros and all-ones exactly
 tied from depth $1$ --- is \textbf{not} time-reversal symmetry, in either sense
@@ -3426,7 +3419,9 @@ survives review because the conclusion checks out.
 \subsection*{A2. Layers i.i.d.\ across depth}
 
 The depth-$T$ moment operator is the $T$-th power of the one-layer operator.
-Holds for the perfect-matching family. \textbf{Explicitly false for permuted
+Holds for the perfect-matching family and for \texttt{graphs/*}. Fails for
+\texttt{brickwork/*}, whose layers are independent but alternate between two
+patterns. \textbf{Explicitly false for permuted
 brickwork (PB)}, which draws each matching from the previous one.
 
 A2 implies A1, so a family failing A2 loses two assumptions at once. It does
@@ -3446,8 +3441,8 @@ family & A1 & A1$''$ & A2 & A3 & A5 & A6 & A7$^{\ddagger}$ \\
 \midrule
 \texttt{perfect\_matching}   & yes & yes & yes & yes & yes & yes & yes \\
 \texttt{graphs/*}            & yes & yes & yes & yes & yes & yes & yes \\
-\texttt{brickwork/open\_boundary}   & \textbf{odd only}$^{\ast}$ & \textbf{odd only} & yes & yes & yes & \textbf{odd only} & yes \\
-\texttt{brickwork/periodic\_boundary} & \textbf{odd only}$^{\dagger}$ & \textbf{odd only} & yes & yes & yes & \textbf{odd only} & yes \\
+\texttt{brickwork/open\_boundary}   & \textbf{odd only}$^{\ast}$ & \textbf{odd only} & \textbf{no} & yes & yes & \textbf{odd only} & yes \\
+\texttt{brickwork/periodic\_boundary} & \textbf{odd only}$^{\dagger}$ & \textbf{odd only} & \textbf{no} & yes & yes & \textbf{odd only} & yes \\
 \midrule
 \emph{PB} (no folder) & \emph{separately} & yes & \textbf{no} & yes & yes & \emph{not est.} & \emph{not checked} \\
 \bottomrule
@@ -3524,7 +3519,7 @@ here so the dependency is visible from this side:
         always binds on a route that reaches large $n$. Any reduction here that
         is implemented via a symmetric eigensolve inherits an $n$ ceiling from
         it.
-  \item \textbf{The floor-and-plateau gate} (its \S4). Several entries in \S2
+  \item \textbf{The floor-and-plateau check} (its \S4). Several entries in \S2
         cite it: a floor check alone does not certify a reading, because
         roundoff is not monotone in depth.
 \end{itemize}

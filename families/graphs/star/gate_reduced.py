@@ -3,17 +3,15 @@
 """
 THE GATE THAT COMES BEFORE ANY REDUCED NUMBER IS RECORDED.
 
-The rule: *"Gate the reduced chain against the dense `2^n` route
-on TVD at n=6 and n=8, both sectors, depths 1..6, before recording a single
-reduced-route number. A fast wrong number is the cheapest thing to produce
-here."*  This file is that gate, plus its teeth.
+The reduced chain is compared with the dense `2^n` route on TVD at n=6 and n=8,
+both sectors, depths 1..6, before any reduced-route number is recorded.  This
+file is that gate, plus deliberate corruptions showing that it can fail.
 
 It compares **class masses**, not per-state probabilities times a multiplicity.
 Dropping `m(C)` under-reports and passes every upper-bound assertion; the guard
 that catches it is detailed balance, and the teeth stage below fires it.
 
-It also gates the Haar reference itself, which is the object this project has
-gotten wrong three times: the
+It also gates the Haar reference itself: the
 closed-form `orbit_haar` is compared against `shared.kernels.haar_row` lumped
 onto the same orbits, INCLUDING the mixed sector's all-ones row where the
 support measure would be wrong by exactly 1.0.
@@ -139,8 +137,8 @@ def _carry(p0, Q, ref, depth):
     which object (reference vs propagated mass) and which placement (pre vs post
     reprojection), because both distinctions decide the value.
 
-    WHAT THIS CAN FIRE ON.  `reference_mass_defect` is the guard `PATTERN.md`
-    0.6 item 3 calls the lumped normalisation check.  Measured on this family,
+    WHAT THIS CAN FIRE ON.  `reference_mass_defect` is the lumped
+    normalisation check.  Measured on this family,
     `n = 8`, `q = 2`, `depth = 4`, `h = 2`, `cb = 0`, from
     `results/gate_reduced.json` -- three guards side by side, the first row of
     each pair being the control:
@@ -159,9 +157,8 @@ def _carry(p0, Q, ref, depth):
     `abs((x/x.sum()).sum() - 1)` is `O(eps_mach)` for every finite non-zero `x`,
     so on a **renormalised** corruption this guard is arithmetically incapable
     of returning anything else.  No tolerance repairs that.  The renormalised
-    case -- PM's C3, the strictly nastier one -- is caught by detailed balance
-    and by nothing else here, which is the whole content of `PATTERN.md` 0.6
-    item 3's ranking, now with a live control under it rather than a division's
+    case, the strictly nastier one, is caught by detailed balance
+    and by nothing else here, and this is tested with a live control rather than a division's
     round-off.
 
     The readout itself does not separate them, and **which way it moves is a
@@ -190,7 +187,7 @@ def _carry(p0, Q, ref, depth):
     sectors, all three references, `depth = 4` (`propagated_mass_vs_closed_form`
     in the recorded rows).  Measured instance, `n = 8` same-sign, `m(C)` dropped
     and not renormalised: `0.674, 0.454, 0.306, 0.206` -- geometric in `0.674`,
-    which is `|1 - B|` from the table above, not an independent number.  PM's ratio
+    which is `|1 - B|` from the table above, not an independent number.  the ratio
     gauge is a different object (its invariant is `<pi, u> = 0`, not a mass
     sum), which is why the `8.0e-1` measured there does not transfer here --
     it does not exist
@@ -226,7 +223,7 @@ def _carry(p0, Q, ref, depth):
 
 def stage_teeth(n, q, sector, depth=4):
     """ Three deliberate corruptions of the reduced route, with what catches
-    each.  `PATTERN.md` 0.8 rule 4: a gate never seen to fail is not a gate. """
+    each.  A gate never seen to fail is not a gate. """
     out = []
     from math import comb
     h = 2 if n > 3 else 0
@@ -242,10 +239,9 @@ def stage_teeth(n, q, sector, depth=4):
     # (a) drop the class multiplicity from the reference.  TWO VARIANTS, and
     #     they are different corruptions caught by different guards -- see
     #     `_carry`'s docstring.  `Pi/mult` is exactly "m(C) forgotten"
-    #     and nothing else; the earlier version rebuilt the closed form without
-    #     multiplicities, which in the MIXED sector also silently restored the
-    #     absorbing orbit that `orbit_haar` zeroes, so it was two corruptions at
-    #     once and the mixed row's `tvd_bad` moved when that was fixed.
+    #     and nothing else.  (Rebuilding the closed form without multiplicities
+    #     would, in the MIXED sector, also restore the absorbing orbit that
+    #     `orbit_haar` zeroes: two corruptions at once.)
     idx, states = reduced.orbit_index(n, h)
     mult = reduced.orbit_multiplicity(n, h)
     raw = Pi/mult
@@ -274,7 +270,7 @@ def stage_teeth(n, q, sector, depth=4):
                     float(np.abs(Q.T.sum(axis=1) - 1.0).max())})
 
     # (c) mixed sector only: use the support measure at the all-ones label,
-    #     where the truth is delta_b (PATTERN.md 0.6 item 5, wrong by 1.0)
+    #     where the truth is delta_b (wrong by 1.0)
     if sector == 'mixed':
         hh, cc = n - 1, 1
         good2 = reduced.orbit_tvd_curve(n, q, sector, cc, hh, [depth])[depth]

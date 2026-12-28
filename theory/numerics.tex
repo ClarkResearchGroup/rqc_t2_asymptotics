@@ -97,14 +97,12 @@ where its per-family status is audited --- and it is reversibility \emph{with
 respect to the named measure above}, not with respect to whichever measure
 happens to be stationary.
 
-\paragraph{Three bases, routinely collapsed into two.} This is the distinction
-that goes wrong most often, so it is worth fixing before anything else.
+\paragraph{Three bases, often collapsed into two.} This distinction is easy to get wrong.
 \begin{enumerate}
   \item The \textbf{permutation (cobasis)} representation. Non-orthogonal, and
         the moment operator is \emph{not symmetric} in it even though it comes
         from a Hermitian operator. A real trap --- but \textbf{not} the one that
-        decides solver choice, and mistaking it for that one is how the wrong
-        rule of thumb gets repeated.
+        decides solver choice, and mistaking it for that one gives a wrong rule of thumb.
   \item The \textbf{stochastic gauge}: $\cK$ itself, acting on functions.
   \item The \textbf{symmetrised gauge}: $S=D^{1/2}\cK D^{-1/2}$,
         $D=\operatorname{diag}(\pi)$.
@@ -218,7 +216,7 @@ read, so the failure lands on the quantity of interest and nowhere visible.
 read a tail; the symmetrised gauge, and its factor of two, for small-$n$
 whole-family sweeps.
 
-\textbf{The version to stop repeating:} ``the moment operator is not symmetric
+\textbf{A tempting but wrong rule:} ``the moment operator is not symmetric
 in the permutation basis, so symmetric eigensolvers are a trap.'' Every clause
 is true and the conclusion does not follow --- it is a statement about basis
 (1) of \S1, not about the choice between (2) and (3), and it forbids at small
@@ -413,8 +411,7 @@ and below the pre-asymptotic knee --- and read \emph{three} things:
         \emph{common} window of $n$ for the comparison to mean anything.
 \end{enumerate}
 
-\textbf{The check this replaces, and why the replacement matters more than the
-factor of two.} In particular, setting $\varepsilon_r\approx D$ and
+\textbf{A wrong version of this check.} Setting $\varepsilon_r\approx D$ and
 $\Err=\operatorname{erf}(\sqrt{D/2}/2)$ with the same $D=A\lambda_*^{2t}$ in
 both would predict slope $2\ln\lambda_*$ for $\ln\varepsilon_r$. That
 prediction is wrong, and a check built on it reports a clean factor of $2$ on a
@@ -458,7 +455,7 @@ $\chi^2(T)\sim\lambda_*^{2T}$ decays at twice the rate of the quantity it
 bounds, so it exhausts its numerical range at roughly half the depth of the
 direct route --- giving up the deep tail first, which is the part that matters.
 The reduction and its assumption are stated in
-\texttt{convergence\_reductions.tex} \S2.9.
+\texttt{convergence\_reductions.tex} \texttt{lem:chi2}.
 
 \section{Floors, and why a floor check alone is not enough}
 \label{sec:floors}
@@ -494,7 +491,7 @@ that needs none of the three.
 \begin{quote}
 \textbf{If a computed quantity is positive by construction, assert its sign.} A
 negative value is a \emph{proof} that the floor has been reached, it costs one
-assertion, and it cannot go vacuously green --- because the sign is not
+assertion, and it cannot pass vacuously --- because the sign is not
 something the computation is free to choose.
 \end{quote}
 
@@ -531,9 +528,7 @@ second, independently built chain on the same quantity fires on two rows where
 this one passes, and returns $+2.6\times10^{-16}$ where this one returns
 $+8.3\times10^{-17}$ --- the recurring $8.3\times10^{-17}$ is an ulp pattern of
 one construction. Expect a different count elsewhere; expect ``near a coin
-flip, never a gate'' everywhere. \textbf{Quoting a rate without its
-construction is how it hardens into a constant}, which is the mismatched-window
-error of \S\ref{sec:floors} one axis over. The last
+flip, never a gate'' everywhere. \textbf{Quoting a rate without its construction is how it hardens into a constant.} The last
 row passes while being wrong by $5.9\times10^{18}$ relative. Hence, and this is
 the whole of how it must be stated:
 
@@ -573,9 +568,8 @@ every linear least squares already computes it.
 it.}
 \end{quote}
 
-\noindent This is the other half of ``feed a difference-based extrapolation full
-precision, never a printed table'' (\S\ref{sec:floors}): full precision is
-necessary and not sufficient, because the \emph{sizes} must also sit far enough
+\noindent Feed a difference-based extrapolation full precision, never a printed
+table; but full precision is necessary and not sufficient, because the \emph{sizes} must also sit far enough
 above the floor.
 
 \subsection{A degeneracy tolerance is a floor \emph{and} a ceiling, and both of
@@ -679,8 +673,7 @@ off $w$, it is flat to eleven digits at any depth. The state is not a
 sufficient statistic for its own deviation once the two have converged, and no
 amount of care in the readout recovers it.
 
-\paragraph{And project out the non-decaying component at every step. This is
-the half that gets dropped.} Both deviation gauges live in a subspace that the
+\paragraph{And project out the non-decaying component at every step. This half is easy to drop.} Both deviation gauges live in a subspace that the
 recursion preserves \emph{exactly} and floating point does not:
 
 \begin{center}
@@ -779,8 +772,7 @@ outright and moves the curve by $2\times10^{-6}$; balanced holds it to
 $10^{-13}$.
 
 \paragraph{The guard.} A cell whose scaled sum underflows to zero is not
-imprecise, it is \emph{lost} --- and a far-down entry can still feed a tracked
-amplitude, which has broken a chain before. Every term of the inner sum is
+imprecise, it is \emph{lost} --- and a far-down entry can still feed a tracked amplitude, so losing it can break a chain. Every term of the inner sum is
 $\le1$, so such a cell is bounded above explicitly; assert that this bound lies
 at least a fixed number of nats below its own row maximum, where the next
 reduction would discard it regardless. If the assertion fails, \textbf{raise
@@ -890,8 +882,8 @@ relative error is lumpable at all --- and correspondingly
 $\sum_C P[C]/\Pi[C]\ne1$, so there is no analogous cheap check. A lumped ratio
 route must be gated against a full-space answer instead. \textbf{Do not
 generalise either statement to the other functional.} (Whether a lumping is
-exact at all is a hypothesis about the architecture, audited in
-\texttt{convergence\_reductions.tex} \S2.10.)
+exact at all is a hypothesis about the architecture, audited in \texttt{convergence\_reductions.tex}
+\texttt{lem:lumpreadout}.)
 
 \subsection{Reduction order and dtype: the library chooses the algorithm, and
 it does not choose it for accuracy}

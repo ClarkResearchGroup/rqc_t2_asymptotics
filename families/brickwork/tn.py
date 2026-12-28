@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-The matrix-product (TEBD) route for the two brickwork families.  **STAGING
-LOCATION**, same argument as `cycle_driver.py` and `curves.py`: both families need
-it and `CONVENTIONS.md` section 9 forbids duplicated infrastructure.
+The matrix-product (TEBD) route for the two brickwork families.
 
 WHY BRICKWORK IS THE EASY CASE FOR THIS, AND WHY THAT IS NOT OBVIOUS.  In an
 earlier implementation an MPS module was set aside for being
@@ -47,9 +45,8 @@ gauge holds the relative error fixed instead of letting it grow like `1/eps`.
 Measured, open chain `n = 8`, against the dense route, at `eps = 6.5e-8`:
 **2.3e-8 relative in the deviation gauge, 3.3e-6 in the row gauge** -- and the
 gap is exactly the factor by which `eps` has fallen since depth 10.
-`PATTERN.md` section 0.6 item 6 prescribes this; the open chain's `phase1.py`
-records an EXEMPTION from it (it reads `eps_r` only down to `1e-5`), and this
-module is where that exemption is discharged.  Note it must be the ADDITIVE
+The open chain's `phase1.py` does not do this (it reads `eps_r` only down to
+`1e-5`).  Note it must be the ADDITIVE
 gauge, not the ratio gauge, because the ratio gauge needs `A6` and `A6` fails at
 even depth in both families.
 
@@ -81,8 +78,8 @@ the pair index is `k^T = shared.kernels.edge_transfer(q, sector)`.  This is
 `shared/kernels.py`'s documented convention trap and it is silent: the two agree
 on the diagonal, which is the only entry a diagonal readout looks at, so a
 transposed applier moves the kernel by 0.62 and the diagonal by 7.8e-16
-(`CONVENTIONS.md`, "A gate never shown to fail").  `phase0` for this route runs
-that corruption.
+(`phase0` for this route runs
+that corruption).
 
 **4. The ring's wrap bond costs `O(n)` swaps and NOT a squared bond.**  The
 periodic chain's odd layer carries `(0, n-1)`, which is not nearest-neighbour in
@@ -109,8 +106,8 @@ MAX OVER THE COLUMN `a`.  Two separate facts rescue the quantity the paper
 actually plots and NEITHER is proved:
 
   * the **diagonal collapse** -- `max_{b,a} |K/H - 1| = max_b |K(b,b)/H(b,b) -
-    1|` -- is `[V]` at `n = 4..12` in both families (each family's
-    `theory_working_notes.tex` records it as an observation and does not use it);
+    1|` -- is `[V]` at `n = 4..12` in both families (an observation
+    that the theory does not use);
   * the **dominant-label claim** -- which `b` attains that max -- is `[V]` over
     each family's recorded range, and is a *curve* claim, not an amplitude claim.
 
@@ -375,8 +372,8 @@ class LabelMPS:
 
         Gated against `shared.kernels.stationary` in
         `tests/test_brickwork_tn.py`; this is a second implementation of a
-        formula, which `CONVENTIONS.md` section 9 licenses as duplicated
-        PHYSICS only because it is cross-checked.
+        formula; duplicated PHYSICS is acceptable only because it is
+        cross-checked.
         """
         if sector == 'same':
             if parity not in (0, 1):
@@ -745,8 +742,8 @@ def reproject(state, modes, trunc):
     `(state, leak)` where `leak` is the mass removed, per class.
 
     **This is the single most consequential line in the module** and the module
-    docstring's point 2 has the numbers.  It is `PATTERN.md` section 0.6 item 6
-    -- "carry the deviation and reproject every step" -- and it is the ADDITIVE
+    docstring's point 2 has the numbers.  It is the rule
+    "carry the deviation and reproject every step" -- and it is the ADDITIVE
     form of that rule, which is the only form available here: the ratio gauge
     needs `A6`, and `A6` fails at even depth in both brickwork families.
 

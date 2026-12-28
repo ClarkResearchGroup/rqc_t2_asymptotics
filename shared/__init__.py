@@ -1,1 +1,1 @@
-"""Shared, family-independent machinery. See `CONVENTIONS.md` section 2."""
+"""Shared, family-independent machinery."""

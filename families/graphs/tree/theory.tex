@@ -408,7 +408,7 @@ $q$ & $c_{\rm leaf}(0)$ & $c_{\rm leaf}(0.25)$ & $c_{\rm leaf}(0.5)$ & $c_{\rm l
 \IfFileExists{figures/form_tree_addstrong.png}
   {\includegraphics[width=\linewidth]{form_tree_addstrong.png}}
   {\fbox{pending: form\_tree\_addstrong.png}}
-\caption{Depth to reach $\eps=10^{-3}$, $q=2$, exact ($n=4$--$31$) against $R2$ (walk model; farthest leaf only, and union over leaves) and $R1$ (exact $A_1$, complete trees), root and deepest-leaf probes; the crossover to $R1$ at small $\eps$ is not yet in the exact range reached.}
+\caption{Depth to reach $\eps=10^{-3}$, $q=2$, exact ($n=4$--$31$) against $R2$ (walk model; farthest leaf only, and union over leaves) and $R1$ (exact $A_1$, complete trees), root and deepest-leaf probes; the crossover to $R1$ at small $\eps$ lies outside the exact range.}
 \label{fig:treeaddstrong}
 \end{figure}
 
@@ -611,7 +611,7 @@ $\kappa=\tfrac12$. Measurable coincides with additive exactly
 
 \subsubsection*{$R2$: the walk reduction}
 On any root-to-leaf path the Pauli-support front is \emph{exactly} a
-birth--death walk (proved, not assumed, \texttt{front\_chain.md}: the
+birth--death walk (proved in \texttt{front\_chain.py}: the
 advance and recede streams are independent Poisson regardless of the
 pattern behind the front), up rate $a$, down rate $b$, reflecting at $0$.
 The tree is not a single path; the reduction used here extends this to the
@@ -621,7 +621,7 @@ than proved for the tree the way the path case is proved.
 \subsubsection*{$R1$: the dual QSD and $\ln A$}
 $\ln A(n,v;q)$ comes from the dual quasi-stationary distribution of the
 subset/wall chain, $A=2\theta\,Q^\complement(v\in H)/m_n$
-(\texttt{dual\_qsd.md}), conditional on $\theta$ being $n$-independent (not
+(\texttt{dual\_qsd.py}, \texttt{ttn\_dmrg\_tight.md}), conditional on $\theta$ being $n$-independent (not
 shown) and on $m_n$'s asymptotic form (conjectured $\sim n^{-4}$ from a
 half-tree QSD ansatz, not derived).
 
@@ -700,7 +700,7 @@ those of~\eqref{eq:treemuchar}.
 \subsection{Anticoncentration and Relative Error (Weak)}
 
 Two-class model~\eqref{eq:treeantiweak} against exact $T$ (exact lumped
-route), $n=11$--$31$, $q\in\{2,3,4,8\}$, $\eps=10^{-1}$--$10^{-6}$:
+route: exact computation with symmetric states grouped), $n=11$--$31$, $q\in\{2,3,4,8\}$, $\eps=10^{-1}$--$10^{-6}$:
 within $\pm1.4\%$ (measured per-$n$ band weights, $n\to\infty$ rates $\mu,\nu_2$;
 with every weight a priori ($\omega_\infty$, $w_R$, $a_R$ at $n\to\infty$): anticoncentration
 mean $1.7\%$, max $15\%$ at $n=11$, $\eps=10^{-1}$, and $\le3.5\%$ for $\eps\le10^{-3}$;
@@ -716,7 +716,7 @@ constant & status & source \\
 $\mu$, $\nu_2$ & a priori; rigorous upper bounds & \texttt{mu\_gap.py}, \texttt{leaf\_local.py} \\
 $\omega_\infty$ & numerical (local solver on the canopy tree) & $\omega(d)$, $d\le5$ \\
 $w_R$, $a_R$ & numerical (root-local solver; $\mathbb E_\pi|f_1|$ by Monte Carlo) & \texttt{root\_local.py} \\
-$\nu_2^{(n\to\infty)}=\lim_n$ band gap & numerical identification & holo ED, $n=63,127$ \\
+$\nu_2^{(n\to\infty)}=\lim_n$ band gap & numerical identification & tree tensor network, $n=63,127$ (\texttt{largeq\_tight.md}) \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -805,7 +805,7 @@ cost to $\sim1\%$ at $q=2$ and $\sim5\%$ at $q=8$. The tail rate that enters
 $v^*$ is the walk's own, $(\sqrt a-\sqrt b)^2$, not the hole-relaxation rate
 $\mu(q)$ (\texttt{smoothing\_tight.md}).
 
-\subsubsection*{Accuracy of $\ln A$ (\texttt{dual\_qsd.md})}
+\subsubsection*{Accuracy of $\ln A$ (\texttt{dual\_qsd.py})}
 $82$ vs.\ exact $83$ at $n=15$, $q=2$ -- the one point checked.
 \textbf{[CONDITIONAL]} on $\theta$ (measured $0.47$ at $n=15$, not shown
 constant in $n$) and on $m_n$'s asymptotic form. The few-wall truncation of
@@ -894,12 +894,12 @@ $s(q)$. The through-origin slope $1.05n$ comes from the incomplete-tree
 sawtooth (jumps of $2.4$--$2.8$ at $n=15\to16$, $18\to19$, $23\to24$);
 complete trees give local slopes of $\ln A_{\rm rel}$ of $0.98$ and $0.87$ per
 site, falling toward
-$\ln q$ (\texttt{exploration/relstrong\_*.py}). The rank-truncation $\lambda_1$
+$\ln q$. The rank-truncation $\lambda_1$
 at $n=15$ stored in \texttt{reference/notions.json} is inaccurate (it gives
 $13.7$; the correct value gives $14.16$). Range: mixed
 sector, lumped route, $n\le24$. Argmax pair is the deepest lone-leaf
 single-zero row against its own label at every $n$ checked
-(\texttt{notions.md}~\S5: \texttt{argmax\_orbit\_is\_query\_row\_orbit}
+(\texttt{reference/notions.json}: \texttt{argmax\_orbit\_is\_query\_row\_orbit}
 constant True, site role always leaf, site depth mostly 3 but
 non-monotone in $n$). On incomplete trees the additive-strong $R1$
 amplitude's argmax is a shallow-side leaf instead

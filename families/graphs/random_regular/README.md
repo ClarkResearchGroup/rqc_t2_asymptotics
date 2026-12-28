@@ -63,8 +63,7 @@ reached at fixed `d`.
 - `exact_addstrong.py`: exact depths (`--maxsite` maximises over sites).
 - `rank8_maxsite.py`: 8-eigenvector depths with site selection.
 - `run_seeds.py`: runs many `(n, seed)` jobs in parallel.
-- `theory.tex`: status note. `theory_working_notes.tex`: empty.
-- `optimizations.md`: performance notes. `working_notes.md`: chronological record.
+- `theory.tex`: status note.
 
 ## Running
 

@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-The spectral module for `graphs/path`: `PATTERN.md` section A (G1, G3) and the
-rank step of section 2.4, in one place because two objects are shared.
+The spectral module for `graphs/path`: the subdominant eigenvalue, the spacing
+below it and the degeneracy rule for the rank cut, in one place because two
+objects are shared.
 
 WHAT LIVES HERE AND WHY IT IS ONE FILE.  Every other notion's amplitude step
 needs three things from the spectrum and they are not independent: the
-in-class subdominant eigenvalue (G1), which of the levels below it are LIVE at
-the label being propagated (2.4 test 2), and the degeneracy tolerance that says
+in-class subdominant eigenvalue, which of the levels below it are LIVE at
+the label being propagated, and the degeneracy tolerance that says
 where a rank cut may fall.  Two copies of a tolerance drift, so
 `DEGEN_TOL` and `close_multiplet` are defined once, here, and imported.
 
@@ -17,8 +18,8 @@ the subset sums
     lambda(S) = 1 - sum_{k in S} e_k ,   S subset {1, ..., n-1},
     e_k       = (1 - 2 c cos(k pi / n)) / (n - 1),    c = q/(q^2 + 1)
 
--- a free-fermion spectrum over domain walls (`theory_working_notes.tex`
-`prop:ff`; the eigenvalue is boxed in `theory.tex` under "Dominant eigenspace").
+-- a free-fermion spectrum over domain walls (the eigenvalue is boxed in
+`theory.tex` under "Dominant eigenspace").
 `stage_closed_form` re-gates it here as a whole-multiset match rather than
 inheriting it, because this file is where a consumer would first be hurt by it
 being wrong.
@@ -28,7 +29,7 @@ all consequential:
 
   (a) THE TWO PARITY BLOCKS ARE EXACTLY ISOSPECTRAL.  So the whole same-sign
       sector has every eigenvalue twice, and the number a notion wants is the
-      one taken WITHIN a block (`PATTERN.md` section A G1 -- `A7`).  Within a
+      one taken WITHIN a block (`A7`).  Within a
       block the top levels are simple, so `r = 1` is legal there as far as
       degeneracy goes.
 
@@ -51,8 +52,8 @@ all consequential:
 
 WHAT THIS FILE DOES NOT DO.  It does not read an eigenvector.  Amplitudes,
 `c_i(a*)` and the stabiliser filter live in `eigenvector.py`, which imports
-`close_multiplet` from here.  The split is `PATTERN.md` section A G4's: this
-notion reads an eigenVALUE and never evaluates an eigenvector at a label.
+`close_multiplet` from here.  The split is that this module reads eigenVALUES
+and never evaluates an eigenvector at a label.
 """
 
 import heapq
@@ -114,8 +115,8 @@ def close_multiplet(w_desc, r, tol_=DEGEN_TOL, ceiling=MAX_CLOSABLE_RANK):
     RAISES rather than returning a rank when the multiplet runs off the end of
     the supplied spectrum, or when closing it would need a cut above
     `MAX_CLOSABLE_RANK`.  An unclosable cut is not a smaller problem than a cut
-    inside a multiplet: `PATTERN.md` section 0.3, "truncate by clusters, never
-    inside one"; every odd-rank cut in the mixed sector is illegal.
+    inside a multiplet: truncate by clusters, never inside one; every odd-rank
+    cut in the mixed sector is illegal.
     """
     if r < 1:
         raise ValueError(f'rank must be >= 1, got {r}')
@@ -169,7 +170,7 @@ def top_block_levels(n, q, m=8):
     Best-first over subsets, so this is `O(m log m)` and works at ANY `n` --
     `block_spectrum_closed_form` is `2^(n-1)` and stops around `n = 22`.  The
     subset label travels with the eigenvalue because the live/dead verdict of
-    `PATTERN.md` 2.4 test 2 is recorded against `S`, not against a rank.
+    live/dead verdict is recorded against `S`, not against a rank.
     """
     e = levels(n, q)
     nl = len(e)
@@ -198,7 +199,7 @@ def top_block_levels(n, q, m=8):
 def lambda_1(n, q):
     """ The same-sign SUBDOMINANT eigenvalue, in class (one parity block).
 
-    `PATTERN.md` section 0.6 item 7's indexing: `lambda_0 = 1` is the Haar mode
+    Indexing: `lambda_0 = 1` is the Haar mode
     and this is `lambda_1`, which a Markov textbook calls `lambda_2`.
     Multiplicity 1 within a block; 2 across the sector, by fact (a).
     """
@@ -207,7 +208,7 @@ def lambda_1(n, q):
 
 def lambda_2(n, q):
     """ The next level down within a block, `S = {2}` -- and it is DEAD at the
-    dominant label.  Here for `g_out(1)`, which `PATTERN.md` G3 asks for as a
+    dominant label.  Here for `g_out(1)`, quoted as a
     companion; never as the truncation competitor.  Use `lambda_live_next`. """
     return 1.0 - levels(n, q)[1]
 
@@ -221,7 +222,7 @@ def lambda_live_next(n, q):
     `n = 6, 8, 10, 11, 12` and `q = 2, 3` -- `S = {2}` and `S = {1,3}` dead,
     `S = {1}`, `{3}`, `{1,2}`, `{2,3}` live.  VERIFIED RANGE IS THAT GRID; the
     `n = 7`, `q = 2` measurement shows the obvious combinatorial rule extending
-    it is false deeper down (working notes, exploratory item 5), so this
+    it is false deeper down, so this
     function is a closed form for a measured top-of-band pattern and not for a
     selection rule.
 
@@ -235,8 +236,8 @@ def lambda_live_next(n, q):
 
 
 def g_out_1(n, q, live=True):
-    """ `1 - lambda_next/lambda_1`.  A COMPANION number only (`PATTERN.md` G3
-    item 4): it is a per-layer ratio against a `Theta(1/n)` gap and decays on
+    """ `1 - lambda_next/lambda_1`.  A COMPANION number only:
+    it is a per-layer ratio against a `Theta(1/n)` gap and decays on
     every family in this grid, so it separates nothing.  `D_1` is the
     criterion. """
     nxt = lambda_live_next(n, q) if live else lambda_2(n, q)
@@ -245,7 +246,7 @@ def g_out_1(n, q, live=True):
 
 def D_1(n, q, live=True):
     """ `D(1) = ln(lambda_1/lambda_next) / ln(1/lambda_1)` -- the scale-free
-    spacing, on the LIVE modes by default (`PATTERN.md` section 0.3, G3 item 3).
+    spacing, on the LIVE modes by default.
 
     The LOG form, which is the definition.  The difference form
     `(lambda_1 - lambda_next)/(1 - lambda_1)` is `D_1_difference_form` below and
@@ -279,13 +280,13 @@ def mixed_levels(n, q, m=8):
 # ------------------------------------------------------- the dense `2^n` gate
 def dense_kernel(n, q, sector, gatesets=None):
     """ `K` for one layer via `shared.kernels.apply_layer`, ROW convention:
-    `K[b, a]`, row `b` a probability vector (`PATTERN.md` section 0.6 item 1 --
+    `K[b, a]`, row `b` a probability vector (
     name every applier for the direction it carries).
 
     Written out here rather than imported from `phase0.py`: this file gates a
     closed form and the thing it gates against should be readable where it is
-    used.  That is duplicated *physics* as a cross-check, which
-    `CONVENTIONS.md` section 9 licenses, not duplicated infrastructure.
+    used.  That is duplicated *physics* as a cross-check, not duplicated
+    infrastructure.
     """
     gatesets = ensemble.layers(n) if gatesets is None else gatesets
     Nl = 1 << n
@@ -306,14 +307,14 @@ def parity_index(n, p):
 def mixed_index(n):
     """ The mixed sector's non-absorbing class: every label but the all-ones
     one.  `A7` again, and the recipe is NOT the same-sign one -- the mixed
-    sector conserves nothing and has no parity blocks (`PATTERN.md` A G1).
+    sector conserves nothing and has no parity blocks.
     Applying the parity mask here silently returns `lambda_1 = 1`. """
     return np.arange((1 << n) - 1)
 
 
 def symmetrise(Kb):
     """ `S_ij = sign(K_ij) sqrt(K_ij K_ji)` -- built FROM THE KERNEL, never
-    from `pi` (`PATTERN.md` 2.5).  `sqrt(pi_i/pi_j) K_ij` is the same thing in
+    from `pi`.  `sqrt(pi_i/pi_j) K_ij` is the same thing in
     exact arithmetic and multiplies entries by ratios up to `1e38` in floating
     point, destroying exactly the small entries an amplitude is read from. """
     S = np.sign(Kb)*np.sqrt(np.abs(Kb*Kb.T))
@@ -419,7 +420,7 @@ def stage_accidental_degeneracy(ns=(6, 8, 10, 12, 16, 24), q=2, verbose=True):
 
 def stage_spacing(ns=(4, 6, 8, 10, 12, 16, 24, 32, 48, 64), qs=QS,
                   verbose=True):
-    """ `PATTERN.md` section A G3, items 1, 3 and 4 -- item 2 (`c_i(a*)`) is
+    """ Spacing diagnostics (`c_i(a*)` is
     `eigenvector.stage_live_modes`, which is where the eigenvector is.
 
     The restriction is NAMED in every row: same-sign is taken within one parity
@@ -461,13 +462,13 @@ def stage_spacing(ns=(4, 6, 8, 10, 12, 16, 24, 32, 48, 64), qs=QS,
 
 
 def stage_teeth(verbose=True):
-    """ `PATTERN.md` section 0.8 item 4 / Phase 0b: show the gates can fail.
+    """ Show the gates can fail.
 
     Three corruptions, each aimed at a specific claim this file makes:
       * the WRONG LAYER RULE (`alternating_disjoint` over the same edges) --
         must move the closed-form match;
       * the SAME-SIGN RESTRICTION APPLIED IN THE MIXED SECTOR -- must return a
-        second unit eigenvalue, which is `PATTERN.md` A G1's named failure;
+        second unit eigenvalue, which is the missing-class-restriction failure;
       * an ODD-RANK CUT in the mixed sector -- `close_multiplet` must move it.
     """
     out = {}

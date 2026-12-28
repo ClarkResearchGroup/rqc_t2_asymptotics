@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-`PATTERN.md` Phase 1.3 for `perfect_matching`: the genuine state-space lumping.
+The genuine state-space lumping for `perfect_matching`.
 
 TWO CHAINS, ONE FILE.
 
@@ -27,7 +27,7 @@ initial condition `delta_b` is the singleton class `C(h, 0)`, and the reference
 classes too.  Both facts are needed; lumpability of the kernel alone would not
 let you read a relative error off the lumped chain.
 
-THE TRAP THIS FILE IS BUILT AROUND -- `PATTERN.md` section 0.6 item 3, and the
+THE TRAP THIS FILE IS BUILT AROUND -- class multiplicities, and the
 first lumping corruption.  A lumped route that drops the class
 multiplicity `m(C) = C(h,j) C(n-h,k)` reports a number that is positive, decays
 geometrically, and fits an exponential.  Dropping `m` always UNDER-reports a
@@ -75,13 +75,12 @@ matrix, so `u -> L u` (the function direction) costs nothing -- and the ratio
 gauge's floor is `~eps_mach` independent of `n`, where the additive gauge's is
 `eps_mach * Pi_max/Pi_min`.  Measured on the shell chain at `n = 24` that ratio
 is `5e13`, i.e. an additive-gauge floor of `1e-2`, ABOVE the `1e-3` level
-`PATTERN.md` section 1.1 asks for a depth-to-reach at.  The additive gauge does
+we want a depth-to-reach at.  The additive gauge does
 not reach `n = 24` here; the ratio gauge does.  `u' = L u` is legitimate because
 the lumped chain is reversible (asserted), which makes `L` its own
 time-reversal.
 
-REPROJECTION.  `<Pi, u> = 0` exactly; `u -= Pi.dot(u)` every step
-(`PATTERN.md` section 0.6 item 6).  `run` returns the PRE-projection drift
+REPROJECTION.  `<Pi, u> = 0` exactly; `u -= Pi.dot(u)` every step.  `run` returns the PRE-projection drift
 alongside the curve, because after projecting, `sum_C P[C] = 1` is an identity
 and the normalisation guard would be vacuous at depth -- the drift is
 what still carries information.
@@ -185,8 +184,7 @@ def pi_label(n, q, parity):
     parity -- the closed form of `shared.kernels.stationary(n, q, 'same',
     parity)`, which is asserted entrywise in `phase13.py::gate`.  Entries off
     the parity block are exactly `0.0`, not `1e-17`: a computed reference
-    places its zeros at roundoff and a bare `> 0` support test then admits them
-    (`PATTERN.md` section 0.6 item 2).  Closed forms have exact zeros; this is
+    places its zeros at roundoff and a bare `> 0` support test then admits them.  Closed forms have exact zeros; this is
     one, on purpose.
 
     Exact integer arithmetic then one correctly-rounded division, because the
@@ -289,7 +287,7 @@ def shell_layer_matrix(n, q):
     This is the `h = 0` pair chain -- for the extremal row `b = 0` the
     stabiliser is all of `S_n`, the classes collapse to `|a|` alone, and the
     chain is `O(n)` states.  It is NOT computed that way here, deliberately.
-    `PATTERN.md` section 1.3's "agreement on an empty overlap is not agreement"
+    "Agreement on an empty overlap is not agreement"
     has a sibling: agreement between two names for one computation is not
     agreement either.  So:
 
@@ -393,7 +391,7 @@ def shell_reference(n, q, multiplicity=True, renormalise=False):
 def assert_shell_reference_complete(n, Pi, what='shell chain'):
     """ Every even class is present, or refuse.
 
-    `CONVENTIONS.md` section 6: validity is a code state, and a route outside
+    Validity is a code state, and a route outside
     its declared range raises.  The declared range here is
     `SHELL_REFERENCE_COMPLETE_TO`, measured rather than derived, and this is the
     gate for the readouts that need it -- anything taking a max or an argmax
@@ -516,8 +514,7 @@ def drift_residuals(drift, curve, depths):
 def assert_no_drift(drift, curve, depths, what='pair chain', tol=DRIFT_TOL):
     """ The propagated-mass normalisation guard, taken where it is still alive.
 
-    WHAT THIS CAN FIRE ON, measured rather than asserted (`PATTERN.md` 0.8
-    rule 4).  `n = 8`, `q = 2`, same-sign, worst over query
+    WHAT THIS CAN FIRE ON, measured rather than asserted.  `n = 8`, `q = 2`, same-sign, worst over query
     rows `h = 0..8` and `T = 1..80`, on `phase13.stage_teeth`'s own corruptions:
 
       | case                                   |   abs   |   rel   |

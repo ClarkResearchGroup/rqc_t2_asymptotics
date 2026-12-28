@@ -4,8 +4,8 @@
 The incomplete `d`-ary tree ensemble: what one depth step is, and the graph
 itself.
 
-Ported from an earlier implementation (`incomplete_tree(N, d)`): BFS
-FILL.  Root `0`.  A queue of parents, starting with just the root.  Pop a
+BFS
+FILL (`incomplete_tree(N, d)`).  Root `0`.  A queue of parents, starting with just the root.  Pop a
 parent, give it `min(d, remaining)` children, numbered consecutively from the
 next unused id (`remaining = n - next_id`, so the LAST parent touched may get
 fewer than `d` children if `n` runs out first); each new child is pushed onto
@@ -37,7 +37,7 @@ both from a single deterministic, maximally regular combinatorial rule: as
 local as a graph can be (bounded degree) while still growing its lightcone
 exponentially with depth.
 
-`n` VS `N`.  The ported function's own signature is `incomplete_tree(N, d)`;
+`n` VS `N`.  The original function signature is `incomplete_tree(N, d)`;
 every function below takes `n`, matching the project-wide convention
 (`README.md`, and every other `graphs/*` family) that `n` names the qubit
 count. `N` never appears as a parameter name here.
@@ -55,8 +55,7 @@ leaf) recorded alongside every `T_reach`.
 THE RULE IS `edge_averaged`, same convention as every other `graphs/*` family:
 the outer list `layers()` returns is a MIXTURE (averaged uniformly over the
 `n-1` edges), the inner list is a PRODUCT of simultaneous disjoint gates, and
-every inner list here has exactly one edge. ONE LAYER IS ONE GATE
-(`PATTERN.md` section 0.7): `s` and `T` coincide, no gates-per-layer factor
+every inner list here has exactly one edge. ONE LAYER IS ONE GATE: `s` and `T` coincide, no gates-per-layer factor
 to reconcile.
 """
 
@@ -222,12 +221,12 @@ def site_roles(n, d=None):
 
 def routes():
     """ The named routes producing a number for this family, with the `n`
-    range each is valid on (`CONVENTIONS.md` section 3). Mirrors
+    range each is valid on. Mirrors
     `graphs/prism.routes()`'s `dense_2n` entry.
 
     `valid_n = tuple(range(4, 23))`: the ensemble itself is constructible at
     every `n >= 2` (module docstring), but this is the range actually driven
-    by this family's numerical campaigns -- see `README.md`/`working_notes.md`
+    by this family's numerical campaigns -- see `README.md`
     for what is on disk within it. """
     return {
         'dense_2n': {

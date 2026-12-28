@@ -7,7 +7,7 @@ file's header) and computes no physics beyond that.  This file only draws.
 
     python figures/form_complete.py
 
-CONVENTIONS shared with `form_pm.py` / `figstyle.py`: two panels (quantity,
+Conventions shared with `form_pm.py` / `figstyle.py`: two panels (quantity,
 then `|error|` on a log axis), one legend box on the left panel, colour keyed
 as filled patches, log axes with decade minors never switched off.  See
 `figstyle.py`'s module docstring for why those three are not negotiable.

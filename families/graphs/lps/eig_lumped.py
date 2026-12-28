@@ -6,9 +6,8 @@ is the mixed-sector single-zero row's slow local rate (0.0407, sweep T=200-
 400) a genuine sub-unit eigenvalue of the label kernel, is it present in the
 same-sign sector too (prop:sectorsim), and does it show up at b=0?
 
-Owned by this script only (families/graphs/lps/eig_lumped.py); imports the
-chain assembly unchanged from lumped.py/orbits.py/autgroup.py -- does not
-edit them, does not use shared/solvers.py's Krylov route.
+Imports the chain assembly unchanged from lumped.py/orbits.py/autgroup.py and
+does not use shared/solvers.py's Krylov route.
 
 Builds four LumpedChain objects (b=0x7fffff and b=0, each sector), computes
 the top-8 eigenvalues of M.T (row/left spectrum) via scipy.sparse.linalg.eigs,

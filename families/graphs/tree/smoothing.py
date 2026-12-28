@@ -24,8 +24,8 @@ Biggins/Hammersley velocity plus a Bramson-type log correction:
     s* = argmin.
 
 v* and s* are DERIVED from (a,b) alone (no eps); eps enters only the O(1)
-offset.  phi has a closed form for r=infinity (front_chain.md's busy-period
-MGF); finite r is done numerically from the same expm-propagated X used by
+offset.  phi has a closed form for r=infinity (the busy-period
+MGF of front_chain.py); finite r is done numerically from the same expm-propagated X used by
 walk_fpp.edge_pdf.  See smoothing_tight.md for the numbers.
 """
 import math
@@ -106,7 +106,7 @@ def climb_recursion(x_pdf, hmax=14):
 # ---------------- branching-random-walk velocity v*(q, r) ----------------
 
 def mgf_closed_form(a, b, s):
-    """E[e^{sX}] for r=infinity (front_chain.md's busy-period MGF, solved
+    """E[e^{sX}] for r=infinity (front_chain.py's busy-period MGF, solved
     for the branch with Phi(0)=1); valid for s < mu = (sqrt(a)-sqrt(b))^2."""
     denom = 1 - s
     disc = 1 - 4 * a * b / denom ** 2

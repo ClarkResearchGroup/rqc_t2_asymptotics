@@ -35,7 +35,7 @@ $\varepsilon$-dependent residual.
 
 The leading-order depth formula, which keeps only the $n$-scaling of the
 amplitude, has a depth residual that is flat in $n$ but \emph{not} in
-$\varepsilon$: over nine decades, $\varepsilon\in[10^{-1},10^{-9}]$, it moves by
+$\varepsilon$: over eight decades, $\varepsilon\in[10^{-1},10^{-9}]$, it moves by
 $1.90$ layers. The cause is not the readout $F$ and not a wrong decay rate. The
 amplitude $A$ in $D(2T)=A\lambda_*^{2T}$ is \emph{not a constant}: it is
 $A_{\rm fluid}(n)\,(a\tau_1+c)^2$ with
@@ -110,7 +110,7 @@ readout \emph{relative} rather than absolute accuracy, and
 $\varepsilon=10^{-30}$
 costs exactly what $\varepsilon=10^{-2}$ costs (\S\ref{sec:gauge}).
 
-\paragraph{2. The missing factor of two is the notion's own $2$.} A fitted
+\paragraph{2. A factor of two in the slope is the notion's own $2$.} A fitted
 slope that exceeds the derived one by the factor $1.977$ is the notion's $2$
 (\S\ref{sec:units}). A single datum can suggest otherwise: for
 the same-sign weak row at $n=8$, the notion's measured amplitude $1.586$
@@ -215,7 +215,7 @@ already in the family document). Explicitly at $q=2$:
 $\alpha=1.949540$, $\alpha+\tfrac12=2.449540$,
 $(\alpha+\tfrac12)/\ln(1/\lambda_\infty)=2.673321$.
 
-\eqref{eq:fix} is \eqref{eq:current} with one change: the naked $n^{\alpha+1/2}$
+\eqref{eq:fix} is \eqref{eq:current} with one change: the bare $n^{\alpha+1/2}$
 becomes $(a\tau_1+c)\times$(the exact linearizer amplitude), which reproduces
 $n^{\alpha+1/2}$ to $O(1/n)$ and supplies the missing $\varepsilon$-dependence.
 The $-1.773/n$ term of \eqref{eq:current} is \emph{not} added on top: it is the
@@ -265,10 +265,9 @@ rms misfit (layers)                   & $0.0044$ & $0.0045$ & $0.0042$\\
 \end{tabular}
 \end{center}
 \textbf{[V]}; the input depths are \S\ref{sec:measurement}'s.
-Two constants, nine decades, $0.008$ layers. For comparison, in the same units
+Two constants, eight decades, $0.008$ layers. For comparison, in the same units
 and fitted the same way, the best possible \emph{constant} amplitude leaves
-$1.20$ layers (\S\ref{sec:measurement}), and the two ad-hoc curves that were
-tried leave $0.043$ and $0.042$ layers with two and three constants
+$1.20$ layers (\S\ref{sec:measurement}), and two ad-hoc curves leave $0.043$ and $0.042$ layers with two and three constants
 (\S\ref{sec:coordinate}).
 
 \paragraph{The factor of two.} A slope fitted from the three sizes above,
@@ -288,8 +287,8 @@ the floor is a function of the window.
 \label{sec:derivation}
 
 A reader who only wants the measurement can skip to
-\S\ref{sec:measurement}. This section exists so that when
-\S\ref{sec:which} says ``it must be this step'', the steps are on the page.
+\S\ref{sec:measurement}. This section lays out the steps among which
+\S\ref{sec:which} locates the error.
 
 \subsection{The object}
 
@@ -389,8 +388,8 @@ An ablation run with an earlier implementation is unambiguous about this:
 switching the steps off one at
 a time, \textbf{the erf readout and the Koenigs linearisation are free, and the
 whole gap is F3, and only during the growth phase}.
-The gap was then absorbed into one fitted constant $\kappa(q)$ multiplying the
-amplitude, $\kappa(2)=20.09$, and \eqref{eq:current} drops even that.
+The gap can be absorbed into one fitted constant $\kappa(q)$ multiplying the
+amplitude, $\kappa(2)=20.09$, and \eqref{eq:current} omits even that.
 
 \texttt{approximations.tex} \S\texttt{sec:koenigsresonance} says what replaces
 the closure in the growth phase, and \textbf{the answer is not a constant}.
@@ -571,17 +570,16 @@ bounded but not constant, shape of $F$ & the readout closure\\
 \end{center}
 The first two rows are Lem.~\ref{lem:kappaeps} and its first-order perturbation;
 the third is \eqref{eq:shape}. \textbf{The value of the table is that the first
-row is the only one a fitted constant can address}, and it is the one every
-family document reaches for first.
+row is the only one a fitted constant can address}.
 \end{remark}
 
 \begin{remark}[the shallow-depth slope error and the F3 attribution are the same
 fact]\label{rem:samefact}
-\textbf{[V]} It was observed separately that the residual's error in the
+\textbf{[V]} Two things were observed separately. The residual's error in the
 $\ln\varepsilon$ \emph{slope} is $\sim21\%$ at
 $\varepsilon=10^{-1}\to10^{-2}$ and $\sim14\%$ at $10^{-2}\to10^{-3}$ --- worst
-at large $\varepsilon$, i.e.\ shallow depth, improving with depth --- and,
-separately, that the ablation of \S\ref{sec:F3} attributes the whole gap to F3, the fluid
+at large $\varepsilon$, i.e.\ shallow depth, improving with depth. And the
+ablation of \S\ref{sec:F3} attributes the whole gap to F3, the fluid
 closure during the \emph{growth} phase, which is the shallow regime.
 \textbf{They are the same fact.} The residual table's own increments give
 $22.7\%$ and $14.3\%$ for those two steps (and $10.4\%,8.3\%$ for the next two),
@@ -621,7 +619,7 @@ recoverable with \emph{no fitting at all}:
 $-\ln\!\big(\sqrt\kappa\big)/\ln(1/\lambda_*)$ plus a constant; the depth
 coordinate is the \emph{logarithm} of the thing the models actually disagree
 about. \textbf{Model selection done in the depth coordinate is model selection
-done on a logarithm, and that is why eight decades looked indecisive.}
+done on a logarithm, and that is why eight decades of depths look indecisive.}
 
 \paragraph{What the nine points say in that coordinate.} \textbf{[V]}
 \begin{center}
@@ -638,7 +636,7 @@ max deviation from it             & $0.0726$ & $0.0872$ & $0.0785$\\
 \end{tabular}
 \end{center}
 $\sqrt\kappa$ is \textbf{affine in $\tau_1$ to $0.3\%$ of its range, at three
-$n$, over nine decades of $\varepsilon$ and a $22$-layer window of depth}. That
+$n$, over eight decades of $\varepsilon$ and a $22$-layer window of depth}. That
 is \eqref{eq:resonance} confirmed directly, on the quantity it is a statement
 about, far outside the three-decade window it was established in. It is also, on
 its own, a $10^{-4}$-relative confirmation of $\lambda_*(n)$, since any rate
@@ -719,7 +717,7 @@ $\varepsilon$'' has two answers]\label{prop:order}
         measurement anyone will make lives on the divergent branch.
   \item \textbf{So the honest statement is: [D] the amplitude is affine in
         $\tau_1$ in the regime measured, from \texttt{prop:resonance}; [V] it
-        is, to $0.3\%$ of range over nine decades; and [D] an affine amplitude
+        is, to $0.3\%$ of range over eight decades; and [D] an affine amplitude
         makes the residual unbounded in $\varepsilon$ at $n=\infty$.} What
         remains unproved is not the divergence but
         \texttt{prop:resonance}'s one sketched step (the transfer of the

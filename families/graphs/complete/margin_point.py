@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-One point of the same-sign dominance-margin ladder (`notes/larger_n_survey.md` item 3).
+One point of the same-sign dominance-margin ladder.
 
     python families/graphs/complete/margin_point.py N [Q [OUTDIR]]
 

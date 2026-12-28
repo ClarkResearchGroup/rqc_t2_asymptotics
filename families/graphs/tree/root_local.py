@@ -21,9 +21,9 @@ on finite particle sets, now INCLUDING the empty set (= tau_2 itself).  On the i
 tree the excitations of different regions R are orthogonal (overlaps carry c^infinity),
 so H is block-diagonal in R, and the root mode is the lowest state of the R = sub(2) block.
 Root-swap symmetry acts inside this block as S = Z_1 o swap (S^2 = 1, [S, H_R] = 0);
-weak_anatomy's even-parity, swap-symmetric mode is S = +1.
+The even-parity, swap-symmetric slow mode is S = +1.
 
-CONVENTION (weak_anatomy: pi restricted to the even class).  On the even class
+CONVENTION (pi restricted to the even class).  On the even class
 tau_2 tau_3 = Z_1, and the mode is f1 = tau_2 G with G = sum_A F~_A psi_A local, so
     w_R = f1(0)^2 = G(0)^2,   E_pi|f1| = E_pi|G|,   sum_A F~_A^2 = 1,
 up to O(c^|sub(2)|) at finite n.  (Under the full product measure the parity-definite

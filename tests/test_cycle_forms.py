@@ -30,7 +30,7 @@ being wrong that nothing else in the repo would catch:
    in BOTH sectors, at odd and even depth -- **and the gate can fail**, shown
    on `tests/witness.py`'s COE ensemble.
 
-`CONVENTIONS.md` section 6: tier 1 (exact oracle at small `n`) and tier 3
+Test tiers: tier 1 (exact oracle at small `n`) and tier 3
 (negative tests).  `n <= 8`, `q = 2`; the file runs in a few seconds.
 """
 
@@ -73,7 +73,7 @@ def test_row_curve_is_two_times_tvd(n, q, parity):
 def test_rank1_collapse_reproduces_the_exact_amplitude(n, q):
     """ `eps_a(T)/lambda_1^T -> max_b|u_1(b)| * E_pi|u_1|`.
 
-    This is `PATTERN.md` section C's rank-`r` estimate at `r = 1` with
+    This is the rank-`r` estimate at `r = 1` with
     `<pi, u_1> = 0` collapsing the `l1` positive part.  Checked against the
     exact curve; the tolerance is the plateau spread, which is the accuracy the
     exact side is known to.

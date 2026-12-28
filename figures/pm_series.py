@@ -52,7 +52,7 @@ if ROOT not in sys.path:
 # amplitude needs the BOUNDARY-STABLE Koenigs linearizer at `q^2(1-1/n)`, which
 # is a 20-line two-phase recursion with a documented failure mode if the phases
 # are merged.  Re-typing it here would be duplicating physics for the sake of a
-# rule about self-containment -- `CONVENTIONS.md` section 9 says duplicate
+# rule about self-containment -- the rule is: duplicate
 # physics deliberately as a cross-check and never duplicate infrastructure, and
 # a second copy of one recursion is the second thing, not the first.  The
 # family owns it; this file calls it.
@@ -255,7 +255,7 @@ def addweak_depth_form(n, eps, q=2, unit='diamond'):
             / ln(1/lambda_*)
 
     THE FACTOR 2 IS THE NOTION'S.
-    `PATTERN.md` section 0.7 writes the additive closure as
+    The additive closure is written as
     `Err(T) ~ sqrt(A/2pi) lambda_*^T` with `Err = max_b TVD`, and `prop:add`
     makes the additive error `2 max_b TVD`.  So the amplitude of the NOTION is
     `2 sqrt(A/2pi)` and the depth is `ln2/ln(1/lambda_*)` = 0.7565 layers
@@ -495,7 +495,7 @@ def anticon_depth(q=2, epss=(1e-2, 1e-4)):
 
     Provenance: `anticon.py stage_depth`, gated on the 7-size overlap with
     `anticoncentration.json:ladder`'s E0 rung -- 6 of 7 bitwise identical, one
-    ULP at n=64 (`working_notes.md`).
+    ULP at n=64.
     """
     byeps = {}
     for r in _load('anticoncentration', 'depth'):

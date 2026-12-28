@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-PATTERN steps 13-17 and 22-25 for the tree family.
+Spectral truncation diagnostics and fitted depth formula for the tree family
+(the procedure in PATTERN.md).
 
 Four (sector, query, label) series, each swept over n = 4..31 where
 affordable under the 600s wall cap:
@@ -14,7 +15,7 @@ affordable under the 600s wall cap:
                                              convention: site 0 IS the real
                                              root)
   same  / all_zero                        -- same sector's TRUE argmax
-                                             (`working_notes.md`: same-sector
+                                             (same-sector
                                              true max is near-all-zero, not
                                              single-zero, past n~10)
 
@@ -33,14 +34,13 @@ depends only on `(n, marked_vertex)` -- NOT on sector or query (verified:
     ARPACK + 36s Arnoldi at k=12,m=60 -- comfortably under budget even at
     this script's wider k=16,m=64).
   - mixed/single_zero@argmax is the only case whose marked vertex is a deep
-    leaf with a dim that can blow up (up to 29M at n=31, already confirmed
-    in `scaling_tight.md` to NOT converge in 600s). For this case only, we
+    leaf with a dim that can blow up (up to 29M at n=31, which does NOT
+    converge in 600s). For this case only, we
     look up the per-site dim from the merged JSON and predict wall time via
     a linear-in-dim calibration anchored on the n=31 root run above, before
     attempting it; skip (recording the predicted wall) above the budget.
 
-Run with `OMP_NUM_THREADS=4` set in the environment (BLAS pinning, see
-`parallel-seeds-blas-pinning` note) before invoking this script.
+Run with `OMP_NUM_THREADS=4` set in the environment (BLAS pinning) before invoking this script.
 """
 
 import os
@@ -68,23 +68,23 @@ REPORT_MD = os.path.join(_HERE, 'pattern_report_tight.md')
 N_MIN, N_MAX = 4, 31
 K_REQ, M_REQ = 16, 64            # wider than spectral.py's own defaults (12,60)
 RANK_KS = list(range(1, K_REQ + 1))
-ETA = 0.01                        # PATTERN 24 handover-depth tolerance
-CLUSTER_TOL = 0.12                # PATTERN 16: gap-closeness, in (n-1)(1-lam)
+ETA = 0.01                        # handover-depth tolerance
+CLUSTER_TOL = 0.12                # cluster gap-closeness, in (n-1)(1-lam)
                                    # units. Widened from an initial 0.05 after
                                    # audit: rows n=17,18,19,23,24,26,27 in
                                    # mixed/single_zero clustered as singletons
                                    # under 0.05 even though the 0.335/0.39/
                                    # 0.42/0.45 quartet is one physical band
                                    # (rank-4 reproduces exact to 5 digits at
-                                   # n=23,24 per scaling_tight.md) -- 0.12
+                                   # n=23,24) -- 0.12
                                    # closes that band without merging across
                                    # the next real gap (~0.5-0.6 wider steps
                                    # observed between bands).
 R_NEEDED_CANDIDATES = (1, 2, 3, 4, 6, 8, 12)
-REL_TOL_NEEDED = 0.001            # 0.1% -- PATTERN 23's ablation threshold
+REL_TOL_NEEDED = 0.001            # 0.1% -- ablation threshold
 SAME_SECTOR_FIT_NMIN = 12         # same-sector c' fit excludes n<12 (small-n
-                                   # finite-size contamination, per audit)
-AMP_REL_FLOOR = 1e-6              # PATTERN 15: amplitude floor, relative to eps(0)
+                                   # finite-size contamination)
+AMP_REL_FLOOR = 1e-6              # amplitude floor, relative to eps(0)
 RITZ_ARPACK_MATCH_TOL = 4e-3      # A Ritz "mode" is trusted for
                                    # D/kappa_C/handover_s only if its
                                    # ritz_arpack_diff is below this. NOT the
@@ -188,7 +188,7 @@ def run_with_timeout(n, sector, site, query, k=K_REQ, m=M_REQ,
 # --------------------------------------------------------------- analysis
 def eigengaps(modes, n):
     """ `(n-1)(1-Re(lam))` for real modes, `(n-1)(1-|lam|)` (approximation,
-    flagged) for complex ones -- PATTERN 16's clustering coordinate. """
+    flagged) for complex ones -- the clustering coordinate. """
     out = []
     for md in modes:
         lr, li = md['lam']
@@ -233,7 +233,7 @@ def arpack_cluster_size(out, n, tol=CLUSTER_TOL):
 def find_leading_cluster(gaps):
     """ Smallest r (1-indexed) such that modes 1..r form a maximal run of
     consecutive-gap differences <= CLUSTER_TOL, i.e. the first cluster
-    boundary after the top eigenvalue -- PATTERN 16. """
+    boundary after the top eigenvalue. """
     r = 1
     for i in range(1, len(gaps)):
         if abs(gaps[i] - gaps[i - 1]) <= CLUSTER_TOL:
@@ -249,11 +249,11 @@ def lam_mag(md):
 
 
 def truncation_D(modes, eps0_L1, r):
-    """ PATTERN 15: `D = ln(lam_1/lam_next)/ln(1/lam_1)`, `lam_next` the
+    """ Separation depth `D = ln(lam_1/lam_next)/ln(1/lam_1)`, `lam_next` the
     largest-magnitude DISCARDED (index >= r) mode with
     `contrib_l1 > AMP_REL_FLOOR * eps0_L1`. Returns (D, lam_next_mag, idx)
     or (None, None, None) if no discarded mode qualifies (top is a
-    continuum: PATTERN 15's escalation case). """
+    continuum: rank truncation is not enough). """
     lam1 = lam_mag(modes[0])
     for j in range(r, len(modes)):
         if modes[j]['contrib_l1'] > AMP_REL_FLOOR*eps0_L1:
@@ -266,7 +266,7 @@ def truncation_D(modes, eps0_L1, r):
 
 
 def kappa_cluster(modes, r):
-    """ PATTERN 17: `kappa_C = sum|c_i| / |sum c_i|` over the first `r`
+    """ Cluster conditioning `kappa_C = sum|c_i| / |sum c_i|` over the first `r`
     (cluster) members, `c_i` the complex Arnoldi amplitudes. """
     amps = [complex(md['amp'][0], md['amp'][1]) for md in modes[:r]]
     num = sum(abs(a) for a in amps)
@@ -277,7 +277,7 @@ def kappa_cluster(modes, r):
 
 
 def handover_depth(modes, r, lam_next_idx):
-    """ PATTERN 24: `s = ln(R_r/eta) / ln(lambda_1/lambda_{r+1})`,
+    """ Handover depth `s = ln(R_r/eta) / ln(lambda_1/lambda_{r+1})`,
     `R_r` = L1 contribution of the first discarded mode (`lam_next_idx`)
     over the summed L1 contribution of the kept cluster, both at T=0. """
     if lam_next_idx is None:
@@ -295,12 +295,12 @@ def handover_depth(modes, r, lam_next_idx):
 
 
 def find_r_needed(preds, T_exact, modes_len):
-    """ PATTERN 23 ablation: smallest `r` in `R_NEEDED_CANDIDATES` (capped to
+    """ Ablation: smallest `r` in `R_NEEDED_CANDIDATES` (capped to
     the number of surviving, ghost-filtered modes) whose rank-`r` `T_reach`
     prediction is within `REL_TOL_NEEDED` (0.1%) of the exact `T_reach_0_001`.
     Falls back to the largest available candidate (flagged via the returned
     `converged=False`) if none qualifies -- the truncation genuinely needs
-    more modes than kept, PATTERN 15's escalation case. """
+    more modes than kept. """
     def dget(d, key):
         if not isinstance(d, dict):
             return None
@@ -322,13 +322,13 @@ def find_r_needed(preds, T_exact, modes_len):
 
 
 def tail_rate_per_edge(n, T_exact, T_final, eps_final):
-    """ PATTERN 22 ablation-context number: the LOCAL decay rate between the
+    """ Ablation-context number: the LOCAL decay rate between the
     stored eps=1e-3 crossing (`T_exact`) and the stored `T_final` (eps~1e-4),
     in gate-per-edge units -- `ln(eps(T_exact)/eps(T_final)) / (T_final -
     T_exact) * (n-1)` = `ln(EPS_TARGET/eps_final)/(T_final-T_exact)*(n-1)`.
     Compared against `gap_mu_n = (n-1)(1-lambda_1)`, this is what exposes
     whether the fitted `ln(1/eps)` slope is the asymptotic (eps->0) rate or
-    only a local one at eps~1e-3 (PATTERN 25's order-of-limits caveat). """
+    only a local one at eps~1e-3 (order-of-limits caveat). """
     if T_final is None or eps_final is None or T_final <= T_exact or eps_final <= 0:
         return None
     return float(np.log(EPS_TARGET_CONST/eps_final)/(T_final - T_exact)*(n - 1))
@@ -338,7 +338,7 @@ EPS_TARGET_CONST = 0.001
 
 
 def analyze_case(out, n):
-    """ Bundle PATTERN 15-17, 22-24 diagnostics for one spectral_run() output
+    """ Bundle the truncation diagnostics for one spectral_run() output
     dict. Returns a plain dict, JSON-safe.
 
     Gating: `D`/`kappa_C`/`handover_s` are only computed from a
@@ -393,7 +393,7 @@ def analyze_case(out, n):
     T_rankn = dget(preds, r_needed) if r_needed is not None else None
 
     unresolved_reason = (
-        f'cluster unresolved (PATTERN 16: cut would fall inside a multiplet; '
+        f'cluster unresolved (cut would fall inside a multiplet; '
         f'k={len(modes)}/m={out.get("arnoldi_m_requested", "?")} insufficient '
         f'-- n_matched={n_matched} < r_needed={r_needed})'
     ) if needed_gated else None
@@ -648,20 +648,20 @@ def reanalyze_only():
     return result
 
 
-# --------------------------------------------------------------- PATTERN 25
+# --------------------------------------------------------------- formula fit
 LN_INV_EPS = float(np.log(1.0/0.001))          # eps = 1e-3 throughout
 
 
 def series_mu_drift(entries):
     """ `[(n, gap_mu_n)]` for every n with a spectral run in this series,
-    n-sorted -- PATTERN 25's "report its drift over n". """
+    n-sorted, so the drift over n can be reported. """
     pts = [(e['n'], e['gap_mu_n']) for e in entries if e.get('gap_mu_n')]
     return sorted(pts)
 
 
 def fit_mixed_formula(series_key, series, merged, eps=0.001):
     """ `T = (n-1)/mu * [ln(1/eps) + a*log2(n) + c]`. `mu` = `gap_mu_n` at
-    the LARGEST n with a spectral run in `series[series_key]` (PATTERN 25).
+    the LARGEST n with a spectral run in `series[series_key]`.
     `a, c` least-squares fit on n=7,15,31 (band-end/complete trees) and,
     separately, all n=8..31 -- both read off the EXACT `T_reach_0_001` in
     `merged` (mixed row's `T_reach_max_over_single_zero_sites`, which is the
@@ -715,7 +715,7 @@ def fit_same_formula(series_key, series, merged, field, eps=0.001,
     the flat-in-n `ln A ~ 0` model does not carry (residuals at n=4..11 ran
     5-45%, an order of magnitude worse than n>=12's ~1-8%, so those rows are
     excluded from the fit AND from the reported residual table, not just
-    down-weighted). PATTERN 25 does not otherwise restrict the same-sector
+    down-weighted). Nothing else restricts the same-sector
     fit to a 3-point band-end set the way the mixed one is (the mixed
     `log2 n` term needs the trend isolated from complete-tree points; the
     same-sector formula has no such term). """
@@ -748,7 +748,7 @@ def fit_same_formula(series_key, series, merged, field, eps=0.001,
 
 
 def build_ablation_note(result):
-    """ PATTERN 22/23: is the eps=1e-3 curve actually in the rank-1 (or even
+    """ Ablation note: is the eps=1e-3 curve actually in the rank-1 (or even
     rank-r_needed) regime? Compares the rank-1 handover depth `s(1)` against
     the exact `T_reach_0_001` for every n in mixed/single_zero -- when
     `s(1) > T_exact`, the discarded band is still "in front of" the target
@@ -818,9 +818,9 @@ def build_formula_block(result, merged):
             fit=mixed,
             absorbs=('mu: the n-independent one-layer spectral gap in '
                      'gate-per-edge units, (n-1)(1-lambda_1), shared by both '
-                     'sectors (scaling_tight.md); a: the per-level growth of '
+                     'sectors; a: the per-level growth of '
                      'the slow mode log-amplitude ln A(n) with tree depth '
-                     'h=log2(n) (scaling_tight.md sec 3, "ln A ~ a h + ...");'
+                     'h=log2(n) ("ln A ~ a h + ...");'
                      ' c: the amplitude offset at h=0 plus everything the '
                      '2-parameter log2(n) fit cannot separate from a '
                      'constant (finite-size/boundary terms at small n).'),
@@ -833,14 +833,14 @@ def build_formula_block(result, merged):
             formula="T = (n-1)/mu * [ln(1/eps) + c']",
             fit=same_root,
             absorbs=("c': ln A(n) for the root single-zero probe, which "
-                     "scaling_tight.md finds ~flat in n (ln A ~ 0) -- so c' "
+                     "is ~flat in n (ln A ~ 0) -- so c' "
                      "should come out close to 0 here."),
         ),
         same_all_zero=dict(
             formula="T = (n-1)/mu * [ln(1/eps) + c']",
             fit=same_allzero,
             absorbs=("c': ln A(n) for the TRUE same-sector argmax label "
-                     "(all-zero, per auditor_suggestions.md/working_notes.md "
+                     "(all-zero "
                      "-- single_zero is NOT the same-sector argmax past "
                      "n~10). A nonzero, possibly n-trending c' here (vs. "
                      "~flat for single_zero_root) is the open question this "
@@ -892,7 +892,7 @@ def write_report(result, formula, path=REPORT_MD):
     same_az = formula['same_all_zero']['fit']
 
     L = []
-    L.append('# PATTERN 13-17, 22-25 -- tree family (tight)\n')
+    L.append('# Tree family: spectral series and formulas (tight)\n')
     L.append(f'Full record: `results/pattern_series.json` (params: k={result["k_requested"]}, '
               f'm={result["m_requested"]}, cluster tol={result["cluster_tol"]}, '
               f'amp floor={result["amp_rel_floor"]}*eps(0), eta={result["eta"]}).\n')
@@ -955,7 +955,7 @@ def write_report(result, formula, path=REPORT_MD):
                 row.append(fmt(tf, 1))
             L.append('| ' + ' | '.join(row) + ' |')
 
-    L.append(f'\nGating (F-tree-5): D/kappa_C/s at rank r use only Ritz modes '
+    L.append(f'\nGating: D/kappa_C/s at rank r use only Ritz modes '
               f'independently matched to ARPACK (diff<'
               f'{result.get("ritz_arpack_match_tol", 4e-3)}); '
               f'{total_unresolved}/{total_rows} rows have r_needed past the '
@@ -978,7 +978,7 @@ def write_report(result, formula, path=REPORT_MD):
                   '12-14-member multiplet, only partly resolves -- needs more k/m.\n')
 
     ab = formula['ablation_note']
-    L.append('\n## Ablation (PATTERN 22/23)\n')
+    L.append('\n## Ablation\n')
     L.append(ab['note'].replace(
         'essentially the whole reached range, reaching 2000-3000+ layers by '
         'n~20-27 against T_reach(1e-3)~800-1100', 'nearly every n') + '\n')
@@ -1037,7 +1037,7 @@ if __name__ == '__main__':
                      help='skip the spectral sweep; build formula+report '
                           'from an existing pattern_series.json')
     ap.add_argument('--higher-res', action='store_true',
-                     help='F-tree-5 fix item (3): rerun HIGHER_RES_TARGETS '
+                     help='rerun HIGHER_RES_TARGETS '
                           'at k=24/m=96, then reanalyze+report')
     args = ap.parse_args()
     if args.higher_res:

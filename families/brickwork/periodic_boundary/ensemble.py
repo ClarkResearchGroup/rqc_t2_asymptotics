@@ -37,7 +37,7 @@ is its default and its `architectures()` calls it bare.  The Belkin paper's
 50-qubit figure is the OPEN cell.  `shared.registry.translate('brickwork')`
 refuses the bare name and that refusal is doing real work.
 
-GATES PER LAYER (`PATTERN.md` section 0.7): exactly `n/2` in EVERY layer, both
+GATES PER LAYER: exactly `n/2` in EVERY layer, both
 parities of the period, with no averaging needed -- unlike the open chain, whose
 two layers differ and average to `(n-1)/2`.  So `s = (n/2) T` here.
 
@@ -55,7 +55,7 @@ ASSUMPTIONS rather than its edges:
     (`phase0.py`, `stage_shift`): the permutation residual
     `|K_rev - P K_fwd P^T|` is `0.00e+00` to `5.6e-17` and every notion moves by
     `0`, while individual rows move by up to `4.0e-1` -- at `n = 4, 6, 8`,
-    `q = 2`, `T = 1..4`.  (`PATTERN.md` section C quotes `0.15` for the row
+    `q = 2`, `T = 1..4`.  (An earlier estimate quotes `0.15` for the row
     movement; that is a smaller number than anything measured here, presumably
     at one `(n, T)`, and the movement grows with `n` and shrinks with depth.)
   * **`A1''` holds at ODD depth**, and `A6` (palindromic word) at odd depth.
@@ -72,7 +72,7 @@ nevertheless correct.  Answering the documented question honestly (`False`)
 withholds numbers that are right; answering `True` declares an assumption that
 is false.  This module answers the documented question -- `a1_holds(T)` is
 `False` at even depth -- and `phase0.py` records the periodic rescue as a
-separate measured field.  See `working_notes.md`.
+separate measured field.
 """
 
 #: Axis 2 of the registry grid.  Required, no default.
@@ -185,7 +185,7 @@ def dominant_label(n):
 
 
 def routes():
-    """ Named routes with their valid `n` range (`CONVENTIONS.md` section 3). """
+    """ Named routes with their valid `n` range. """
     return {
         'all_labels_cycle': {
             'what': 'full 2^n label kernel, alternating even/odd perfect-'
@@ -255,7 +255,7 @@ def routes():
 
 # --------------------------------------------------------- the family claims
 #
-# `CONVENTIONS.md` section 3: the family supplies its claims, the shared layer
+# The family supplies its claims, the shared layer
 # only checks them.  Both are `[V]` over a stated range and neither is derived.
 
 def predicted_period_lam1(n, q=2):
@@ -285,7 +285,7 @@ def predicted_period_lam1(n, q=2):
     and unlike `graphs/path` -- and the odd block's top eigenvalue is
     **exactly two-fold degenerate** (`g_out(1) = 0.00e+00` at `n = 6, 8, 10`),
     which is the ring's translation symmetry pairing momenta `+k` and `-k`.
-    `PATTERN.md` section 2.4's note applies verbatim: an exactly degenerate top
+    An exactly degenerate top
     mode is the EASY case for truncation and the IMPOSSIBLE case for reading an
     eigenvector, so only `P_r`-measurable quantities are well posed there.
 
@@ -306,7 +306,7 @@ def predicted_period_lam1(n, q=2):
     return ((p - r)*math.cos(math.pi/n))**4
 
 
-#: **DOMINANT-LABEL CLAIM**, `PATTERN.md` section 2.2, recorded as data.
+#: **DOMINANT-LABEL CLAIM**, recorded as data.
 #:
 #: Which KIND: a **curve claim**, measured exhaustively over all `2^n` labels.
 #: No amplitude claim is recorded.
@@ -322,8 +322,8 @@ def predicted_period_lam1(n, q=2):
 #: The leader here is the **all-symmetric even-bond wall class**, of which the
 #: all-zeros collision label is a member.  So on this family the `anticoncentration`
 #: notion -- which fixes all-zeros by definition -- and `relative_weak` are
-#: measured to coincide, which is `PATTERN.md` section B's "gap between the two
-#: notions" being zero.  That is a family finding, not a general one.
+#: measured to coincide, i.e. the gap between the two
+#: notions is zero.  That is a family finding, not a general one.
 LABEL_CLAIM = {
     'sector': 'same',
     'kind': 'curve',

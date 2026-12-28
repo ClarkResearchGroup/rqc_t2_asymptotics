@@ -964,7 +964,7 @@
  "conditioning": [
   {
    "A": 1.466459389622764,
-   "C_over_A": "not computable by a licensed route (PATTERN.md section C 2.3b, open)",
+   "C_over_A": "not computable by a licensed route (open)",
    "D_1": 0.8842220519886206,
    "D_1_times_n2": 56.59021132727172,
    "g_out_1": 0.05789581186053927,
@@ -975,7 +975,7 @@
   },
   {
    "A": 1.7461805727034119,
-   "C_over_A": "not computable by a licensed route (PATTERN.md section C 2.3b, open)",
+   "C_over_A": "not computable by a licensed route (open)",
    "D_1": 0.6324292361695176,
    "D_1_times_n2": 63.24292361695177,
    "g_out_1": 0.03052157738781114,
@@ -986,7 +986,7 @@
   },
   {
    "A": 2.012395334924339,
-   "C_over_A": "not computable by a licensed route (PATTERN.md section C 2.3b, open)",
+   "C_over_A": "not computable by a licensed route (open)",
    "D_1": 0.46867282431150553,
    "D_1_times_n2": 67.4888867008568,
    "g_out_1": 0.01793387649299205,

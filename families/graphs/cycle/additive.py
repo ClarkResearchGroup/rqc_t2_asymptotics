@@ -1,47 +1,42 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-`PATTERN.md` section C for `graphs/cycle`: `additive_weak` and
-`additive_strong`, and with them the two `measurable_*` notions by `prop:meas`
-at `k = 2`.
+`additive_weak` and `additive_strong` for `graphs/cycle`, and with them the two
+`measurable_*` notions by `prop:meas` at `k = 2`.
 
 THE UNIT, FIRST.  Every number here is `eps_a = 2 max_b TVD_b` -- the
 diamond-norm distance of `prop:add`, NOT the TVD.  Since the deviation row `w`
 sums to zero after the reprojection, `2 TVD_b = sum_a |w(a)|`, and that l1 sum
-is what every routine below accumulates.  `PATTERN.md` section 0.7's `Err` is
-the OTHER normalisation (`Err = max_b TVD`, half of this); the factor has
-reached a reported number on two families, so `unit` and `eps_unit` are fields
+is what every routine below accumulates.  The other normalisation,
+`Err = max_b TVD`, is half of this, so `unit` and `eps_unit` are fields
 on every record this file writes.
 
 WHAT IS INHERITED AND GATED ELSEWHERE.  The kernel and the applier direction
 (`phase0.py`); the closed-form spectrum (`spectrum.py`); the closed-form
-dominant eigenvector `u_1` and its normalisation (`eigenvector.py`,
-`PATTERN.md` 2.5b, checked pointwise at every label to `1.2e-11`, `n <= 12`,
+dominant eigenvector `u_1` and its normalisation (`eigenvector.py`, checked
+pointwise at every label to `1.2e-11`, `n <= 12`, `q = 2,3,4`).
 `q = 2,3,4`).
+WHAT IS COMPUTED HERE.
 
-WHAT IS NEW HERE.
-
-  * the ADDITIVE argmax as its own claim (2.1-2.2), measured on the additive
+  * the ADDITIVE argmax as its own claim, measured on the additive
     readout with tie counts in TWO named units and with each readout's own
     validity depth -- never another notion's;
-  * the additive amplitude by floor-and-plateau (Phase 1);
-  * the amplitude DERIVED from `u_1` (2.5/2.7), by section C's own rank-1
-    formula, with the `erf` closure demoted to an ablation;
+  * the additive amplitude by floor-and-plateau;
+  * the amplitude DERIVED from `u_1`, by the rank-1 formula below, with the
+    `erf` closure demoted to an ablation;
   * the limit law of `u_1` under `pi`, which is where this family parts company
     with `graphs/complete` -- see below;
   * the mixed sector (`additive_strong`), its shape, and the named place it
     stops.
 
-THE DERIVATION.  Section C's rank-`r` estimate is
+THE DERIVATION.  The rank-`r` estimate is
 `eps_a = 2 lambda_1^T max_b ||(sum_{i<=r} u_i(b) u_i)^+||_{L1(pi)}`.  At
 `r = 1` the bracket is a SCALAR times a fixed vector, and `<pi, u_1> = 0`
 forces `||u_1^+||_{L1(pi)} = ||u_1^-||_{L1(pi)} = (1/2) E_pi|u_1|`, so
 
     eps_a(T)  =  lambda_1^T * max_b |u_1(b)| * E_pi|u_1|                  [D]
 
-with no `erf` and no fitted constant.  `PATTERN.md` section C states the
-rank-`r` formula but not this `r = 1` collapse; it is `graphs/complete`'s
-result, reused here as a ROUTE.
+with no `erf` and no fitted constant.
 
 WHERE THE CONSTANTS ARE THIS FAMILY'S OWN, WHICH IS THE WHOLE POINT.  Both
 factors are cycle's:
@@ -56,13 +51,12 @@ quadratic form in the domain-wall signs whose limit law is derived in
 the substitution `E_pi|u_1| -> sqrt(2/pi)` and nothing else -- over-reports the
 cycle's additive amplitude by a fixed factor `0.7978846/0.6743340 = 1.1832`,
 which is `Theta(n)` LAYERS and therefore a structural defect rather than a
-calibration one (section 0.3's test).  `stage_derived` measures that cost.
+calibration one.  `stage_derived` measures that cost.
 
-WHY THE SIGN RULE IS ABSENT.  Section 0.4's free check ("an estimate above the
-truth is a bug") is not available on an l1 readout.  Section C 2.3b asks for
-`C/A` in its place, and `C` is not obtainable by any route this project
-licenses -- a named hole in `PATTERN.md`, not a detail.  `stage_conditioning`
-reports what can be reported instead.
+WHY THE SIGN RULE IS ABSENT.  The free check "an estimate above the truth is a
+bug" is not available on an l1 readout.  The ratio `C/A` of the truncation
+remainder to the amplitude would be needed in its place, and `C` is not computed
+by any route here.  `stage_conditioning` reports what can be reported instead.
 """
 
 import json
@@ -187,7 +181,7 @@ def same_rows(n, q, parity, tmax):
 def row_curve(n, q, sector, b, tmax, stop=1e-11, parity=None):
     """ `eps_a(T)` for ONE query row, deviation gauge, reprojected every step.
 
-    `PATTERN.md` 0.6 item 6: the reprojection `w -= w.sum()*pi` is an exact
+    The reprojection `w -= w.sum()*pi` is an exact
     no-op in exact arithmetic and is not one in floating point.  Deleting it
     gives a curve that flattens to a clean constant and passes a plateau test.
     """
@@ -249,7 +243,7 @@ def plateau(T, E, lam, lo, hi):
     curve that has drifted back above the floor still fits an exponential.
 
     `spread` IS THE ACCURACY OF `B`, not a diagnostic beside it.  This family
-    has no legal rank by section 0.3's spectral test (`D(1) = Theta(1/n^2)`),
+    has no legal rank by the spectral test (`D(1) = Theta(1/n^2)`),
     so the residual contamination decays as `eps^{D(1)}` and does not vanish
     inside any window float64 admits: measured `5.5e-15` at `n = 6, q = 2` and
     `2.0e-4` at `n = 12, q = 3`, growing in `n` and larger at larger `q`.  Any
@@ -271,9 +265,8 @@ def plateau(T, E, lam, lo, hi):
 def stage_argmax(ns=(6, 7, 8, 9, 10), q=2, verbose=True):
     """ `argmax_b eps_a` as its OWN claim, on the additive readout.
 
-    Section C 2.1-2.2: "the additive argmax is empirically a different label"
-    from the relative one, and reusing the relative claim is the single most
-    likely error in reusing that playbook.  Measured here on both readouts from
+    The additive argmax can be a different label from the relative one, and
+    reusing the relative claim is an easy error.  Measured here on both readouts from
     the same propagation so the comparison is exact rather than inferred.
 
     Three fields exist because each has been got wrong somewhere in this
@@ -326,7 +319,7 @@ def stage_argmax(ns=(6, 7, 8, 9, 10), q=2, verbose=True):
             rec['tail_argmax_orbits'] = sorted(set(int(oid[a]) for a in args))
             rec['tail_from_T'] = int(max(1, va//2))
             # how much of the live range the two argmaxes share, AS ORBITS --
-            # section C's warning is that they need not agree at all, so the
+            # they need not agree at all, so the
             # fraction is reported rather than a yes/no.  Computed from the
             # same propagation, not a second one.
             agree, first = 0, None
@@ -395,7 +388,7 @@ def u1_same(n, q, parity=0, route='closed'):
     `route='closed'` is this family's derived closed form (`eigenvector.py`);
     `route='exact'` is a dense symmetrised solve, present so that level (i) of
     `stage_derived` uses a NUMERICAL eigenvector and level (ii) the form --
-    one approximation at a time (rule 1).
+    one approximation at a time.
     """
     pi = K.stationary(n, q, 'same', parity)
     idx = np.flatnonzero(pi > 0)
@@ -410,8 +403,8 @@ def u1_same(n, q, parity=0, route='closed'):
         S.reshape(N, N)[np.arange(N), np.arange(N)] = 1.0
         S = K.apply_layer(S, ensemble.layers(n), q, 'same')
         M = S.reshape(N, N).T[np.ix_(idx, idx)]
-        #: build the symmetrised matrix from the KERNEL, not from `pi`
-        #: (`PATTERN.md` 2.5): `sqrt(K_ij K_ji)` never mentions `pi` and cannot
+        #: build the symmetrised matrix from the KERNEL, not from `pi`:
+        #: `sqrt(K_ij K_ji)` never mentions `pi` and cannot
         #: overflow, where `sqrt(pi_i/pi_j) K_ij` multiplies by ratios of `3^n`.
         Sy = np.sqrt(np.abs(M*M.T))*np.sign(M)
         w, V = np.linalg.eigh(Sy)
@@ -435,12 +428,12 @@ EXACT_SOLVE_MAX_N = 11
 
 
 def stage_derived(ns=tuple(range(7, 15)), qs=(2, 3), verbose=True):
-    """ Section C's rank-1 collapse, three levels, one approximation at a time.
+    """ The rank-1 collapse, three levels, one approximation at a time.
 
     (i)   rank-1 with the EXACT numerical `u_1`  -- the truncation alone;
     (ii)  the same with the CLOSED-FORM `u_1`     -- adds the eigenvector form;
     (iii) the limit constants `(2 s/pi) n * kappa` -- adds the two limits.
-    (iv)  the `erf` CLOSURE, carried as the ABLATION section C 2.8 asks for.
+    (iv)  the `erf` CLOSURE, carried as the ABLATION.
           It is not a fourth approximation but level (iii)'s `E_pi|u_1|` step
           reached by another argument: `eps_a = 2 erf(sqrt(D(2T)/2)/2)` with
           `D = A lambda^s` has small-argument limit `sqrt(2A/pi) lambda^T =
@@ -450,7 +443,7 @@ def stage_derived(ns=tuple(range(7, 15)), qs=(2, 3), verbose=True):
           `max_b|u_1|` so that it isolates exactly that substitution.
 
     Residuals are in LAYERS, `ln(B_hat/B)/ln(1/lambda_1)`, the deliverable's
-    currency.  Section 0.4's sign check is unavailable on this readout and is
+    currency.  The sign check is unavailable on this readout and is
     deliberately not run.
     """
     out = []
@@ -640,7 +633,7 @@ def stage_mixed_argmax(ns=(6, 8, 10), q=2, verbose=True):
             S = K.apply_layer(S, gs, q, 'mixed')
             f = S.reshape(N, N - 1)
             #: the all-ones label is the identity Pauli and is absorbing; the
-            #: deviation must never leak into it (section 0.6 item 5).  Asserted
+            #: deviation must never leak into it.  Asserted
             #: rather than excluded.
             allones_seen = max(allones_seen, float(np.abs(f[N - 1, :]).max()))
             w = f[:N - 1, :]
@@ -670,7 +663,7 @@ def stage_mixed_argmax(ns=(6, 8, 10), q=2, verbose=True):
 def stage_mixed_shape(ns=(6, 8, 10, 12, 14, 16), qs=(2, 3), verbose=True):
     """ `eps_a^mixed(T) = A_mix(n) lambda_1(n)^T`, and its amplitude.
 
-    The rate is FREE: the two sectors' kernels are similar (`PATTERN.md` A/G2),
+    The rate is FREE: the two sectors' kernels are similar,
     so `lambda_1` is the same closed form as the same-sign one.  The amplitude
     is not free, and this is where this column stops -- see `stage_mixed_rank1`.
     """
@@ -711,7 +704,7 @@ def stage_mixed_shape(ns=(6, 8, 10, 12, 14, 16), qs=(2, 3), verbose=True):
 def mixed_spectrum(n, q, m=8):
     """ The mixed sector's top eigenvalues, IN CLOSED FORM, no eigensolve.
 
-    The two sectors' kernels are similar (`PATTERN.md` A/G2), and the same-sign
+    The two sectors' kernels are similar, and the same-sign
     sector splits into two parity blocks whose spectra `spectrum.py` gives in
     closed form.  So the mixed spectrum is the UNION of the two blocks' -- and
     that is the `prop:mixedparity` corollary, which is why it is
@@ -763,7 +756,7 @@ def stage_mixed_spectrum(ns=(8, 10, 12), qs=(2, 3), verbose=True):
             S.reshape(N, N)[np.arange(N), np.arange(N)] = 1.0
             S = K.apply_layer(S, ensemble.layers(n), q, 'mixed')
             M = S.reshape(N, N).T
-            #: symmetrised FROM THE KERNEL (`PATTERN.md` 2.5): `sqrt(K_ij K_ji)`
+            #: symmetrised FROM THE KERNEL: `sqrt(K_ij K_ji)`
             #: never mentions `pi`, so the mixed reference's `(q^2-1)^n` dynamic
             #: range never enters.  `eigh` is also 4x faster than `eigvals`
             #: here and an order of magnitude more accurate, which is what lets
@@ -810,14 +803,13 @@ def stage_mixed_contaminant(ns=(8, 10, 12, 14, 16), q=2, verbose=True):
         `graphs/complete`'s `additive_strong` shape does not transfer and there
         is no `b(n)`, `T_0(n)` here.
 
-    (b) **At WHICH rate -- and this is where an earlier version of this stage
-        was wrong.**  It compared the measured decay against
-        `spectrum.lambda_2/lambda_1`, which is the EVEN PARITY BLOCK's internal
-        ratio, not the mixed sector's `lambda_2/lambda_1` at all; in the mixed
+    (b) **At WHICH rate -- compare against
+        the mixed sector's own ratio.**  `spectrum.lambda_2/lambda_1` is the
+        EVEN PARITY BLOCK's internal ratio, not the mixed sector's `lambda_2/lambda_1` at all; in the mixed
         spectrum that eigenvalue is `lambda_5`.  The two are numerically close
         in a crowded spectrum (`0.969478` against a measured `0.9788` at
         `n = 10`), which is exactly how a wrong attribution survives a
-        plausibility check.  Withdrawn and replaced by the measurement below.
+        plausibility check.
 
     The measurement.  The two readouts are limited by two different modes:
 
@@ -827,8 +819,8 @@ def stage_mixed_contaminant(ns=(8, 10, 12, 14, 16), q=2, verbose=True):
         `lambda_4`, because **the `l1` readout annihilates every momentum
         doublet exactly**.
 
-    That last fact is measured in `stage_mixed_selection_rule` and it is not
-    `PATTERN.md` 0.3's amplitude filter: `c_i(b*)` for the doublet is `2.8e2`
+    That last fact is measured in `stage_mixed_selection_rule` and it is not an
+    amplitude filter: `c_i(b*)` for the doublet is `2.8e2`
     and `8.2e2` at `n = 8`, i.e. LARGER than the survivor's `7.1e2`.  The mode
     is present at the label and contributes nothing to the functional.
     """
@@ -944,8 +936,8 @@ def stage_mixed_selection_rule(ns=(8, 10, 12), q=2, verbose=True):
     zero for every momentum doublet** (`1e-16`–`1e-13`) and `O(1)` for every
     non-degenerate mode.
 
-    **This is not `PATTERN.md` 0.3's amplitude filter and must not be recorded
-    as one.**  There the mechanism is `c_i(a*) = 0` -- the mode is absent at the
+    **This is not an amplitude filter and must not be recorded
+    as one.**  In a filter `c_i(a*) = 0` -- the mode is absent at the
     label.  Here `c_i(b*)` for the doublet is `2.8e2 + 8.2e2` against the
     survivor's `7.1e2` at `n = 8`: the mode is PRESENT at the label, with more
     amplitude than the mode that survives, and the READOUT annihilates it.  A
@@ -1003,7 +995,7 @@ def stage_mixed_selection_rule(ns=(8, 10, 12), q=2, verbose=True):
 
 
 def stage_mixed_rank1(ns=(6, 8, 10, 12), q=2, verbose=True):
-    """ Section C's rank-1 collapse in the MIXED sector: the route works, the
+    """ The rank-1 collapse in the MIXED sector: the route works, the
     closed form is missing, and that is exactly where this family stops.
 
     The identity checked is the same one as `stage_derived`'s level (i):
@@ -1011,8 +1003,8 @@ def stage_mixed_rank1(ns=(6, 8, 10, 12), q=2, verbose=True):
         A_mix  =  max_b |u_1^mix(b)| * E_pi^mix |u_1^mix|
 
     with `u_1^mix` from a dense solve in the mixed sector's OWN gauge.  What is
-    absent is a closed form for `u_1^mix`.  `PATTERN.md` 2.5 forbids obtaining
-    it by pushing the same-sign one through the sector similarity
+    absent is a closed form for `u_1^mix`.  It must not be obtained
+    by pushing the same-sign one through the sector similarity
     `M = m^{(x)n}` (`cond = 2.618^n`), and no number here does that.
     """
     out = []
@@ -1060,7 +1052,7 @@ def stage_mixed_rank1(ns=(6, 8, 10, 12), q=2, verbose=True):
 def stage_strong_max(ns=(6, 8, 10), q=2, verbose=True):
     """ Which sector attains `additive_strong`, and by how much.
 
-    Section C's squeeze is not needed for `additive_strong` -- the strong
+    The squeeze is not needed for `additive_strong` -- the strong
     additive error is the max over the two sectors by definition -- but the
     margin is worth recording, because `measurable_strong = additive_strong`
     at `k = 2` inherits whichever sector wins.
@@ -1085,13 +1077,13 @@ def stage_strong_max(ns=(6, 8, 10), q=2, verbose=True):
     return out
 
 
-# ------------------------------------------- section C 2.3b, as far as it goes
+# ------------------------------------------- the ratio C/A, as far as it goes
 def stage_conditioning(ns=(8, 10, 12), q=2, verbose=True):
-    """ Section C 2.3b asks for `C/A`.  `C` is not computable by any route this
-    project licenses, and that is a named hole in `PATTERN.md`, not a detail.
+    """ The quantity wanted is `C/A`.  `C`, the truncation remainder, is not
+    computed by any route here.
 
     Reported instead: `A` itself, the rank `r = 1` and the ratio that justifies
-    it, and the fact that this family has NO legal rank by section 0.3's
+    it, and the fact that this family has NO legal rank by the
     spectral test (`D(1) = Theta(1/n^2)`) while its exact curve is a single
     exponential -- both halves, as `README.md` insists.
     """
@@ -1106,7 +1098,7 @@ def stage_conditioning(ns=(8, 10, 12), q=2, verbose=True):
                         g_out_1=float(spectrum.g_out_1(n, q)),
                         D_1=float(D1), D_1_times_n2=float(D1*n*n),
                         C_over_A='not computable by a licensed route '
-                                 '(PATTERN.md section C 2.3b, open)'))
+                                 '(open)'))
         if verbose:
             r = out[-1]
             print(f'  n={n:>2}: A={r["A"]:.5f}  g_out(1)={r["g_out_1"]:.3e}  '
@@ -1171,7 +1163,7 @@ def stage_teeth(verbose=True):
     #      that rescaling.  Measured ratio `1.0000000000000002`.  The guard for
     #      this corruption is tooth (d) below -- the reference row -- and NOT
     #      this amplitude.  Recorded because "what does this check also accept"
-    #      is the question `PATTERN.md` 0.8 asks and this is the answer.
+    #      is a question every check has to answer, and this is the answer.
     pi_all = K.stationary(n, q, 'same', 0) + K.stationary(n, q, 'same', 1)
     pi_all = pi_all/pi_all.sum()
     ub = ev.u_closed_form(n, q, 1)

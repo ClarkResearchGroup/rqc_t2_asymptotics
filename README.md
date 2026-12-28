@@ -23,11 +23,12 @@ Semi-empirical asymptotic formulas for how fast random quantum circuit ensembles
 Results with an asterisk involve curve fits or uncontrolled approximations. For all other results, formulas for general local dimension can be found in the appropriate theory.tex.
 
 # Where these results come from
-The first step is guessing the form of the optimal distinguishing experiment, following the ideas of [2510.23726](https://arxiv.org/abs/2510.23726). We then try to take the limit of large $n$ and small $\epsilon$ along some path and verify numerically that the same behavior holds for the path of interest (first $n$ large, then $\epsilon$ small). A detailed recipe suitable for LLMs to follow may be found in PATTERN.md
+The first step is guessing the form of the optimal distinguishing experiment, following the ideas of [2510.23726](https://arxiv.org/abs/2510.23726). We then try to take the limit of large $n$ and small $\epsilon$ along some path and verify numerically that the same behavior holds for the path of interest (first $n$ large, then $\epsilon$ small). A detailed recipe suitable for LLMs to follow may be found in PATTERN.md. 
 
 # Surprises: Strong additive error is subtle
 Most of these results came out as expected. However, there were a few surprises, all related to strong additive error.
 
-- On a star, choosing the gates in random order gives depth of order $\ln n$. Repeating one fixed order (the spiral staircase) gives order $n$.
-- Perfect matching is faster than the complete graph, and the complete graph is faster than the star, on every other measure. On strong additive error the order is reversed, though only at very large $n$.
+- On every measure of convergence save one, perfect matching is faster than the complete graph and the complete graph is faster than the star. For strong additive error this order is reversed.
 - The hypercube matches the complete graph on every other measure, but appears to be slightly slower on strong additive error.
+- On a star, choosing the gates in random order gives depth of order $\ln n$. Repeating one fixed order of gates on the same geometry (the spiral staircase) gives order $n$. This sort of thing only happens for strong additive error, and it only happens for this one architecture. 
+

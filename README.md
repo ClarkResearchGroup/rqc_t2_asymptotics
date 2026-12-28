@@ -23,10 +23,10 @@ Semi-empirical asymptotic formulas for how fast random quantum circuit ensembles
 
 <!-- table:end -->
 
-Results with an asterisk are numerical estimates. For all other results, formulas for general local dimension can be found in the appropriate theory.tex.
+Results with an asterisk involve curve fits or uncontrolled approximations. For all other results, formulas for general local dimension can be found in the appropriate theory.tex.
 
 # Where these results come from
-The first step is determining the optimal distinguishing experiment, following the ideas of [2510.23726](https://arxiv.org/abs/2510.23726). We then try to take the limit of large $n$ and small $\epsilon$ along some path and verify numerically that the same behavior holds for the path of interest (first $n$ large, then $\epsilon$ small). A detailed recipe suitable for LLMs to follow may be found in [PATTERN.md](notes/process/PATTERN.md)
+The first step is guessing the form of the optimal distinguishing experiment, following the ideas of [2510.23726](https://arxiv.org/abs/2510.23726). We then try to take the limit of large $n$ and small $\epsilon$ along some path and verify numerically that the same behavior holds for the path of interest (first $n$ large, then $\epsilon$ small). A detailed recipe suitable for LLMs to follow may be found in [PATTERN.md](notes/process/PATTERN.md)
 
 # Surprises: Strong additive error is subtle
 Most of these results came out as expected. However, there were a few surprises, all related to strong additive error.

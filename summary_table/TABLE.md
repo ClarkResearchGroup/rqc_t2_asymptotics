@@ -27,7 +27,8 @@ second moment.
 - Each entry is a best guess at the leading term as n grows with the error
   eps fixed. No bounds are given. The absence of \* does not mean that an
   entry is proved; see [STATUS.md](STATUS.md).
-- \* : the entry is a numerical estimate; [STATUS.md](STATUS.md) says why.
+- \* : the entry involves a curve fit or an uncontrolled approximation;
+  [STATUS.md](STATUS.md) says which.
 - Bold: the depth grows linearly in n, not logarithmically.
 - **gap r**: the spectral-gap rate per gate per site. The second-largest
   eigenvalue of a step of g gates is about exp(-r g/n).

@@ -135,7 +135,7 @@ GAP_NATIVE = {
     'graphs/tree': (r'1{-}\lambda_1=\tfrac{\mu}{n-1},\ \mu(2)=0.33777', 'per layer'),
 }
 
-# Entries that are numerical estimates: marked * in the tables,
+# Entries that involve curve fits or uncontrolled approximations: marked * in the tables,
 # with the reason under 'unsure' in table_data.json.  Keyed (family, measure).
 UNSURE = {
     ('graphs/tree', 'strong_additive'):
@@ -854,7 +854,8 @@ TABLE_LEGEND = r"""
 - Each entry is a best guess at the leading term as n grows with the error
   eps fixed. No bounds are given. The absence of \* does not mean that an
   entry is proved; see [STATUS.md](STATUS.md).
-- \* : the entry is a numerical estimate; [STATUS.md](STATUS.md) says why.
+- \* : the entry involves a curve fit or an uncontrolled approximation;
+  [STATUS.md](STATUS.md) says which.
 - Bold: the depth grows linearly in n, not logarithmically.
 - **gap r**: the spectral-gap rate per gate per site. The second-largest
   eigenvalue of a step of g gates is about exp(-r g/n).
@@ -940,7 +941,7 @@ strings of length n:
 - **window chain** (tree): the chain restricted to a finite window along a path
   from root to leaf.
 
-Why the starred entries are only numerical estimates:
+The curve fit or uncontrolled approximation in each starred entry:
 
 - **hypercube, strong additive and measurable**: the constant is a mean-field
   estimate that no reachable size tests.

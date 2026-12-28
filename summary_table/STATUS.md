@@ -33,7 +33,7 @@ strings of length n:
 - **window chain** (tree): the chain restricted to a finite window along a path
   from root to leaf.
 
-Why the starred entries are only numerical estimates:
+The curve fit or uncontrolled approximation in each starred entry:
 
 - **hypercube, strong additive and measurable**: the constant is a mean-field
   estimate that no reachable size tests.

@@ -33,7 +33,7 @@ strings of length n:
 - **window chain** (tree): the chain restricted to a finite window along a path
   from root to leaf.
 
-What is unsettled in the starred entries:
+Why the starred entries are only numerical estimates:
 
 - **hypercube, strong additive and measurable**: the constant is a mean-field
   estimate that no reachable size tests.
@@ -41,6 +41,8 @@ What is unsettled in the starred entries:
   as n grows, and the logarithmic correction is not known.
 - **binary tree, strong relative**: the coefficient is only known to lie between
   two bounds, and all exact data are in a different regime.
+- **spiral staircase, strong relative**: the exponential growth of the amplitude is
+  read from fits to exact eigenvectors (n <= 20), not derived.
 
 | family | gap r | anticoncentration | weak additive | weak measurable | weak relative | strong additive | strong measurable | strong relative |
 |---|---|---|---|---|---|---|---|---|
@@ -54,7 +56,7 @@ What is unsettled in the starred entries:
 | ***Other gate patterns*** | | | | | | | | |
 | [brickwork, open](../families/brickwork/open_boundary/) | proved | derived | derived | derived | derived | derived | derived | derived |
 | [brickwork, periodic](../families/brickwork/periodic_boundary/) | proved | proved | derived | derived | derived | derived | derived | derived |
-| [spiral staircase](../families/spiral_staircase/) | derived | derived | derived | derived | derived | estimate | estimate | numerical |
+| [spiral staircase](../families/spiral_staircase/) | derived | derived | derived | derived | derived | estimate | estimate | numerical\* |
 | [perfect matching](../families/perfect_matching/) | derived | derived | derived | derived | derived | derived | derived | derived |
 
 ## path

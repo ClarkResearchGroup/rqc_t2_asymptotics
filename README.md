@@ -18,12 +18,12 @@ Semi-empirical asymptotic formulas for how fast random quantum circuit ensembles
 | ***Other gate patterns*** | | | | | | |
 | [brickwork, open](families/brickwork/open_boundary/) | 0.45 | 2.24 ln n | 1.12 ln n | 2.24 ln n | 0.83 n | 3.11 n |
 | [brickwork, periodic](families/brickwork/periodic_boundary/) | 0.89 | 2.24 ln n | 1.12 ln n | 2.24 ln n | 0.42 n | 1.55 n |
-| [spiral staircase](families/spiral_staircase/) | 0.81 | 2.47 ln n | 1.23 ln n | 2.47 ln n | 0.27 n | 1.71 n |
+| [spiral staircase](families/spiral_staircase/) | 0.81 | 2.47 ln n | 1.23 ln n | 2.47 ln n | 0.27 n | 1.71 n&#42; |
 | [perfect matching](families/perfect_matching/) | 1.83 | 0.55 ln n | 0.27 ln n | 0.55 ln n | 1.34 ln n | 0.76 n |
 
 <!-- table:end -->
 
-Results with an asterisk involve fitted constants. For all other results, formulas for general local dimension can be found in the appropriate theory.tex.
+Results with an asterisk are numerical estimates. For all other results, formulas for general local dimension can be found in the appropriate theory.tex.
 
 # Where these results come from
 The first step is determining the optimal distinguishing experiment, following the ideas of [2510.23726](https://arxiv.org/abs/2510.23726). We then try to take the limit of large $n$ and small $\epsilon$ along some path and verify numerically that the same behavior holds for the path of interest (first $n$ large, then $\epsilon$ small). A detailed recipe suitable for LLMs to follow may be found in [PATTERN.md](notes/process/PATTERN.md)

@@ -652,7 +652,8 @@
    "gates_per_site_leading_coeff": 1.7095112913514547,
    "kind": "expo",
    "provenance": "families/spiral_staircase/theory.tex, section 'Amplitudes and depth forms': amplitude ~ q^(2n)/n^4, depth (2 ln q / r) n^2 layers",
-   "status": "numerical"
+   "status": "numerical",
+   "unsure": "The rate is derived, but the base q^(2n) of the amplitude is read from fits to exact eigenvectors (n <= 20), not derived."
   },
   "weak_additive": {
    "basis": "The power of n follows from the two-wall eigenvector; its constant is numerical. Exact data n <= 20. theory.tex, section 'Amplitudes and depth forms'.",

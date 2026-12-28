@@ -135,7 +135,7 @@ GAP_NATIVE = {
     'graphs/tree': (r'1{-}\lambda_1=\tfrac{\mu}{n-1},\ \mu(2)=0.33777', 'per layer'),
 }
 
-# Entries whose regime or convention is not settled: marked * in the tables,
+# Entries that are numerical estimates: marked * in the tables,
 # with the reason under 'unsure' in table_data.json.  Keyed (family, measure).
 UNSURE = {
     ('graphs/tree', 'strong_additive'):
@@ -149,6 +149,9 @@ UNSURE = {
         'numerically) and ln 4 / mu = 4.104 n. For ln(1/eps) > 2.73 n the slowest mode takes '
         'over (rate mu, amplitude 2^n); that regime describes all exact data (n <= 24 at '
         'eps = 1e-3).',
+    ('spiral_staircase', 'strong_relative'):
+        'The rate is derived, but the base q^(2n) of the amplitude is read from fits to '
+        'exact eigenvectors (n <= 20), not derived.',
     ('graphs/hypercube', 'strong_additive'):
         'Large-n form at fixed eps, for depths well below the tunnelling time between the '
         'even and odd sectors. The constant 1.282 = (1 + p_b + q)/r, with r = 6/5, '
@@ -851,7 +854,7 @@ TABLE_LEGEND = r"""
 - Each entry is a best guess at the leading term as n grows with the error
   eps fixed. No bounds are given. The absence of \* does not mean that an
   entry is proved; see [STATUS.md](STATUS.md).
-- \* : the regime or convention behind the entry is not settled.
+- \* : the entry is a numerical estimate; [STATUS.md](STATUS.md) says why.
 - Bold: the depth grows linearly in n, not logarithmically.
 - **gap r**: the spectral-gap rate per gate per site. The second-largest
   eigenvalue of a step of g gates is about exp(-r g/n).
@@ -937,7 +940,7 @@ strings of length n:
 - **window chain** (tree): the chain restricted to a finite window along a path
   from root to leaf.
 
-What is unsettled in the starred entries:
+Why the starred entries are only numerical estimates:
 
 - **hypercube, strong additive and measurable**: the constant is a mean-field
   estimate that no reachable size tests.
@@ -945,6 +948,8 @@ What is unsettled in the starred entries:
   as n grows, and the logarithmic correction is not known.
 - **binary tree, strong relative**: the coefficient is only known to lie between
   two bounds, and all exact data are in a different regime.
+- **spiral staircase, strong relative**: the exponential growth of the amplitude is
+  read from fits to exact eigenvectors (n <= 20), not derived.
 """
 
 

@@ -17,7 +17,7 @@ second moment.
 | ***Other gate patterns*** | | | | | | | | |
 | [brickwork, open](../families/brickwork/open_boundary/) | 0.45 | 2.24 ln n | 1.12 ln n | 1.12 ln n | 2.24 ln n | **0.83 n** | **0.83 n** | **3.11 n** |
 | [brickwork, periodic](../families/brickwork/periodic_boundary/) | 0.89 | 2.24 ln n | 1.12 ln n | 1.12 ln n | 2.24 ln n | **0.42 n** | **0.42 n** | **1.55 n** |
-| [spiral staircase](../families/spiral_staircase/) | 0.81 | 2.47 ln n | 1.23 ln n | 1.23 ln n | 2.47 ln n | **0.27 n** | **0.27 n** | **1.71 n** |
+| [spiral staircase](../families/spiral_staircase/) | 0.81 | 2.47 ln n | 1.23 ln n | 1.23 ln n | 2.47 ln n | **0.27 n** | **0.27 n** | **1.71 n**\* |
 | [perfect matching](../families/perfect_matching/) | 1.83 | 0.55 ln n | 0.27 ln n | 0.27 ln n | 0.55 ln n | 1.34 ln n | 1.34 ln n | **0.76 n** |
 
 **Reading the table**
@@ -27,7 +27,7 @@ second moment.
 - Each entry is a best guess at the leading term as n grows with the error
   eps fixed. No bounds are given. The absence of \* does not mean that an
   entry is proved; see [STATUS.md](STATUS.md).
-- \* : the regime or convention behind the entry is not settled.
+- \* : the entry is a numerical estimate; [STATUS.md](STATUS.md) says why.
 - Bold: the depth grows linearly in n, not logarithmically.
 - **gap r**: the spectral-gap rate per gate per site. The second-largest
   eigenvalue of a step of g gates is about exp(-r g/n).

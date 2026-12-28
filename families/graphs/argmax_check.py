@@ -109,8 +109,8 @@ def results_dir(family):
     return d
 
 
-def working_notes_path(family):
-    return os.path.join(HERE, FAMILY_FOLDER[family], 'working_notes.md')
+def notes_path(family):
+    return os.path.join(results_dir(family), 'argmax_notes.md')
 
 
 def get_spec(mod, family, n, seed=None):
@@ -314,7 +314,7 @@ def method_b(family, n, sector, seed=None, k=8, cluster_rtol=1e-6,
 
 # --------------------------------------------------------------- driver
 def append_notes(family, lines):
-    path = working_notes_path(family)
+    path = notes_path(family)
     stamp = time.strftime('%Y-%m-%d')
     with open(path, 'a') as f:
         f.write(f'\n## {stamp} argmax_check.py\n\n')

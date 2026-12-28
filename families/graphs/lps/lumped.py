@@ -47,7 +47,6 @@ from families.graphs.lps import ensemble as lps_ensemble
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RESULTS_DIR = os.path.join(HERE, 'results')
-WORKING_NOTES = os.path.join(HERE, 'working_notes.md')
 
 P, R = 5, 3
 Q = 2
